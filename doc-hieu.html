@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đọc hiểu – Tiếng Việt lớp 1 · Ôn tập học kỳ I (Khải Anh)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    font-size: 18px; color: #1a202c; line-height: 1.6;
+    margin: 0; padding: 0 16px 60px;
+    background: linear-gradient(180deg, #eef6ff 0%, #f7fafc 260px);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+
+  /* ---------- Header ---------- */
+  header {
+    text-align: center; padding: 26px 0 6px;
+  }
+  header .emoji { font-size: 44px; }
+  header h1 { font-size: 28px; margin: 6px 0 4px; }
+  header .lead { color: #4a5568; font-size: 16px; margin: 0; }
+
+  /* ---------- Home ---------- */
+  .card {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    background: #fff; border: 2px solid #cbd5e0; border-radius: 16px;
+    padding: 18px 22px; margin-bottom: 14px; cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,.06); transition: .15s;
+    text-align: left; width: 100%; font: inherit; color: inherit;
+  }
+  .card:hover, .card:focus { border-color: #4299e1; box-shadow: 0 6px 16px rgba(66,153,225,.18); transform: translateY(-2px); }
+  .card h2 { margin: 0 0 4px; font-size: 21px; }
+  .card p { margin: 0; color: #4a5568; font-size: 15px; }
+  .card .meta { font-size: 14px; color: #2f855a; font-weight: bold; margin-top: 6px; }
+  .tag { flex-shrink: 0; color: #fff; font-size: 15px; padding: 5px 16px; border-radius: 999px; font-weight: bold; }
+  .bo-title {
+    font-size: 20px; margin: 26px 0 12px; padding-left: 10px;
+    border-left: 5px solid #4299e1; color: #2d3748;
+  }
+  .bo-title:first-child { margin-top: 8px; }
+  .t1 { background: #2f855a; } .t2 { background: #2b6cb0; } .t3 { background: #c05621; } .t4 { background: #6b46c1; }
+  .note {
+    background: #fffaf0; border: 2px dashed #ed8936; border-radius: 14px;
+    padding: 14px 18px; font-size: 15px; color: #744210; margin-top: 22px;
+  }
+  .best { background: #f0fff4; border-color: #9ae6b4; }
+
+  /* ---------- Quiz ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: #fff; border-bottom: 2px solid #e2e8f0;
+    margin: 0 -16px 20px; padding: 12px 16px 10px;
+  }
+  .topbar .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 860px; margin: 0 auto; }
+  .topbar .title { font-weight: bold; font-size: 17px; }
+  .progress-outer { max-width: 860px; margin: 8px auto 0; background: #edf2f7; border-radius: 999px; height: 14px; overflow: hidden; }
+  .progress-inner { height: 100%; width: 0; background: linear-gradient(90deg, #4299e1, #38a169); border-radius: 999px; transition: width .25s; }
+  .progress-text { max-width: 860px; margin: 5px auto 0; font-size: 14px; color: #4a5568; display: flex; justify-content: space-between; }
+
+  .btn {
+    font: inherit; font-weight: bold; border: none; border-radius: 12px;
+    padding: 10px 22px; cursor: pointer; background: #4299e1; color: #fff;
+    box-shadow: 0 3px 0 #2b6cb0; transition: .1s;
+  }
+  .btn:active { transform: translateY(2px); box-shadow: none; }
+  .btn.ghost { background: #edf2f7; color: #2d3748; box-shadow: 0 3px 0 #cbd5e0; }
+  .btn.green { background: #38a169; box-shadow: 0 3px 0 #276749; }
+  .btn.big { font-size: 21px; padding: 14px 34px; border-radius: 16px; }
+
+  .passage {
+    background: #fffdf5; border: 2px solid #f6e05e; border-radius: 16px;
+    padding: 16px 20px; margin-bottom: 18px;
+  }
+  .passage h3 { margin: 0 0 8px; font-size: 20px; color: #975a16; }
+  .passage p { margin: 0; font-size: 21px; line-height: 1.75; }
+
+  .qcard { background: #fff; border: 2px solid #cbd5e0; border-radius: 16px; padding: 16px 20px; margin-bottom: 16px; }
+  .qcard .qtext { font-size: 20px; font-weight: bold; margin-bottom: 12px; }
+  .qcard .qnum { display: inline-block; background: #ebf8ff; color: #2b6cb0; border-radius: 8px; padding: 0 8px; margin-right: 8px; font-size: 17px; }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    font: inherit; font-size: 19px; text-align: left;
+    background: #f7fafc; border: 2px solid #cbd5e0; border-radius: 12px;
+    padding: 12px 14px; cursor: pointer; transition: .1s;
+  }
+  .opt:hover { border-color: #63b3ed; background: #ebf8ff; }
+  .opt .letter {
+    flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%;
+    background: #fff; border: 2px solid #a0aec0; color: #4a5568;
+    display: flex; align-items: center; justify-content: center; font-weight: bold;
+  }
+  .opt[aria-pressed="true"] { border-color: #3182ce; background: #ebf8ff; }
+  .opt[aria-pressed="true"] .letter { background: #3182ce; border-color: #3182ce; color: #fff; }
+
+  .submit-row { text-align: center; margin-top: 26px; }
+
+  /* ---------- Result ---------- */
+  .result-hero { text-align: center; background: #fff; border: 2px solid #cbd5e0; border-radius: 20px; padding: 26px 20px; margin-bottom: 22px; }
+  .score-circle {
+    width: 150px; height: 150px; border-radius: 50%; margin: 12px auto;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: conic-gradient(#38a169 var(--pct), #e2e8f0 0);
+    position: relative;
+  }
+  .score-circle::before { content: ""; position: absolute; inset: 12px; background: #fff; border-radius: 50%; }
+  .score-circle .num { position: relative; font-size: 44px; font-weight: bold; color: #2f855a; line-height: 1; }
+  .score-circle .den { position: relative; font-size: 15px; color: #4a5568; }
+  .stars { font-size: 30px; letter-spacing: 6px; }
+  .msg { font-size: 20px; font-weight: bold; margin-top: 6px; }
+  .stat { color: #4a5568; font-size: 16px; margin-top: 6px; }
+  .result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+
+  .review-title { font-size: 21px; margin: 26px 0 14px; padding-left: 10px; border-left: 5px solid #4299e1; }
+  .rev { background: #fff; border: 2px solid #cbd5e0; border-radius: 16px; padding: 16px 20px; margin-bottom: 14px; }
+  .rev.ok { border-color: #9ae6b4; background: #f0fff4; }
+  .rev.bad { border-color: #feb2b2; background: #fff5f5; }
+  .rev .qtext { font-size: 19px; font-weight: bold; margin-bottom: 8px; }
+  .rev .line { font-size: 17px; margin: 3px 0; }
+  .rev .line .mark { font-weight: bold; }
+  .ok .mark.good { color: #2f855a; }
+  .bad .mark.bad { color: #c53030; }
+  .rev .correct { color: #2f855a; font-weight: bold; }
+  .rev .explain {
+    background: #fffbea; border: 1.5px dashed #d69e2e; border-radius: 10px;
+    padding: 8px 12px; margin-top: 10px; font-size: 16px; color: #744210;
+  }
+  .rev .noans { color: #c53030; font-style: italic; }
+
+  .banner { border-radius: 14px; padding: 12px 18px; font-size: 16px; margin-bottom: 18px; }
+  .banner.win { background: #f0fff4; border: 2px solid #9ae6b4; color: #22543d; }
+  .banner.try { background: #fffaf0; border: 2px solid #fbd38d; color: #744210; }
+
+  footer { text-align: center; color: #a0aec0; font-size: 13px; margin-top: 40px; }
+  .hidden { display: none; }
+
+  @media (max-width: 560px) {
+    body { font-size: 17px; }
+    header h1 { font-size: 23px; }
+    .passage p { font-size: 19px; }
+    .card { flex-direction: row; padding: 14px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= HOME ================= -->
+<div id="screen-home">
+  <div class="wrap">
+    <header>
+      <div class="emoji">📚✏️</div>
+      <h1>Ôn tập Đọc hiểu – Tiếng Việt lớp 1</h1>
+      <p class="lead">Học kỳ I · 3 bộ đề × 4 mức độ · Dành cho Khải Anh luyện tập trước kỳ kiểm tra</p>
+    </header>
+
+    <div id="de-list"></div>
+
+    <div class="note">
+      <b>Cách dùng cho bố mẹ:</b> Chọn một đề cho bé đọc đoạn văn và làm bài trực tiếp trên máy. Bấm <b>Nộp bài</b> để hệ thống tự chấm điểm, rồi kéo xuống để xem <b>từng câu: đáp án bé đã chọn, đáp án đúng và lời giải thích</b> giúp bé nắm bài. Bé có thể làm lại đề bất cứ lúc nào; điểm cao nhất sẽ được lưu lại.
+    </div>
+    <footer>Ôn tập học kỳ I – Lớp 1 · Tiếng Việt đọc hiểu</footer>
+  </div>
+</div>
+
+<!-- ================= QUIZ ================= -->
+<div id="screen-quiz" class="hidden">
+  <div class="topbar">
+    <div class="row">
+      <button class="btn ghost" id="btn-back">← Về trang chủ</button>
+      <span class="title" id="quiz-title"></span>
+      <span style="width:120px"></span>
+    </div>
+    <div class="progress-outer"><div class="progress-inner" id="progress-bar"></div></div>
+    <div class="progress-text"><span id="progress-count">Đã làm 0/0 câu</span><span id="progress-hint">Chọn đáp án bằng cách bấm vào ô trả lời</span></div>
+  </div>
+  <div class="wrap">
+    <div id="quiz-body"></div>
+    <div class="submit-row">
+      <button class="btn green big" id="btn-submit">✅ Nộp bài</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= RESULT ================= -->
+<div id="screen-result" class="hidden">
+  <div class="wrap">
+    <header>
+      <div class="emoji">🎉</div>
+      <h1 id="result-title">Kết quả bài làm</h1>
+      <p class="lead" id="result-sub"></p>
+    </header>
+    <div id="result-hero"></div>
+    <h2 class="review-title">📝 Đáp án chi tiết để sửa bài</h2>
+    <div id="review-list"></div>
+    <div class="submit-row">
+      <div class="result-actions">
+        <button class="btn big" id="btn-retry">🔁 Làm lại đề này</button>
+        <button class="btn ghost big" id="btn-home">🏠 Chọn đề khác</button>
+      </div>
+    </div>
+    <footer>Ôn tập học kỳ I – Lớp 1 · Tiếng Việt đọc hiểu</footer>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   DỮ LIỆU ĐỀ – Đọc hiểu Tiếng Việt lớp 1, học kỳ I
+   Mỗi câu: c = câu hỏi, opts = các lựa chọn, dap = chỉ số
+   đáp án đúng, giai = lời giải thích để bé nắm bài
+========================================================= */
+const DE = [
+{
+  ten: "Đề 1", doKho: "Dễ", tag: "t1", bo: 1,
+  moTa: "Đoạn văn ngắn 3–4 câu, câu hỏi trực tiếp: ai, cái gì, ở đâu, làm gì.",
+  bai: [
+    {
+      tieuDe: "Bài 1 – Mèo con",
+      doan: "Bà cho Lan một con mèo con. Mèo con có bộ lông trắng như tuyết. Mèo hay bắt chuột. Lan thường vuốt ve và cho mèo ăn. Lan rất yêu con mèo của mình.",
+      cau: [
+        { c: "Bà cho Lan cái gì?", opts: ["Một con gà", "Một con mèo con", "Một con cá"], dap: 1,
+          giai: "Câu mở đầu viết: “Bà cho Lan một con mèo con” nên đáp án là con mèo con." },
+        { c: "Bộ lông mèo con màu gì?", opts: ["Màu trắng", "Màu đen", "Màu nâu"], dap: 0,
+          giai: "Bài viết “Mèo con có bộ lông trắng như tuyết”." },
+        { c: "Mèo con hay làm gì?", opts: ["Ngồi ngủ", "Nhảy xuống nước", "Bắt chuột"], dap: 2,
+          giai: "Câu “Mèo hay bắt chuột” cho biết thói quen của mèo." }
+      ]
+    },
+    {
+      tieuDe: "Bài 2 – Hai người bạn",
+      doan: "Nam có một người bạn thân tên là Hùng. Mỗi sáng, hai bạn cùng nhau đi học. Chiều nào, hai bạn cũng chơi đá bóng ở sân làng. Nam rất quý Hùng.",
+      cau: [
+        { c: "Người bạn thân của Nam tên là gì?", opts: ["Hùng", "Sơn", "Tuấn"], dap: 0,
+          giai: "Bài viết “Nam có một người bạn thân tên là Hùng”." },
+        { c: "Hai bạn đi học vào lúc nào?", opts: ["Buổi chiều", "Buổi sáng", "Buổi tối"], dap: 1,
+          giai: "Câu “Mỗi sáng, hai bạn cùng nhau đi học” trả lời cho câu hỏi này." },
+        { c: "Chiều nào hai bạn chơi gì?", opts: ["Bơi lội", "Đá bóng", "Đạp xe"], dap: 1,
+          giai: "Bài viết: “Chiều nào, hai bạn cũng chơi đá bóng ở sân làng”." }
+      ]
+    },
+    {
+      tieuDe: "Bài 3 – Bông hoa trước nhà",
+      doan: "Sáng chủ nhật, ông trồng một bông hoa trước nhà. Buổi sáng, ông tưới nước cho hoa. Buổi chiều, hoa nở vàng rộ. Chị bướm bay đến đậu bên bông hoa.",
+      cau: [
+        { c: "Ông trồng gì trước nhà?", opts: ["Một bông hoa", "Một cây táo", "Một luống rau"], dap: 0,
+          giai: "Câu “ông trồng một bông hoa trước nhà” cho biết ông trồng một bông hoa." },
+        { c: "Buổi sáng ông làm gì cho hoa?", opts: ["Nhặt cỏ", "Tưới nước", "Che ô"], dap: 1,
+          giai: "Bài viết: “Buổi sáng, ông tưới nước cho hoa”." },
+        { c: "Chiều đó, hoa thế nào?", opts: ["Héo úa", "Rụng hết", "Nở vàng rộ"], dap: 2,
+          giai: "Câu “Buổi chiều, hoa nở vàng rộ” tả bông hoa nở đẹp." }
+      ]
+    }
+  ]
+},
+{
+  ten: "Đề 2", doKho: "Vừa", tag: "t2", bo: 1,
+  moTa: "Đoạn văn dài hơn, câu hỏi về chi tiết và nguyên nhân đơn giản.",
+  bai: [
+    {
+      tieuDe: "Bài 1 – Con gà mái",
+      doan: "Nhà bà ngoại có một đàn gà. Gà mái thường đi kiếm ăn và đẻ trứng. Mỗi sáng, bé Linh lại ra chuồng lấy trứng. Trứng còn ấm nóng. Linh mang trứng vào bếp đưa cho bà.",
+      cau: [
+        { c: "Nhà bà ngoại có gì?", opts: ["Một đàn vịt", "Một đàn gà", "Một đàn chim"], dap: 1,
+          giai: "Câu đầu tiên viết: “Nhà bà ngoại có một đàn gà”." },
+        { c: "Gà mái thường làm gì?", opts: ["Đi kiếm ăn và đẻ trứng", "Bay lên ngọn cây", "Bơi dưới ao"], dap: 0,
+          giai: "Bài viết: “Gà mái thường đi kiếm ăn và đẻ trứng”." },
+        { c: "Mỗi sáng bé Linh làm gì?", opts: ["Đi học", "Chơi ở sân", "Ra chuồng lấy trứng"], dap: 2,
+          giai: "Câu “Mỗi sáng, bé Linh lại ra chuồng lấy trứng” trả lời cho câu hỏi." },
+        { c: "Trứng thế nào khi lấy ra?", opts: ["Còn ấm nóng", "Đã vỡ", "Đã lạnh"], dap: 0,
+          giai: "Bài viết: “Trứng còn ấm nóng”." }
+      ]
+    },
+    {
+      tieuDe: "Bài 2 – Chiếc áo mới",
+      doan: "Chiều qua, mẹ may cho Tú một chiếc áo mới. Áo có màu xanh và in hình chú gấu. Tú mặc áo và soi mình vào gương. Bạn nào cũng khen áo Tú đẹp. Tú vui lắm.",
+      cau: [
+        { c: "Ai may áo cho Tú?", opts: ["Bà", "Mẹ", "Chị"], dap: 1,
+          giai: "Bài viết: “mẹ may cho Tú một chiếc áo mới”." },
+        { c: "Chiếc áo màu gì?", opts: ["Màu xanh", "Màu đỏ", "Màu vàng"], dap: 0,
+          giai: "Câu “Áo có màu xanh và in hình chú gấu” cho biết áo màu xanh." },
+        { c: "Áo in hình gì?", opts: ["Chú mèo", "Chú chó", "Chú gấu"], dap: 2,
+          giai: "Bài viết áo “in hình chú gấu”." },
+        { c: "Tú cảm thấy thế nào?", opts: ["Khóc", "Buồn", "Vui lắm"], dap: 2,
+          giai: "Câu cuối: “Tú vui lắm” vì ai cũng khen áo đẹp." }
+      ]
+    },
+    {
+      tieuDe: "Bài 3 – Bạn viết chữ đẹp",
+      doan: "Trong lớp em có một bạn tên là Mai. Mai viết chữ rất đẹp. Bạn nào cũng muốn viết như Mai. Thầy giáo khen Mai ngoan và học giỏi. Em cũng muốn được như Mai.",
+      cau: [
+        { c: "Bạn nào viết chữ rất đẹp?", opts: ["Nam", "Mai", "Hùng"], dap: 1,
+          giai: "Bài viết: “Mai viết chữ rất đẹp”." },
+        { c: "Bạn nào muốn viết chữ như Mai?", opts: ["Thầy giáo", "Bố", "Các bạn trong lớp"], dap: 2,
+          giai: "Câu “Bạn nào cũng muốn viết như Mai” nói về các bạn trong lớp." },
+        { c: "Thầy giáo khen Mai điều gì?", opts: ["Chơi giỏi", "Ngoan và học giỏi", "Chạy nhanh"], dap: 1,
+          giai: "Bài viết: “Thầy giáo khen Mai ngoan và học giỏi”." },
+        { c: "Em mong muốn điều gì?", opts: ["Không phải đi học", "Được nghỉ học", "Được như Mai"], dap: 2,
+          giai: "Câu cuối: “Em cũng muốn được như Mai”." }
+      ]
+    }
+  ]
+},
+{
+  ten: "Đề 3", doKho: "Khó", tag: "t3", bo: 1,
+  moTa: "Đoạn văn giàu chi tiết, câu hỏi về lý do, tình huống và ý nghĩa.",
+  bai: [
+    {
+      tieuDe: "Bài 1 – Chiếc ô của ông",
+      doan: "Hôm qua, khi tan học, trời bỗng đổ mưa to. Ông đã đứng đợi tôi dưới gốc cây. Ông đưa cho tôi chiếc ô. Tôi và ông cùng đi dưới một chiếc ô. Đến nhà, quần áo hai ông cháu vẫn khô.",
+      cau: [
+        { c: "Khi tan học, thời tiết thế nào?", opts: ["Trời bỗng đổ mưa to", "Trời nắng to", "Trời có tuyết rơi"], dap: 0,
+          giai: "Câu “trời bỗng đổ mưa to” cho biết thời tiết lúc tan học." },
+        { c: "Ông đứng đợi tôi ở đâu?", opts: ["Trước cổng chợ", "Ở nhà", "Dưới gốc cây"], dap: 2,
+          giai: "Bài viết: “Ông đã đứng đợi tôi dưới gốc cây”." },
+        { c: "Vì sao quần áo hai ông cháu vẫn khô?", opts: ["Vì đi rất nhanh", "Vì cùng che một chiếc ô", "Vì trời không mưa"], dap: 1,
+          giai: "Hai ông cháu đi chung dưới một chiếc ô nên mưa không rơi trúng." },
+        { c: "Ai là người đưa chiếc ô cho tôi?", opts: ["Mẹ", "Bố", "Ông"], dap: 2,
+          giai: "Bài viết: “Ông đưa cho tôi chiếc ô”." },
+        { c: "Câu nào đúng theo bài?", opts: ["Hai ông cháu cùng đi dưới một chiếc ô", "Ông đi một mình", "Tôi bị ướt hết"], dap: 0,
+          giai: "Bài viết rõ: “Tôi và ông cùng đi dưới một chiếc ô”." }
+      ]
+    },
+    {
+      tieuDe: "Bài 2 – Chú chó nhỏ",
+      doan: "Bi nhà nuôi một chú chó nhỏ. Chú chó tên là Bun. Mỗi sáng, Bun đón Bi đi học. Một hôm, Bun bị đau chân. Bi đưa Bun đến bác sĩ thú y. Chú được uống thuốc và nhanh khỏi.",
+      cau: [
+        { c: "Chú chó tên là gì?", opts: ["Mili", "Bun", "Cún"], dap: 1,
+          giai: "Bài viết: “Chú chó tên là Bun”." },
+        { c: "Mỗi sáng Bun làm gì?", opts: ["Đón Bi đi học", "Ngủ trên giường", "Đi chợ"], dap: 0,
+          giai: "Câu “Mỗi sáng, Bun đón Bi đi học” trả lời cho câu hỏi." },
+        { c: "Một hôm, Bun làm sao?", opts: ["Bị đau bụng", "Bị đau đầu", "Bị đau chân"], dap: 2,
+          giai: "Bài viết: “Một hôm, Bun bị đau chân”." },
+        { c: "Ai đưa Bun đến bác sĩ?", opts: ["Bi", "Ông", "Bố"], dap: 0,
+          giai: "Bài viết: “Bi đưa Bun đến bác sĩ thú y”." },
+        { c: "Chú chó nhanh khỏi là nhờ đâu?", opts: ["Được ngủ nhiều", "Được uống thuốc", "Được ăn nhiều"], dap: 1,
+          giai: "Câu cuối: “Chú được uống thuốc và nhanh khỏi”." }
+      ]
+    },
+    {
+      tieuDe: "Bài 3 – Chiếc khăn thêu",
+      doan: "Hè sang, em sang nhà bà chơi. Bà dạy em thêu hoa. Em thêu một bông hoa lên chiếc khăn. Bà khen em khéo tay. Em mang khăn về tặng mẹ. Mẹ ôm em và nói: “Con gái mẹ ngoan lắm!”",
+      cau: [
+        { c: "Em sang nhà ai vào dịp hè?", opts: ["Nhà bạn", "Nhà bà", "Nhà cô"], dap: 1,
+          giai: "Bài viết: “Hè sang, em sang nhà bà chơi”." },
+        { c: "Bà dạy em làm gì?", opts: ["Thêu hoa", "Nướng bánh", "May áo"], dap: 0,
+          giai: "Câu “Bà dạy em thêu hoa” trả lời cho câu hỏi." },
+        { c: "Em thêu hoa lên đâu?", opts: ["Chiếc áo", "Túi xách", "Chiếc khăn"], dap: 2,
+          giai: "Bài viết: “Em thêu một bông hoa lên chiếc khăn”." },
+        { c: "Mẹ nói gì với em?", opts: ["“Con gái mẹ ngoan lắm!”", "“Con hư lắm!”", "“Đi học đi!”"], dap: 0,
+          giai: "Câu cuối bài: Mẹ ôm em và nói “Con gái mẹ ngoan lắm!”." },
+        { c: "Em là người thế nào?", opts: ["Lười biếng", "Hư hỏng", "Ngoan và khéo tay"], dap: 2,
+          giai: "Bà khen em khéo tay, mẹ khen em ngoan, nên em ngoan và khéo tay." }
+      ]
+    }
+  ]
+},
+{
+  ten: "Đề 4", doKho: "Nâng cao", tag: "t4", bo: 1,
+  moTa: "Câu hỏi suy luận: vì sao, em rút ra bài học gì từ đoạn văn.",
+  bai: [
+    {
+      tieuDe: "Bài 1 – Hạt giống nhỏ",
+      doan: "Ba tặng tôi một hạt giống. Tôi gieo hạt vào chậu đất ẩm. Mỗi sáng, tôi tưới nước cho chậu. Một tuần sau, hạt nảy mầm. Tôi rất vui vì thấy mầm xanh nhú lên.",
+      cau: [
+        { c: "Ai tặng tôi hạt giống?", opts: ["Mẹ", "Ba", "Chị"], dap: 1,
+          giai: "Câu đầu bài viết: “Ba tặng tôi một hạt giống”." },
+        { c: "Tôi gieo hạt vào đâu?", opts: ["Vào ao", "Vào giỏ", "Vào chậu đất"], dap: 2,
+          giai: "Bài viết: “Tôi gieo hạt vào chậu đất ẩm”." },
+        { c: "Tôi chăm hạt giống như thế nào?", opts: ["Chỉ tưới khi hạt thối", "Mỗi sáng tưới nước", "Để hạt ngoài nắng"], dap: 1,
+          giai: "Câu “Mỗi sáng, tôi tưới nước cho chậu” cho biết cách tôi chăm hạt." },
+        { c: "Sau bao lâu thì hạt nảy mầm?", opts: ["Một tháng", "Một năm", "Một tuần"], dap: 2,
+          giai: "Bài viết: “Một tuần sau, hạt nảy mầm”." },
+        { c: "Vì sao tôi rất vui?", opts: ["Vì được đi chơi", "Vì thấy mầm xanh nhú lên", "Vì được quà"], dap: 1,
+          giai: "Câu “Tôi rất vui vì thấy mầm xanh nhú lên” giải thích lý do tôi vui." }
+      ]
+    },
+    {
+      tieuDe: "Bài 2 – Bạn mới",
+      doan: "Đầu năm học, lớp tôi có bạn mới tên là Tuấn. Bạn ấy chuyển đến từ tỉnh khác. Tuần đầu, bạn ấy im lặng và ít nói. Tôi chủ động làm quen, mời bạn cùng chơi. Sau một tháng, Tuấn vui vẻ và có nhiều bạn.",
+      cau: [
+        { c: "Bạn mới tên là gì?", opts: ["Sơn", "Hùng", "Tuấn"], dap: 2,
+          giai: "Bài viết: “lớp tôi có bạn mới tên là Tuấn”." },
+        { c: "Vì sao tuần đầu Tuấn ít nói?", opts: ["Vì bạn ấy mệt", "Vì bạn ấy mới chuyển đến, còn bỡ ngỡ", "Vì bạn ấy giận bạn"], dap: 1,
+          giai: "Tuấn mới chuyển đến từ tỉnh khác nên còn lạ chỗ, lạ bạn nên tuần đầu ít nói." },
+        { c: "Em làm gì với Tuấn?", opts: ["Tránh bạn ấy", "Nói xấu bạn ấy", "Chủ động làm quen"], dap: 2,
+          giai: "Bài viết: “Tôi chủ động làm quen, mời bạn cùng chơi”." },
+        { c: "Sau một tháng, Tuấn thế nào?", opts: ["Vẫn một mình", "Vui vẻ và có nhiều bạn", "Rất buồn"], dap: 1,
+          giai: "Câu cuối: “Sau một tháng, Tuấn vui vẻ và có nhiều bạn”." },
+        { c: "Em là người thế nào?", opts: ["Thân thiện, biết làm quen", "Hay nói xấu bạn", "Ít nói, xa lánh"], dap: 0,
+          giai: "Em chủ động làm quen với bạn mới nên em là người thân thiện, biết làm quen." }
+      ]
+    },
+    {
+      tieuDe: "Bài 3 – Chú kiến nhỏ",
+      doan: "Trời sắp mưa, chú kiến tha mồi về tổ. Chú mang được nhiều mồi hơn bạn. Đường trơn trượt nhưng chú không bỏ cuộc. Về đến tổ, chú được khen là bạn chăm chỉ.",
+      cau: [
+        { c: "Trời sắp mưa, chú kiến làm gì?", opts: ["Đi chơi", "Ngủ", "Tha mồi về tổ"], dap: 2,
+          giai: "Câu đầu: “Trời sắp mưa, chú kiến tha mồi về tổ”." },
+        { c: "Chú kiến mang được mồi thế nào?", opts: ["Ít hơn bạn", "Nhiều hơn bạn", "Bằng bạn"], dap: 1,
+          giai: "Bài viết: “Chú mang được nhiều mồi hơn bạn”." },
+        { c: "Đường trơn trượt, chú kiến làm sao?", opts: ["Không bỏ cuộc", "Khóc", "Bỏ về"], dap: 0,
+          giai: "Bài viết: “Đường trơn trượt nhưng chú không bỏ cuộc”." },
+        { c: "Về đến tổ, chú được khen thế nào?", opts: ["Là bạn lười", "Là bạn ham chơi", "Là bạn chăm chỉ"], dap: 2,
+          giai: "Câu cuối: “Chú được khen là bạn chăm chỉ”." },
+        { c: "Em nên học tập chú kiến ở điểm nào?", opts: ["Thích khóc", "Ham chơi", "Chăm chỉ, không bỏ cuộc"], dap: 2,
+          giai: "Chú kiến mang nhiều mồi và không bỏ cuộc, đó là sự chăm chỉ, kiên trì em nên học." }
+      ]
+    }
+  ]
+},
+/* ==================== BỘ 2 ==================== */
+{
+  ten: "Đề 5", doKho: "Dễ", tag: "t1", bo: 2,
+  moTa: "Đoạn văn ngắn về đồ chơi, việc nhà, thiên nhiên; câu hỏi trực tiếp.",
+  bai: [
+    {
+      tieuDe: "Bài 1 – Con búp bê",
+      doan: "Chị cho tôi một con búp bê. Búp bê có mái tóc dài. Tôi ôm búp bê và hát cho nó nghe. Búp bê là đồ chơi tôi thích nhất.",
+      cau: [
+        { c: "Chị cho tôi cái gì?", opts: ["Một quả bóng", "Một con búp bê", "Một chiếc ô"], dap: 1,
+          giai: "Câu đầu tiên viết: “Chị cho tôi một con búp bê”." },
+        { c: "Búp bê có mái tóc thế nào?", opts: ["Mái tóc dài", "Mái tóc ngắn", "Không có tóc"], dap: 0,
+          giai: "Bài viết: “Búp bê có mái tóc dài”." },
+        { c: "Tôi làm gì với búp bê?", opts: ["Bỏ vào tủ", "Đem bán", "Ôm và hát cho nó nghe"], dap: 2,
+          giai: "Câu “Tôi ôm búp bê và hát cho nó nghe” trả lời cho câu hỏi." }
+      ]
+    },
+    {
+      tieuDe: "Bài 2 – Ngày chủ nhật",
+      doan: "Chủ nhật, cả nhà tôi dọn dẹp nhà cửa. Bố quét nhà, mẹ lau bàn, tôi xếp sách vào giá. Nhà tôi gọn gàng và sạch sẽ.",
+      cau: [
+        { c: "Ngày nào cả nhà dọn dẹp nhà cửa?", opts: ["Ngày thứ hai", "Ngày chủ nhật", "Ngày thứ bảy"], dap: 1,
+          giai: "Câu đầu: “Chủ nhật, cả nhà tôi dọn dẹp nhà cửa”." },
+        { c: "Bố làm gì?", opts: ["Quét nhà", "Nấu cơm", "Giặt quần áo"], dap: 0,
+          giai: "Bài viết: “Bố quét nhà”." },
+        { c: "Nhà cửa thế nào sau khi dọn?", opts: ["Bừa bộn", "Đầy rác", "Gọn gàng và sạch sẽ"], dap: 2,
+          giai: "Câu cuối: “Nhà tôi gọn gàng và sạch sẽ”." }
+      ]
+    },
+    {
+      tieuDe: "Bài 3 – Chú chim trên cành",
+      doan: "Trên cành cây trước nhà có một chú chim. Chú hót véo von mỗi sáng. Tôi ngồi nghe chú hát. Chú chim là người bạn nhỏ của tôi.",
+      cau: [
+        { c: "Chú chim ở đâu?", opts: ["Dưới ao", "Trong nhà", "Trên cành cây"], dap: 2,
+          giai: "Bài viết: “Trên cành cây trước nhà có một chú chim”." },
+        { c: "Chú chim làm gì mỗi sáng?", opts: ["Đá bóng", "Hót véo von", "Bơi dưới ao"], dap: 1,
+          giai: "Câu “Chú hót véo von mỗi sáng” trả lời cho câu hỏi." },
+        { c: "Đối với tôi, chú chim là gì?", opts: ["Người bạn nhỏ", "Thầy giáo", "Người lạ"], dap: 0,
+          giai: "Câu cuối: “Chú chim là người bạn nhỏ của tôi”." }
+      ]
+    }
+  ]
+},
+{
+  ten: "Đề 6", doKho: "Vừa", tag: "t2", bo: 2,
+  moTa: "Đoạn văn về gia đình, giúp việc nhà, mùa vụ; câu hỏi về chi tiết.",
+  bai: [
+    {
+      tieuDe: "Bài 1 – Bà nấu ăn",
+      doan: "Hôm nay bà đến chơi. Bà nấu cho cả nhà món canh cá rất ngon. Tôi ăn hai bát cơm. Cả nhà ai cũng khen bà nấu khéo.",
+      cau: [
+        { c: "Hôm nay ai đến chơi?", opts: ["Cô", "Chị", "Bà"], dap: 2,
+          giai: "Bài viết: “Hôm nay bà đến chơi”." },
+        { c: "Bà nấu món gì?", opts: ["Món thịt kho", "Món canh cá", "Món trứng chiên"], dap: 1,
+          giai: "Câu “Bà nấu cho cả nhà món canh cá rất ngon”." },
+        { c: "Tôi ăn mấy bát cơm?", opts: ["Hai bát", "Một bát", "Ba bát"], dap: 0,
+          giai: "Bài viết: “Tôi ăn hai bát cơm”." },
+        { c: "Cả nhà khen bà thế nào?", opts: ["Khen bà hát hay", "Không khen gì", "Khen bà nấu khéo"], dap: 2,
+          giai: "Câu cuối: “Cả nhà ai cũng khen bà nấu khéo”." }
+      ]
+    },
+    {
+      tieuDe: "Bài 2 – Đi chợ với mẹ",
+      doan: "Thứ bảy, em đi chợ với mẹ. Mẹ mua rau, cá và ít thịt. Em xách giúp mẹ túi rau. Về đến nhà, mẹ khen em ngoan.",
+      cau: [
+        { c: "Em đi chợ vào ngày nào?", opts: ["Chủ nhật", "Thứ hai", "Thứ bảy"], dap: 2,
+          giai: "Câu đầu: “Thứ bảy, em đi chợ với mẹ”." },
+        { c: "Mẹ mua những gì?", opts: ["Rau, cá và ít thịt", "Quần áo", "Đồ chơi"], dap: 0,
+          giai: "Bài viết: “Mẹ mua rau, cá và ít thịt”." },
+        { c: "Em làm gì giúp mẹ?", opts: ["Đi chơi", "Ngồi chờ", "Xách giúp túi rau"], dap: 2,
+          giai: "Câu “Em xách giúp mẹ túi rau” trả lời cho câu hỏi." },
+        { c: "Mẹ nói gì với em?", opts: ["Khen em ngoan", "La em", "Im lặng"], dap: 0,
+          giai: "Câu cuối: “Mẹ khen em ngoan”." }
+      ]
+    },
+    {
+      tieuDe: "Bài 3 – Cây xoài trước sân",
+      doan: "Trước sân nhà em có một cây xoài. Hè đến, cây ra nhiều quả chín. Em cùng các bạn hái quả. Quả xoài ngọt và rất ngon.",
+      cau: [
+        { c: "Trước sân nhà em có cây gì?", opts: ["Cây chuối", "Cây ổi", "Cây xoài"], dap: 2,
+          giai: "Bài viết: “Trước sân nhà em có một cây xoài”." },
+        { c: "Mùa nào cây ra nhiều quả?", opts: ["Mùa hè", "Mùa đông", "Mùa thu"], dap: 0,
+          giai: "Câu “Hè đến, cây ra nhiều quả chín”." },
+        { c: "Em làm gì với các bạn?", opts: ["Tưới cây", "Hái quả", "Đào gốc"], dap: 1,
+          giai: "Bài viết: “Em cùng các bạn hái quả”." },
+        { c: "Quả xoài thế nào?", opts: ["Chua", "Đắng", "Ngọt và rất ngon"], dap: 2,
+          giai: "Câu cuối: “Quả xoài ngọt và rất ngon”." }
+      ]
+    }
+  ]
+},
+{
+  ten: "Đề 7", doKho: "Khó", tag: "t3", bo: 2,
+  moTa: "Đoạn văn có tình huống (nhặt được đồ, mưa ở trường); hỏi về lý do và hành xử đúng.",
+  bai: [
+    {
+      tieuDe: "Bài 1 – Chiếc ví nhặt được",
+      doan: "Đi trên đường, Loan nhặt được một chiếc ví. Trong ví có tiền và một tấm thẻ. Loan tìm chủ ví và trả lại. Bà chủ ví rất cảm ơn Loan. Loan vui vì đã làm việc tốt.",
+      cau: [
+        { c: "Loan nhặt được gì?", opts: ["Một chiếc ví", "Một chiếc xe", "Một quyển sách"], dap: 0,
+          giai: "Câu “Đi trên đường, Loan nhặt được một chiếc ví”." },
+        { c: "Trong ví có gì?", opts: ["Chỉ có kẹo", "Không có gì", "Tiền và một tấm thẻ"], dap: 2,
+          giai: "Bài viết: “Trong ví có tiền và một tấm thẻ”." },
+        { c: "Loan làm gì với chiếc ví?", opts: ["Đem bán", "Trả lại cho chủ", "Giấu đi"], dap: 1,
+          giai: "Câu “Loan tìm chủ ví và trả lại” cho biết Loan trả ví cho chủ." },
+        { c: "Bà chủ ví cảm thấy thế nào?", opts: ["Rất cảm ơn", "Rất giận", "Khóc"], dap: 0,
+          giai: "Bài viết: “Bà chủ ví rất cảm ơn Loan”." },
+        { c: "Loan vui vì sao?", opts: ["Vì được tiền", "Vì được quà", "Vì đã làm việc tốt"], dap: 2,
+          giai: "Câu cuối: “Loan vui vì đã làm việc tốt”." }
+      ]
+    },
+    {
+      tieuDe: "Bài 2 – Mưa to ở trường",
+      doan: "Chiều nay, trời đổ mưa to khi trường sắp tan học. Cô giáo nói các bạn ngồi yên trong lớp. Bố mẹ các bạn lần lượt đến đón. Cô dặn các bạn đi đường cẩn thận. Em cùng bố về nhà an toàn.",
+      cau: [
+        { c: "Mưa to vào lúc nào?", opts: ["Vào buổi sáng", "Trước giờ vào lớp", "Khi trường sắp tan học"], dap: 2,
+          giai: "Bài viết: “trời đổ mưa to khi trường sắp tan học”." },
+        { c: "Cô giáo nói các bạn làm gì?", opts: ["Chạy ra sân", "Ngồi yên trong lớp", "Về ngay"], dap: 1,
+          giai: "Câu “Cô giáo nói các bạn ngồi yên trong lớp”." },
+        { c: "Ai đến đón các bạn?", opts: ["Bố mẹ các bạn", "Bạn hàng xóm", "Ông nội"], dap: 0,
+          giai: "Bài viết: “Bố mẹ các bạn lần lượt đến đón”." },
+        { c: "Cô dặn các bạn điều gì?", opts: ["Ăn thật nhiều", "Chạy nhanh về", "Đi đường cẩn thận"], dap: 2,
+          giai: "Câu “Cô dặn các bạn đi đường cẩn thận”." },
+        { c: "Em về nhà thế nào?", opts: ["Đi một mình", "Cùng bố về nhà an toàn", "Ở lại trường"], dap: 1,
+          giai: "Câu cuối: “Em cùng bố về nhà an toàn”." }
+      ]
+    },
+    {
+      tieuDe: "Bài 3 – Chị gái Hà",
+      doan: "Chị gái em tên là Hà. Chị học lớp năm. Mỗi tối, chị dành nửa giờ dạy em học bài. Có bài em chưa hiểu, chị kiên nhẫn giải thích lại. Em rất yêu chị gái.",
+      cau: [
+        { c: "Chị gái em tên là gì?", opts: ["Lan", "Mai", "Hà"], dap: 2,
+          giai: "Câu đầu: “Chị gái em tên là Hà”." },
+        { c: "Chị học lớp mấy?", opts: ["Lớp ba", "Lớp năm", "Lớp bốn"], dap: 1,
+          giai: "Bài viết: “Chị học lớp năm”." },
+        { c: "Mỗi tối chị làm gì với em?", opts: ["Dành nửa giờ dạy em học bài", "Đá bóng với em", "Đi chợ"], dap: 0,
+          giai: "Câu “Mỗi tối, chị dành nửa giờ dạy em học bài”." },
+        { c: "Khi em chưa hiểu, chị thế nào?", opts: ["La mắng", "Kiên nhẫn giải thích lại", "Bỏ đi ngủ"], dap: 1,
+          giai: "Bài viết: “chị kiên nhẫn giải thích lại”." },
+        { c: "Em cảm thấy thế nào về chị?", opts: ["Không thích chị", "Sợ chị", "Rất yêu chị gái"], dap: 2,
+          giai: "Câu cuối: “Em rất yêu chị gái”." }
+      ]
+    }
+  ]
+},
+{
+  ten: "Đề 8", doKho: "Nâng cao", tag: "t4", bo: 2,
+  moTa: "Đoạn văn rút ra bài học; câu hỏi suy luận về tình cảm và lợi ích.",
+  bai: [
+    {
+      tieuDe: "Bài 1 – Cháu giúp bà",
+      doan: "Cuối tuần, cháu sang nhà bà giúp bà nhổ cỏ vườn rau. Cỏ mọc cao hơn rau nên cháu nhổ cẩn thận từng gốc. Xong việc, bà cho cháu ăn bánh. Cháu thấy làm việc cùng bà thật ý nghĩa.",
+      cau: [
+        { c: "Cháu làm việc gì cho bà?", opts: ["Nhổ cỏ vườn rau", "Nấu cơm", "Giặt quần áo"], dap: 0,
+          giai: "Câu đầu: “cháu sang nhà bà giúp bà nhổ cỏ vườn rau”." },
+        { c: "Vì sao cháu phải nhổ cẩn thận?", opts: ["Bà đang ngủ", "Cỏ mọc cao hơn rau", "Trời sắp mưa"], dap: 1,
+          giai: "Bài viết: “Cỏ mọc cao hơn rau nên cháu nhổ cẩn thận từng gốc”." },
+        { c: "Xong việc, bà thưởng cho cháu gì?", opts: ["Một cuốn sách", "Một quả bóng", "Một chiếc bánh"], dap: 2,
+          giai: "Câu “Xong việc, bà cho cháu ăn bánh”." },
+        { c: "Cháu rút ra điều gì?", opts: ["Việc nhà rất dễ", "Làm việc cùng bà thật ý nghĩa", "Không nên giúp bà"], dap: 1,
+          giai: "Câu cuối: “Cháu thấy làm việc cùng bà thật ý nghĩa”." },
+        { c: "Cháu làm việc vào dịp nào?", opts: ["Cuối tuần", "Giữa tuần", "Mỗi ngày"], dap: 0,
+          giai: "Câu đầu cho biết cháu sang bà vào “Cuối tuần”." }
+      ]
+    },
+    {
+      tieuDe: "Bài 2 – Cô giáo mới",
+      doan: "Cô giáo mới của em tên là Thủy. Cô dạy môn Toán. Lúc đầu, bài Toán của em khó. Cô giải thích thêm bài tập ở buổi chiều. Sau đó, em làm bài tốt hơn.",
+      cau: [
+        { c: "Cô giáo mới tên là gì?", opts: ["Cô Lan", "Cô Mai", "Cô Thủy"], dap: 2,
+          giai: "Câu đầu: “Cô giáo mới của em tên là Thủy”." },
+        { c: "Cô dạy môn gì?", opts: ["Môn Toán", "Môn Tiếng Việt", "Môn Âm nhạc"], dap: 0,
+          giai: "Bài viết: “Cô dạy môn Toán”." },
+        { c: "Cô giúp em bằng cách nào?", opts: ["Cho em nghỉ học", "Giải thích thêm bài tập ở buổi chiều", "Không giúp gì"], dap: 1,
+          giai: "Câu “Cô giải thích thêm bài tập ở buổi chiều”." },
+        { c: "Sau đó, việc học thế nào?", opts: ["Em học kém hơn", "Em bỏ học", "Em làm bài tốt hơn"], dap: 2,
+          giai: "Câu cuối: “Sau đó, em làm bài tốt hơn”." },
+        { c: "Cô giáo là người thế nào?", opts: ["Chịu khó giúp học sinh", "Lười biếng", "Hay la măng"], dap: 0,
+          giai: "Cô giải thích thêm bài tập cho em nên cô chịu khó giúp học sinh." }
+      ]
+    },
+    {
+      tieuDe: "Bài 3 – Đàn chim én",
+      doan: "Đầu xuân, đàn én bay về. Én bắt sâu trên đồng. Nông dân quý đàn én vì én giúp lúa. Mùa xuân, én làm tổ trên mái nhà. Người ta không bắt chim én vì chim én là bạn của nhà nông.",
+      cau: [
+        { c: "Đàn én bay về vào lúc nào?", opts: ["Giữa hè", "Cuối thu", "Đầu xuân"], dap: 2,
+          giai: "Câu đầu: “Đầu xuân, đàn én bay về”." },
+        { c: "Én làm gì trên đồng?", opts: ["Ăn lúa", "Bắt sâu", "Đá bóng"], dap: 1,
+          giai: "Bài viết: “Én bắt sâu trên đồng”." },
+        { c: "Vì sao nông dân quý đàn én?", opts: ["Vì én giúp lúa", "Vì én hót hay", "Vì én bay cao"], dap: 0,
+          giai: "Bài viết: “Nông dân quý đàn én vì én giúp lúa”." },
+        { c: "Én làm tổ ở đâu?", opts: ["Dưới ao", "Trong rừng", "Trên mái nhà"], dap: 2,
+          giai: "Câu “Mùa xuân, én làm tổ trên mái nhà”." },
+        { c: "Vì sao người ta không bắt chim én?", opts: ["Vì chim én yếu", "Vì chim én là bạn của nhà nông", "Vì chim én bay nhanh"], dap: 1,
+          giai: "Câu cuối: “chim én là bạn của nhà nông” nên người ta không bắt." }
+      ]
+    }
+  ]
+},
+/* ==================== BỘ 3 ==================== */
+{
+  ten: "Đề 9", doKho: "Dễ", tag: "t1", bo: 3,
+  moTa: "Đoạn văn ngắn về bữa ăn, con vật, buổi tối; câu hỏi trực tiếp.",
+  bai: [
+    {
+      tieuDe: "Bài 1 – Bữa sáng",
+      doan: "Mẹ pha cho tôi một ly sữa. Tôi ăn bánh mì và trứng. Tôi ăn sáng xong rồi đi học. Bữa sáng giúp tôi khỏe cả ngày.",
+      cau: [
+        { c: "Mẹ pha cho tôi gì?", opts: ["Một ly trà", "Một ly nước", "Một ly sữa"], dap: 2,
+          giai: "Câu đầu: “Mẹ pha cho tôi một ly sữa”." },
+        { c: "Tôi ăn sáng với gì?", opts: ["Bánh mì và trứng", "Cơm và canh", "Bánh kẹo"], dap: 0,
+          giai: "Bài viết: “Tôi ăn bánh mì và trứng”." },
+        { c: "Ăn sáng xong, tôi làm gì?", opts: ["Đi ngủ", "Đi học", "Đi chơi"], dap: 1,
+          giai: "Câu “Tôi ăn sáng xong rồi đi học”." }
+      ]
+    },
+    {
+      tieuDe: "Bài 2 – Chú ong",
+      doan: "Con ong bay đi tìm hoa. Ong hút mật hoa. Ong về tổ làm mật ong. Mật ong ngọt và tốt cho sức khỏe.",
+      cau: [
+        { c: "Con ong bay đi làm gì?", opts: ["Tìm hoa", "Đá bóng", "Bơi lội"], dap: 0,
+          giai: "Câu đầu: “Con ong bay đi tìm hoa”." },
+        { c: "Ong hút gì?", opts: ["Nước mưa", "Mật hoa", "Sữa"], dap: 1,
+          giai: "Bài viết: “Ong hút mật hoa”." },
+        { c: "Ong làm gì ở tổ?", opts: ["Ngủ", "Hát", "Làm mật ong"], dap: 2,
+          giai: "Câu “Ong về tổ làm mật ong”." }
+      ]
+    },
+    {
+      tieuDe: "Bài 3 – Buổi tối ở nhà",
+      doan: "Buổi tối, mẹ kể chuyện cho tôi nghe. Tôi nằm nghe rồi ngủ lúc nào không hay. Tôi ngủ một giấc đến sáng. Tôi thức dậy khỏe khoắn.",
+      cau: [
+        { c: "Buổi tối, mẹ làm gì cho tôi?", opts: ["Nấu cơm", "Giặt áo", "Kể chuyện"], dap: 2,
+          giai: "Câu đầu: “Buổi tối, mẹ kể chuyện cho tôi nghe”." },
+        { c: "Tôi ngủ khi nào?", opts: ["Vào buổi trưa", "Nghe chuyện rồi ngủ", "Khi chưa ăn"], dap: 1,
+          giai: "Bài viết: “Tôi nằm nghe rồi ngủ lúc nào không hay”." },
+        { c: "Sáng thức dậy, tôi thế nào?", opts: ["Khỏe khoắn", "Mệt mỏi", "Buồn ngủ"], dap: 0,
+          giai: "Câu cuối: “Tôi thức dậy khỏe khoắn”." }
+      ]
+    }
+  ]
+},
+{
+  ten: "Đề 10", doKho: "Vừa", tag: "t2", bo: 3,
+  moTa: "Đoạn văn về tình bạn, tình cảm gia đình, hoạt động ở trường.",
+  bai: [
+    {
+      tieuDe: "Bài 1 – Bạn giúp tôi",
+      doan: "Hôm qua, tôi bị ngã khi chạy. Bạn Nam chạy lại đỡ tôi dậy. Bạn đưa tôi đến phòng y tế. Tôi nói cảm ơn bạn. Nam cười và nói: “Bạn giúp nhau là chuyện bình thường.”",
+      cau: [
+        { c: "Tôi bị làm sao khi chạy?", opts: ["Bị ngã", "Bị mất sách", "Bị lạc"], dap: 0,
+          giai: "Câu đầu: “Hôm qua, tôi bị ngã khi chạy”." },
+        { c: "Ai chạy lại đỡ tôi?", opts: ["Bạn Hùng", "Chị gái", "Bạn Nam"], dap: 2,
+          giai: "Bài viết: “Bạn Nam chạy lại đỡ tôi dậy”." },
+        { c: "Bạn đưa tôi đến đâu?", opts: ["Thư viện", "Phòng y tế", "Bể bơi"], dap: 1,
+          giai: "Câu “Bạn đưa tôi đến phòng y tế”." },
+        { c: "Nam nói gì với tôi?", opts: ["Bạn giúp nhau là chuyện bình thường", "Tôi phải tự dậy", "Không ai giúp ai"], dap: 0,
+          giai: "Câu cuối: Nam nói “Bạn giúp nhau là chuyện bình thường”." }
+      ]
+    },
+    {
+      tieuDe: "Bài 2 – Lá thư gửi mẹ",
+      doan: "Hôm qua là ngày của mẹ. Tôi viết một lá thư gửi mẹ. Trong thư, tôi viết: “Con yêu mẹ nhiều.” Mẹ đọc thư và ôm tôi. Mẹ nói mẹ rất hạnh phúc.",
+      cau: [
+        { c: "Hôm qua là ngày gì?", opts: ["Ngày của mẹ", "Ngày của bố", "Ngày lễ"], dap: 0,
+          giai: "Câu đầu: “Hôm qua là ngày của mẹ”." },
+        { c: "Tôi làm gì gửi mẹ?", opts: ["Mua xe", "Nấu ăn", "Viết một lá thư"], dap: 2,
+          giai: "Bài viết: “Tôi viết một lá thư gửi mẹ”." },
+        { c: "Trong thư tôi viết gì?", opts: ["“Con không thích mẹ.”", "“Con yêu mẹ nhiều.”", "“Con muốn đi chơi.”"], dap: 1,
+          giai: "Bài viết: Trong thư tôi viết “Con yêu mẹ nhiều.”" },
+        { c: "Mẹ cảm thấy thế nào?", opts: ["Rất giận", "Buồn", "Rất hạnh phúc"], dap: 2,
+          giai: "Câu cuối: “Mẹ nói mẹ rất hạnh phúc”." }
+      ]
+    },
+    {
+      tieuDe: "Bài 3 – Vườn rau ở trường",
+      doan: "Trường em có một vườn rau nhỏ. Các bạn cùng nhau tưới rau mỗi sáng. Rau xanh tốt. Các bạn ai cũng vui vì tự tay trồng rau.",
+      cau: [
+        { c: "Trường em có gì?", opts: ["Vườn rau nhỏ", "Bể bơi", "Sân bóng"], dap: 0,
+          giai: "Câu đầu: “Trường em có một vườn rau nhỏ”." },
+        { c: "Các bạn làm gì mỗi sáng?", opts: ["Đá bóng", "Tưới rau", "Hát"], dap: 1,
+          giai: "Bài viết: “Các bạn cùng nhau tưới rau mỗi sáng”." },
+        { c: "Rau thế nào?", opts: ["Héo úa", "Không mọc", "Xanh tốt"], dap: 2,
+          giai: "Câu “Rau xanh tốt”." },
+        { c: "Vì sao các bạn vui?", opts: ["Vì tự tay trồng rau", "Vì được nghỉ học", "Vì được điểm cao"], dap: 0,
+          giai: "Câu cuối: “Các bạn ai cũng vui vì tự tay trồng rau”." }
+      ]
+    }
+  ]
+},
+{
+  ten: "Đề 11", doKho: "Khó", tag: "t3", bo: 3,
+  moTa: "Đoạn văn về việc tốt, tình anh em, thời tiết; hỏi về lý do và suy luận.",
+  bai: [
+    {
+      tieuDe: "Bài 1 – Cậu bé nhặt rác",
+      doan: "Buổi chiều, cậu bé nhặt rác bên đường. Cậu nhặt chai nhựa và giấy bỏ vào thùng. Đường phố sạch hơn. Mọi người đi qua khen cậu bé. Cậu mỉm cười vì đã góp phần giữ gìn môi trường.",
+      cau: [
+        { c: "Cậu bé làm gì bên đường?", opts: ["Nhặt rác", "Bán hàng", "Đá bóng"], dap: 0,
+          giai: "Câu đầu: “cậu bé nhặt rác bên đường”." },
+        { c: "Cậu nhặt những gì?", opts: ["Đá và cát", "Chai nhựa và giấy", "Nước mưa"], dap: 1,
+          giai: "Bài viết: “Cậu nhặt chai nhựa và giấy bỏ vào thùng”." },
+        { c: "Đường phố sau đó thế nào?", opts: ["Bẩn hơn", "Không đổi", "Sạch hơn"], dap: 2,
+          giai: "Câu “Đường phố sạch hơn”." },
+        { c: "Mọi người đi qua làm gì?", opts: ["Không để ý", "La cậu", "Khen cậu bé"], dap: 2,
+          giai: "Bài viết: “Mọi người đi qua khen cậu bé”." },
+        { c: "Vì sao cậu mỉm cười?", opts: ["Vì được quà", "Vì đã góp phần giữ gìn môi trường", "Vì được nghỉ"], dap: 1,
+          giai: "Câu cuối: “Cậu mỉm cười vì đã góp phần giữ gìn môi trường”." }
+      ]
+    },
+    {
+      tieuDe: "Bài 2 – Anh trai",
+      doan: "Anh trai em tên là Quân. Mỗi sáng, anh dắt em đến trường. Anh dạy em viết chữ những khi em khó. Có lần em làm rơi vở, anh nhặt lên và dặn em cẩn thận. Em quý anh trai.",
+      cau: [
+        { c: "Anh trai em tên là gì?", opts: ["Hùng", "Tuấn", "Quân"], dap: 2,
+          giai: "Câu đầu: “Anh trai em tên là Quân”." },
+        { c: "Mỗi sáng anh làm gì?", opts: ["Đi chợ", "Dắt em đến trường", "Ngủ"], dap: 1,
+          giai: "Bài viết: “Mỗi sáng, anh dắt em đến trường”." },
+        { c: "Khi em khó, anh làm gì?", opts: ["Dạy em viết chữ", "Bỏ đi", "La em"], dap: 0,
+          giai: "Câu “Anh dạy em viết chữ những khi em khó”." },
+        { c: "Em làm rơi vở, anh thế nào?", opts: ["Để rơi", "Nhặt lên và dặn em cẩn thận", "Mắng em"], dap: 1,
+          giai: "Bài viết: “anh nhặt lên và dặn em cẩn thận”." },
+        { c: "Em cảm thấy thế nào về anh?", opts: ["Không thích anh", "Sợ anh", "Quý anh trai"], dap: 2,
+          giai: "Câu cuối: “Em quý anh trai”." }
+      ]
+    },
+    {
+      tieuDe: "Bài 3 – Mùa hạ",
+      doan: "Mùa hạ đến, trời nắng nóng. Trẻ em mặc áo ngắn và đội mũ. Các bạn thích bơi lội và ăn kem. Mùa hạ còn có những cơn mưa rào bất chợt. Em thích mùa hạ vì được đi tắm biển với gia đình.",
+      cau: [
+        { c: "Mùa hạ, thời tiết thế nào?", opts: ["Lạnh giá", "Mùa mưa", "Nắng nóng"], dap: 2,
+          giai: "Câu đầu: “Mùa hạ đến, trời nắng nóng”." },
+        { c: "Trẻ em mặc gì?", opts: ["Áo ngắn và đội mũ", "Áo khoác dày", "Đồ ngủ"], dap: 0,
+          giai: "Bài viết: “Trẻ em mặc áo ngắn và đội mũ”." },
+        { c: "Các bạn thích làm gì?", opts: ["Đi học", "Bơi lội và ăn kem", "Ở nhà"], dap: 1,
+          giai: "Câu “Các bạn thích bơi lội và ăn kem”." },
+        { c: "Mùa hạ còn có gì?", opts: ["Tuyết rơi", "Lá rụng", "Những cơn mưa rào bất chợt"], dap: 2,
+          giai: "Bài viết: “Mùa hạ còn có những cơn mưa rào bất chợt”." },
+        { c: "Em thích mùa hạ vì sao?", opts: ["Được đi tắm biển với gia đình", "Được ở một mình", "Không phải ăn"], dap: 0,
+          giai: "Câu cuối: “Em thích mùa hạ vì được đi tắm biển với gia đình”." }
+      ]
+    }
+  ]
+},
+{
+  ten: "Đề 12", doKho: "Nâng cao", tag: "t4", bo: 3,
+  moTa: "Đoạn văn có biến cố và bài học; câu hỏi suy luận nguyên nhân – kết quả.",
+  bai: [
+    {
+      tieuDe: "Bài 1 – Cây cầu mới",
+      doan: "Đầu làng có một cây cầu cũ. Mùa mưa, nước dâng cao. Người ta xây cây cầu mới vững chắc. Giờ cả làng đi lại an toàn. Cây cầu mới giúp trẻ em đến trường dễ hơn.",
+      cau: [
+        { c: "Đầu làng có gì?", opts: ["Cây cầu cũ", "Ngọn núi", "Hồ nước"], dap: 0,
+          giai: "Câu đầu: “Đầu làng có một cây cầu cũ”." },
+        { c: "Mùa nào nước dâng cao?", opts: ["Mùa nắng", "Mùa mưa", "Mùa khô"], dap: 1,
+          giai: "Bài viết: “Mùa mưa, nước dâng cao”." },
+        { c: "Người ta làm gì?", opts: ["Đốn cây", "Đào giếng", "Xây cây cầu mới vững chắc"], dap: 2,
+          giai: "Câu “Người ta xây cây cầu mới vững chắc”." },
+        { c: "Giờ cả làng đi lại thế nào?", opts: ["Nguy hiểm", "An toàn", "Khó khăn"], dap: 1,
+          giai: "Bài viết: “Giờ cả làng đi lại an toàn”." },
+        { c: "Cầu mới giúp ích gì cho trẻ em?", opts: ["Đến trường dễ hơn", "Không phải học", "Phải nghỉ học"], dap: 0,
+          giai: "Câu cuối: “Cây cầu mới giúp trẻ em đến trường dễ hơn”." }
+      ]
+    },
+    {
+      tieuDe: "Bài 2 – Chú vịt con",
+      doan: "Vịt mẹ dắt đàn vịt con đi bơi. Vịt con lạch bạch xuống nước. Có chú vịt sợ nước, cứ đứng trên bờ. Vịt mẹ quay lại động viên. Chú vịt thử nhúng chân xuống nước và vui thích lội.",
+      cau: [
+        { c: "Vịt mẹ dắt đàn đi làm gì?", opts: ["Đi bơi", "Đi ăn", "Đi ngủ"], dap: 0,
+          giai: "Câu đầu: “Vịt mẹ dắt đàn vịt con đi bơi”." },
+        { c: "Vịt con sợ nước làm sao?", opts: ["Lặn xuống đáy", "Chạy đi xa", "Đứng trên bờ"], dap: 2,
+          giai: "Bài viết: “Có chú vịt sợ nước, cứ đứng trên bờ”." },
+        { c: "Vịt mẹ làm gì với chú vịt sợ?", opts: ["Để chú một mình", "Quay lại động viên", "Đuổi chú"], dap: 1,
+          giai: "Câu “Vịt mẹ quay lại động viên”." },
+        { c: "Kết quả thế nào?", opts: ["Chú bỏ đi", "Chú khóc", "Chú thử nhúng chân và vui thích lội"], dap: 2,
+          giai: "Câu cuối: “Chú vịt thử nhúng chân xuống nước và vui thích lội”." },
+        { c: "Bài học từ câu chuyện là gì?", opts: ["Hãy động viên nhau để vượt qua sợ hãi", "Đừng bơi lội", "Ở yên trên bờ"], dap: 0,
+          giai: "Nhờ vịt mẹ động viên mà chú vịt vượt được sợ hãi – hãy động viên nhau." }
+      ]
+    },
+    {
+      tieuDe: "Bài 3 – Chậu hoa trước cửa lớp",
+      doan: "Trước cửa lớp có một chậu hoa. Cô giao cho em tưới hoa mỗi ngày. Một hôm, em quên tưới hoa. Sáng hôm sau, hoa héo. Em xin lỗi cô và hứa sẽ tưới hoa đều. Từ đó, em không bao giờ quên nữa.",
+      cau: [
+        { c: "Cô giao cho em việc gì?", opts: ["Tưới hoa mỗi ngày", "Quét lớp", "Đóng cửa"], dap: 0,
+          giai: "Bài viết: “Cô giao cho em tưới hoa mỗi ngày”." },
+        { c: "Một hôm em làm sao?", opts: ["Tưới quá nhiều", "Quên tưới hoa", "Đem hoa về"], dap: 1,
+          giai: "Câu “Một hôm, em quên tưới hoa”." },
+        { c: "Sáng hôm sau, hoa thế nào?", opts: ["Nở đẹp", "Không đổi", "Héo"], dap: 2,
+          giai: "Bài viết: “Sáng hôm sau, hoa héo”." },
+        { c: "Em làm gì sau đó?", opts: ["Không nói gì", "Xin lỗi cô và hứa tưới hoa đều", "Đổi chậu hoa"], dap: 1,
+          giai: "Câu “Em xin lỗi cô và hứa sẽ tưới hoa đều”." },
+        { c: "Từ đó, em thế nào?", opts: ["Không bao giờ quên nữa", "Hay quên hơn", "Không tưới nữa"], dap: 0,
+          giai: "Câu cuối: “Từ đó, em không bao giờ quên nữa”." }
+      ]
+    }
+  ]
+}
+];
+
+/* =========================================================
+   TRẠNG THÁI & HIỂN THỊ
+========================================================= */
+const LETTERS = ["A", "B", "C", "D"];
+const STORE_KEY = "khai-anh-doc-hieu-diem";
+let currentDe = null;      // chỉ số đề đang làm
+let answers = {};          // { id câu: chỉ số đáp án đã chọn }
+
+const $ = id => document.getElementById(id);
+const screens = { home: $("screen-home"), quiz: $("screen-quiz"), result: $("screen-result") };
+
+function show(name) {
+  Object.values(screens).forEach(s => s.classList.add("hidden"));
+  screens[name].classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+
+function loadScores() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+  catch (e) { return {}; }
+}
+function saveScore(deIdx, points) {
+  const s = loadScores();
+  if (s[deIdx] === undefined || points > s[deIdx]) {
+    s[deIdx] = points;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) {}
+    return true;
+  }
+  return false;
+}
+
+/* ---------------- Trang chủ ---------------- */
+function renderHome() {
+  const scores = loadScores();
+  const list = $("de-list");
+  list.innerHTML = "";
+  let lastBo = 0;
+  DE.forEach((de, i) => {
+    if (de.bo !== lastBo) {
+      lastBo = de.bo;
+      const inBo = DE.filter(d => d.bo === de.bo);
+      const h = document.createElement("h2");
+      h.className = "bo-title";
+      h.textContent = "🧺 Bộ " + de.bo + " · " + inBo[0].ten + " – " + inBo[inBo.length - 1].ten + " (4 mức độ)";
+      list.appendChild(h);
+    }
+    const soCau = de.bai.reduce((n, b) => n + b.cau.length, 0);
+    const best = scores[i];
+    const el = document.createElement("button");
+    el.className = "card" + (best !== undefined && best >= 8 ? " best" : "");
+    el.innerHTML =
+      '<div><h2>' + de.ten + ' – ' + de.doKho + '</h2>' +
+      '<p>' + de.moTa + '</p>' +
+      '<div class="meta">📖 ' + de.bai.length + ' đoạn văn · ' + soCau + ' câu hỏi' +
+      (best !== undefined ? ' · 🏆 Điểm cao nhất: <b>' + best + '/10</b>' : '') +
+      '</div></div><span class="tag ' + de.tag + '">' + de.doKho + '</span>';
+    el.addEventListener("click", () => startDe(i));
+    list.appendChild(el);
+  });
+}
+
+/* ---------------- Làm bài ---------------- */
+function startDe(i) {
+  currentDe = i;
+  answers = {};
+  const de = DE[i];
+  $("quiz-title").textContent = de.ten + " – " + de.doKho + " · Đọc hiểu";
+
+  const body = $("quiz-body");
+  body.innerHTML = "";
+  let stt = 0;
+  de.bai.forEach((bai, bi) => {
+    const p = document.createElement("div");
+    p.className = "passage";
+    p.innerHTML = '<h3>📖 ' + bai.tieuDe + '</h3><p>' + bai.doan + '</p>';
+    body.appendChild(p);
+
+    bai.cau.forEach((q, qi) => {
+      stt++;
+      const id = i + "-" + bi + "-" + qi;
+      const card = document.createElement("div");
+      card.className = "qcard";
+      card.id = "q-" + id;
+
+      const optsHtml = q.opts.map((o, oi) =>
+        '<button class="opt" type="button" data-q="' + id + '" data-o="' + oi + '" aria-pressed="false">' +
+        '<span class="letter">' + LETTERS[oi] + '</span><span>' + o + '</span></button>'
+      ).join("");
+
+      card.innerHTML =
+        '<div class="qtext"><span class="qnum">Câu ' + stt + '</span>' + q.c + '</div>' +
+        '<div class="opts">' + optsHtml + '</div>';
+      body.appendChild(card);
+    });
+  });
+
+  body.querySelectorAll(".opt").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const qid = btn.dataset.q, oi = Number(btn.dataset.o);
+      answers[qid] = oi;
+      document.querySelectorAll('.opt[data-q="' + qid + '"]').forEach(b => b.setAttribute("aria-pressed", "false"));
+      btn.setAttribute("aria-pressed", "true");
+      updateProgress();
+    });
+  });
+
+  updateProgress();
+  show("quiz");
+}
+
+function totalQuestions() {
+  return DE[currentDe].bai.reduce((n, b) => n + b.cau.length, 0);
+}
+
+function updateProgress() {
+  const total = totalQuestions();
+  const done = Object.keys(answers).length;
+  $("progress-count").textContent = "Đã làm " + done + "/" + total + " câu";
+  $("progress-bar").style.width = (done / total * 100) + "%";
+}
+
+/* ---------------- Nộp bài & chấm điểm ---------------- */
+function askConfirm(msg, yesLabel, noLabel) {
+  yesLabel = yesLabel || "Nộp bài";
+  noLabel = noLabel || "Làm tiếp";
+  return new Promise(function (resolve) {
+    var ov = document.createElement("div");
+    ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;font-family:Arial,sans-serif";
+    var box = document.createElement("div");
+    box.style.cssText = "background:#fff;border-radius:16px;padding:24px;max-width:400px;width:92%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)";
+    var msgEl = document.createElement("div");
+    msgEl.style.cssText = "font-size:17px;margin-bottom:16px;line-height:1.5";
+    msgEl.textContent = msg;
+    var row = document.createElement("div");
+    row.style.cssText = "display:flex;gap:12px;justify-content:center";
+    var no = document.createElement("button");
+    no.textContent = noLabel;
+    no.style.cssText = "padding:10px 22px;border:none;border-radius:10px;background:#edf2f7;font-size:16px;cursor:pointer";
+    var yes = document.createElement("button");
+    yes.textContent = yesLabel;
+    yes.style.cssText = "padding:10px 22px;border:none;border-radius:10px;background:#2f855a;color:#fff;font-size:16px;font-weight:bold;cursor:pointer";
+    function finish(v) { ov.remove(); resolve(v); }
+    no.onclick = function () { finish(false); };
+    yes.onclick = function () { finish(true); };
+    row.appendChild(no); row.appendChild(yes);
+    box.appendChild(msgEl); box.appendChild(row);
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+  });
+}
+
+async function submitQuiz() {
+  const total = totalQuestions();
+  const done = Object.keys(answers).length;
+  if (done < total) {
+    const ok = await askConfirm("Còn " + (total - done) + " câu chưa làm. Bạn có muốn nộp bài không?");
+    if (!ok) return;
+  }
+
+  const de = DE[currentDe];
+  let correct = 0, stt = 0;
+  const rows = [];
+  de.bai.forEach((bai, bi) => {
+    bai.cau.forEach((q, qi) => {
+      stt++;
+      const id = currentDe + "-" + bi + "-" + qi;
+      const chosen = answers[id];
+      const isRight = chosen === q.dap;
+      if (isRight) correct++;
+      rows.push({ stt: stt, q: q, chosen: chosen, isRight: isRight });
+    });
+  });
+
+  const points = Math.round(correct / total * 10);
+  const isNew = saveScore(currentDe, points);
+  renderResult(points, correct, total, rows, isNew);
+  show("result");
+}
+
+function renderResult(points, correct, total, rows, isNew) {
+  const de = DE[currentDe];
+  $("result-sub").textContent = de.ten + " – " + de.doKho + " · " + de.bai.length + " đoạn văn, " + total + " câu hỏi";
+
+  let stars = "";
+  if (points >= 9) stars = "⭐⭐⭐";
+  else if (points >= 7) stars = "⭐⭐";
+  else if (points >= 5) stars = "⭐";
+  else stars = "💪";
+
+  let msg;
+  if (points >= 9) msg = "Xuất sắc! Khải Anh đọc hiểu rất tốt!";
+  else if (points >= 7) msg = "Giỏi lắm! Xem lại vài câu bên dưới nhé!";
+  else if (points >= 5) msg = "Khá tốt! Đọc lại đoạn văn và sửa các câu sai.";
+  else msg = "Đừng nản! Đọc lại đoạn văn thật kỹ rồi làm lại nhé!";
+
+  $("result-hero").innerHTML =
+    '<div class="result-hero">' +
+      '<div class="stars">' + stars + '</div>' +
+      '<div class="score-circle" style="--pct:' + (points * 10) + '%">' +
+        '<span class="num">' + points + '</span><span class="den">/ 10 điểm</span>' +
+      '</div>' +
+      '<div class="msg">' + msg + '</div>' +
+      '<div class="stat">Bạn làm đúng <b>' + correct + '/' + total + '</b> câu' +
+        (isNew ? ' · 🏆 <b>Điểm cao nhất mới!</b>' : '') + '</div>' +
+      '<div class="result-actions">' +
+        '<button class="btn" id="btn-top">⬆ Xem đáp án chi tiết</button>' +
+      '</div>' +
+    '</div>';
+
+  const list = $("review-list");
+  list.innerHTML = "";
+  rows.forEach(r => {
+    const div = document.createElement("div");
+    div.className = "rev " + (r.isRight ? "ok" : "bad");
+    const chosenText = r.chosen === undefined
+      ? '<span class="noans">Chưa làm</span>'
+      : '<span class="mark ' + (r.isRight ? "good" : "bad") + '">' + (r.isRight ? "✓" : "✗") + '</span> ' +
+        LETTERS[r.chosen] + '. ' + r.q.opts[r.chosen];
+    div.innerHTML =
+      '<div class="qtext">Câu ' + r.stt + '. ' + r.q.c + '</div>' +
+      '<div class="line">Bạn chọn: ' + chosenText + '</div>' +
+      '<div class="line correct">✔ Đáp án đúng: ' + LETTERS[r.q.dap] + '. ' + r.q.opts[r.q.dap] + '</div>' +
+      '<div class="explain">💡 ' + r.q.giai + '</div>';
+    list.appendChild(div);
+  });
+
+  const btnTop = $("btn-top");
+  if (btnTop) btnTop.addEventListener("click", () => {
+    document.querySelector(".review-title").scrollIntoView({ behavior: "smooth" });
+  });
+}
+
+/* ---------------- Nút điều khiển ---------------- */
+$("btn-submit").addEventListener("click", submitQuiz);
+$("btn-back").addEventListener("click", () => { renderHome(); show("home"); });
+$("btn-home").addEventListener("click", () => { renderHome(); show("home"); });
+$("btn-retry").addEventListener("click", () => startDe(currentDe));
+
+renderHome();
+show("home");
+</script>
+</body>
+</html>

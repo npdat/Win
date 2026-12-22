@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Làm bài trực tuyến – Tiếng Anh lớp 1 (Ôn tập học kỳ I)</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { --ink: #1a202c; --muted: #4a5568; --line: #cbd5e0; }
+  body {
+    margin: 0; padding: 0 0 90px;
+    font-family: "Comic Sans MS", "Chalkboard SE", "Segoe UI", Arial, sans-serif;
+    color: var(--ink); line-height: 1.55; font-size: 17px;
+    background: linear-gradient(160deg, #eef6ff 0%, #fffdf5 55%, #f3fff6 100%);
+    min-height: 100vh;
+  }
+  .view[hidden] { display: none; }
+
+  /* ===== Top bar ===== */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap;
+    background: #ffffffee; backdrop-filter: blur(6px);
+    border-bottom: 2px solid var(--line); padding: 10px 18px;
+  }
+  .brand { font-size: 18px; white-space: nowrap; min-width: 0; }
+  .brand .sub { color: var(--muted); font-size: 14px; margin-left: 6px; }
+  .topbar nav { display: flex; gap: 8px; flex-shrink: 0; }
+  .topbar a, .topbar button {
+    font-family: inherit; font-size: 15px; cursor: pointer;
+    border: 1.5px solid var(--line); background: #fff; color: var(--ink);
+    border-radius: 999px; padding: 7px 14px; text-decoration: none;
+  }
+  .topbar a:hover, .topbar button:hover { border-color: #4299e1; background: #f0f7ff; }
+
+  main { max-width: 900px; margin: 0 auto; padding: 20px 16px; }
+
+  /* ===== Home ===== */
+  .hero { text-align: center; margin: 10px 0 6px; }
+  .hero h1 { font-size: 28px; margin: 0 0 6px; }
+  .hero p { margin: 0; color: var(--muted); }
+  .howto {
+    background: #fffaf0; border: 2px dashed #ed8936; color: #744210;
+    border-radius: 14px; padding: 12px 16px; font-size: 15.5px; margin: 16px 0 22px;
+  }
+  .exam-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .exam-card {
+    background: #fff; border: 2px solid var(--line); border-radius: 18px;
+    padding: 18px 20px; cursor: pointer; text-align: left; font-family: inherit;
+    box-shadow: 0 2px 6px rgba(0,0,0,.06); transition: transform .12s, box-shadow .12s;
+    display: flex; flex-direction: column; gap: 8px; font-size: 17px; color: inherit;
+  }
+  .exam-card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(66,153,225,.18); border-color: #4299e1; }
+  .exam-card .row1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .exam-card h2 { margin: 0; font-size: 20px; }
+  .lvl { color: #fff; font-size: 13.5px; font-weight: bold; padding: 3px 13px; border-radius: 999px; white-space: nowrap; }
+  .exam-card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .best { font-size: 14.5px; background: #f0fff4; border: 1.5px solid #9ae6b4; color: #22543d; border-radius: 10px; padding: 6px 10px; }
+  .best.none { background: #f7fafc; border-color: var(--line); color: #718096; }
+
+  /* ===== Exam ===== */
+  .exam-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    background: #fff; border: 2px solid var(--line); border-left: 8px solid var(--c, #2b6cb0);
+    border-radius: 16px; padding: 14px 18px; margin-bottom: 14px;
+  }
+  .exam-top h2 { margin: 0; font-size: 22px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .exam-top p { margin: 3px 0 0; color: var(--muted); font-size: 15px; }
+  .progress { min-width: 190px; text-align: right; }
+  .progress b { font-size: 17px; }
+  .bar { height: 12px; background: #edf2f7; border-radius: 999px; overflow: hidden; margin-top: 5px; border: 1px solid var(--line); }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #48bb78, #38a169); transition: width .25s; border-radius: 999px; }
+
+  .part-head {
+    font-weight: bold; text-transform: uppercase; font-size: 16px;
+    background: color-mix(in srgb, var(--c) 12%, #fff);
+    border-left: 6px solid var(--c); padding: 8px 12px; border-radius: 0 10px 10px 0;
+    margin: 22px 0 10px;
+  }
+  .part-head .hint { text-transform: none; font-weight: normal; color: var(--muted); font-size: 14.5px; margin-left: 8px; }
+
+  .group { margin-bottom: 18px; }
+  .gtitle { font-weight: bold; font-size: 17px; margin: 14px 0 8px; }
+  .gtitle.small { font-size: 15.5px; color: var(--muted); font-weight: normal; }
+  .bank {
+    background: #fef3c7; border: 2px dashed #d69e2e; border-radius: 10px;
+    padding: 8px 14px; font-size: 17px; text-align: center; font-weight: bold; margin-bottom: 8px;
+  }
+  .qcard {
+    background: #fff; border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.05);
+  }
+  .qcard.wide { background: #eef6ff; border-color: #90b4e0; }
+  .qtext { font-size: 17.5px; margin-bottom: 8px; }
+  .qnum { font-weight: bold; color: #2b6cb0; }
+  .opts { display: flex; gap: 10px; flex-wrap: wrap; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    border: 2px solid var(--line); border-radius: 12px; padding: 8px 14px;
+    background: #fff; font-size: 16.5px; transition: all .12s; user-select: none;
+  }
+  .chip:hover { border-color: #4299e1; background: #f0f7ff; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip .ltr {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border: 2px solid #a0aec0; border-radius: 50%;
+    font-weight: bold; font-size: 15px; color: var(--muted); flex-shrink: 0;
+  }
+  .chip:has(input:checked) { border-color: #38a169; background: #f0fff4; box-shadow: 0 0 0 2px #9ae6b4; }
+  .chip:has(input:checked) .ltr { background: #38a169; border-color: #38a169; color: #fff; }
+
+  .fill-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 18px; }
+  .fill-in {
+    font-family: inherit; font-size: 17px; width: 130px; padding: 8px 10px;
+    border: 2px solid #d69e2e; border-radius: 10px; background: #fffdf3; text-align: center;
+  }
+  .fill-in:focus { outline: none; border-color: #b7791f; box-shadow: 0 0 0 3px #feebc8; }
+  .dialogue { font-size: 17.5px; line-height: 2.1; }
+  .dialogue .fill-in { width: 120px; }
+
+  .mrow {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: #f3f8ff; border: 1.5px solid #90b4e0; border-radius: 12px;
+    padding: 9px 12px; margin-bottom: 8px; font-size: 17px;
+  }
+  .mrow .mlabel { flex: 1 1 160px; font-weight: bold; }
+  .mrow .dot { width: 12px; height: 12px; background: #2b6cb0; border-radius: 50%; flex-shrink: 0; }
+  .msel {
+    font-family: inherit; font-size: 16.5px; padding: 8px 10px; min-width: 170px;
+    border: 2px solid #90b4e0; border-radius: 10px; background: #fff; cursor: pointer;
+  }
+  .msel:focus { outline: none; border-color: #2b6cb0; box-shadow: 0 0 0 3px #bee3f8; }
+
+  .orow {
+    display: flex; align-items: center; gap: 12px;
+    background: #f3f8ff; border: 1.5px solid #90b4e0; border-radius: 12px;
+    padding: 9px 12px; margin-bottom: 8px; font-size: 17.5px;
+  }
+  .obox input {
+    width: 52px; height: 46px; text-align: center; font-family: inherit; font-size: 20px; font-weight: bold;
+    border: 2.5px solid #2b6cb0; border-radius: 10px; background: #fff;
+  }
+  .obox input:focus { outline: none; box-shadow: 0 0 0 3px #bee3f8; }
+
+  .submit-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    background: #ffffffee; backdrop-filter: blur(6px); border-top: 2px solid var(--line);
+    padding: 10px 18px;
+  }
+  .submit-bar .remain { font-size: 15.5px; color: var(--muted); }
+  .btn {
+    font-family: inherit; font-size: 16px; font-weight: bold; cursor: pointer;
+    border: none; border-radius: 999px; padding: 10px 22px; color: #fff;
+    background: #2b6cb0; box-shadow: 0 3px 8px rgba(0,0,0,.15); white-space: nowrap;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.big { font-size: 19px; padding: 13px 34px; }
+  .btn.ghost { background: #fff; color: var(--ink); border: 2px solid var(--line); box-shadow: none; }
+  .btn.ghost:hover { border-color: #4299e1; background: #f0f7ff; }
+
+  /* ===== Result ===== */
+  .score-card {
+    background: #fff; border: 2px solid var(--line); border-radius: 20px;
+    padding: 22px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.08);
+  }
+  .score-circle {
+    width: 150px; height: 150px; border-radius: 50%; margin: 6px auto 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #fff; border: 6px solid #fff; box-shadow: 0 0 0 4px currentColor;
+  }
+  .score-circle .pct { font-size: 40px; font-weight: bold; line-height: 1; }
+  .score-circle .frac { font-size: 15px; opacity: .95; margin-top: 4px; }
+  .score-card h2 { margin: 6px 0 2px; font-size: 26px; }
+  .score-card .msg { color: var(--muted); font-size: 17px; margin: 4px 0 12px; }
+  .part-stats { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .part-stats span { background: #f7fafc; border: 1.5px solid var(--line); border-radius: 999px; padding: 5px 14px; font-size: 15px; }
+  .result-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  .review-title { font-size: 20px; margin: 26px 0 10px; padding-left: 10px; border-left: 6px solid #2b6cb0; }
+  .rev { background: #fff; border-radius: 14px; border: 1.5px solid var(--line); padding: 12px 14px; margin-bottom: 10px; }
+  .rev.ok { border-left: 7px solid #38a169; }
+  .rev.bad { border-left: 7px solid #e53e3e; background: #fff5f5; }
+  .rev-head { display: flex; gap: 9px; align-items: flex-start; font-size: 17px; }
+  .rev-head .mark { flex-shrink: 0; }
+  .rev-head .lbl { font-weight: bold; }
+  .rev-head .slot { font-weight: normal; color: #4a5568; font-size: 15px; }
+  .rev-answers { margin-top: 6px; font-size: 16px; padding-left: 30px; }
+  .rev-answers .u { color: #c53030; }
+  .rev-answers .c { color: #22543d; }
+  .rev-answers .ex { color: var(--muted); font-size: 15px; margin-top: 4px; background: #fffbea; border-radius: 8px; padding: 5px 9px; display: inline-block; }
+  .filled { border-bottom: 2.5px solid #2f855a; padding: 0 3px; color: #22543d; font-weight: bold; }
+  .rev .prompt-inline b { color: #2b6cb0; }
+
+  @media (max-width: 640px) {
+    .brand { font-size: 16px; }
+    .brand .sub { display: none; }
+    .topbar a, .topbar button { padding: 6px 11px; font-size: 14px; }
+    .progress { min-width: 140px; text-align: left; }
+    .fill-in, .dialogue .fill-in { width: 110px; }
+    .msel { min-width: 140px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">📝 <b>Làm bài Tiếng Anh lớp 1</b><span class="sub">Ôn tập học kỳ I · Khải Anh</span></div>
+  <nav>
+    <button type="button" id="btnNavHome">🏠 Chọn đề</button>
+    <a href="index.html">📚 Trang chủ</a>
+  </nav>
+</header>
+
+<main>
+  <section id="view-home" class="view"></section>
+  <section id="view-exam" class="view" hidden></section>
+  <section id="view-result" class="view" hidden></section>
+</main>
+
+<script>
+"use strict";
+
+/* ================= DỮ LIỆU 4 ĐỀ TIẾNG ANH ================= */
+const EXAMS = [
+{
+  id: 1, title: "Đề 1", level: "Dễ", color: "#2f855a",
+  subtitle: "Từ vựng &amp; mẫu câu cơ bản",
+  desc: "Con vật, đồ dùng, màu sắc, số đếm, lời chào – đếm và viết số.",
+  parts: [
+    { name: "Phần I: Trắc nghiệm", hint: "Chọn 1 đáp án đúng", groups: [
+      { kind: "mc", items: [
+        { q: "Từ nào có nghĩa là “con mèo”?", opts: ["dog 🐕", "cat 🐱", "bird 🐦", "fish 🐟"], a: 1, ex: "cat = con mèo 🐱" },
+        { q: "“Xin chào” bằng tiếng Anh là:", opts: ["Goodbye", "Hello", "Thank you", "Sorry"], a: 1, ex: "Hello! = Xin chào!" },
+        { q: "Số “five” là số nào?", opts: ["four", "six", "five", "two"], a: 2, ex: "five = 5" },
+        { q: "Trái nào có màu vàng?", opts: ["🔴", "🔵", "🍌", "🍎"], a: 2, ex: "🍌 chuối có màu vàng – yellow" },
+        { q: "Khi nào ta nói “Goodbye”?", opts: ["Khi gặp bạn", "Khi về nhà", "Khi cảm ơn", "Khi xin lỗi"], a: 1, ex: "Goodbye! = Tạm biệt! (nói khi chia tay/về nhà)" },
+        { q: "Đồ nào dùng ở trường học?", opts: ["dog 🐕", "book 📖", "ball ⚽", "cake 🎂"], a: 1, ex: "book = sách – dùng ở trường" },
+        { q: "Có mấy con mèo? 🐱 🐱 🐱", opts: ["two", "three", "four", "five"], a: 1, ex: "3 con mèo = three" },
+        { q: "“I’m six.” là câu trả lời cho câu hỏi nào?", opts: ["What’s your name?", "How old are you?", "What colour is it?", "How many?"], a: 1, ex: "How old are you? = Bạn bao nhiêu tuổi?" },
+        { q: "Từ nào là tên màu sắc?", opts: ["pen", "red", "cat", "book"], a: 1, ex: "red = màu đỏ" },
+        { q: "Số “seven” là:", opts: ["5", "6", "7", "8"], a: 2, ex: "seven = 7" }
+      ]}
+    ]},
+    { name: "Phần II: Tự luận", hint: "Nhìn hình và trả lời", groups: [
+      { title: "Bài 1. Điền chữ cái thiếu để có từ đúng. (Điền 1 chữ cái)", kind: "fill", items: [
+        { prompt: "c ___ t", a: "a", accept: ["cat"], ex: "cat – con mèo" },
+        { prompt: "d ___ g", a: "o", accept: ["dog"], ex: "dog – con chó" },
+        { prompt: "p ___ n", a: "e", accept: ["pen"], ex: "pen – cây bút" },
+        { prompt: "f ___ sh", a: "i", accept: ["fish"], ex: "fish – con cá" },
+        { prompt: "s ___ x", a: "i", accept: ["six"], ex: "six = 6" },
+        { prompt: "t ___ n", a: "e", accept: ["ten"], ex: "ten = 10" }
+      ]},
+      { title: "Bài 2. Đếm và viết số vào ô trống.", kind: "fill", items: [
+        { prompt: "🐱 🐱 → ___", a: "2", accept: ["two"] },
+        { prompt: "🐟 🐟 🐟 → ___", a: "3", accept: ["three"] },
+        { prompt: "✏️ ✏️ ✏️ ✏️ → ___", a: "4", accept: ["four"] },
+        { prompt: "🍎 🍎 🍎 🍎 🍎 → ___", a: "5", accept: ["five"] }
+      ]},
+      { title: "Bài 3. Nối số với chữ tương ứng.", kind: "match", items: [
+        { l: "three", r: "3" }, { l: "seven", r: "7" }, { l: "ten", r: "10" }
+      ]},
+      { title: "Bài 4. Nhìn hình, viết tên màu bằng tiếng Anh (chữ cái đầu đã cho).", kind: "fill", items: [
+        { prompt: "🔴 r___", a: "ed", accept: ["red"], ex: "red – màu đỏ" },
+        { prompt: "🟢 g___", a: "reen", accept: ["green"], ex: "green – màu xanh lá" },
+        { prompt: "🟡 y___", a: "ellow", accept: ["yellow"], ex: "yellow – màu vàng" },
+        { prompt: "⚫ b___", a: "lack", accept: ["black"], ex: "black – màu đen" }
+      ]},
+      { title: "Bài 5. Nối từ tiếng Anh với nghĩa tiếng Việt.", kind: "match", items: [
+        { l: "Hello!", r: "xin chào", ex: "Hello! = Xin chào!" },
+        { l: "Goodbye!", r: "tạm biệt", ex: "Goodbye! = Tạm biệt!" },
+        { l: "Thank you!", r: "cảm ơn", ex: "Thank you! = Cảm ơn!" },
+        { l: "Sorry.", r: "xin lỗi", ex: "Sorry. = Xin lỗi." }
+      ]}
+    ]}
+  ]
+},
+{
+  id: 2, title: "Đề 2", level: "Vừa", color: "#2b6cb0",
+  subtitle: "Câu hỏi – câu trả lời &amp; đồ dùng học tập",
+  desc: "Name / age / colour / how many, lệnh trong lớp, điền từ vào hội thoại.",
+  parts: [
+    { name: "Phần I: Trắc nghiệm", hint: "Chọn 1 đáp án đúng", groups: [
+      { kind: "mc", items: [
+        { q: "“What’s your name?” – “_____”", opts: ["I’m fine.", "I’m Nam.", "It’s red.", "I’m six."], a: 1, ex: "Hỏi tên → trả lời tên: I’m Nam." },
+        { q: "“How old are you?” – “_____”", opts: ["I’m seven.", "I’m Nam.", "It’s a cat.", "Thank you."], a: 0, ex: "Hỏi tuổi → trả lời tuổi: I’m seven." },
+        { q: "“What’s this?” – “_____”", opts: ["It’s blue.", "I’m Mai.", "It’s a dog.", "I’m five."], a: 2, ex: "Hỏi “cái gì?” → It’s a dog." },
+        { q: "Đồ nào là con vật?", opts: ["ruler 📏", "duck 🦆", "cake 🎂", "chair 🪑"], a: 1, ex: "duck = con vịt" },
+        { q: "Có mấy con chim? 🐦 🐦 🐦 🐦", opts: ["three", "four", "five", "two"], a: 1, ex: "4 con chim = four" },
+        { q: "Từ nào là tên màu sắc?", opts: ["pen", "orange", "cat", "book"], a: 1, ex: "orange = màu cam" },
+        { q: "“Stand up, please!” có nghĩa là:", opts: ["Ngồi xuống", "Đứng lên", "Mở sách", "Đóng sách"], a: 1, ex: "Stand up = đứng lên" },
+        { q: "Câu “How many?” hỏi về:", opts: ["Tên", "Tuổi", "Màu sắc", "Số lượng"], a: 3, ex: "How many? = Bao nhiêu? (hỏi số lượng)" },
+        { q: "Từ nào đúng chính tả?", opts: ["pincel", "pencel", "pencil", "pensil"], a: 2, ex: "Đúng chính tả: pencil (bút chì)" },
+        { q: "(👨) “This is my _____”", opts: ["brother", "sister", "father", "mother"], a: 2, ex: "father = bố" }
+      ]}
+    ]},
+    { name: "Phần II: Tự luận", hint: "Điền từ và nối câu", groups: [
+      { title: "Bài 1. Chọn từ trong ô để hoàn thành hội thoại.", kind: "fill", wide: true,
+        bank: "name · old · seven · fine", items: [
+        { prompt: "A: Hello! What’s your ___? &nbsp; B: I’m Mai.<br>A: How ___ are you? &nbsp; B: I’m ___.<br>A: How are you? &nbsp; B: I’m ___.",
+          a: "name", answers: ["name", "old", "seven", "fine"], ex: "Thứ tự: name – old – seven – fine" }
+      ]},
+      { title: "Bài 2. Nối câu hỏi với câu trả lời phù hợp.", kind: "match", items: [
+        { l: "What’s your name?", r: "I’m Mai.", ex: "Hỏi tên → I’m Mai." },
+        { l: "How old are you?", r: "I’m six.", ex: "Hỏi tuổi → I’m six." },
+        { l: "What colour is it?", r: "It’s red.", ex: "Hỏi màu → It’s red." },
+        { l: "How many?", r: "Four.", ex: "Hỏi số lượng → Four." }
+      ]},
+      { title: "Bài 3. Nhìn hình, viết từ (chữ cái đầu đã cho).", kind: "fill", items: [
+        { prompt: "🐱 c___", a: "at", accept: ["cat"], ex: "cat – con mèo" },
+        { prompt: "📏 r___", a: "uler", accept: ["ruler"], ex: "ruler – cái thước" },
+        { prompt: "🎒 b___", a: "ag", accept: ["bag"], ex: "bag – cái cặp" },
+        { prompt: "🚗 c___", a: "ar", accept: ["car"], ex: "car – ô tô" }
+      ]},
+      { title: "Bài 4. Đếm và viết bằng chữ (không viết số).", kind: "fill", items: [
+        { prompt: "🐟 🐟 🐟 → ___", a: "three", accept: ["3"] },
+        { prompt: "🍎 🍎 → ___", a: "two", accept: ["2"] },
+        { prompt: "🐱 🐱 🐱 🐱 🐱 → ___", a: "five", accept: ["5"] },
+        { prompt: "🐦 🐦 🐦 🐦 → ___", a: "four", accept: ["4"] }
+      ]},
+      { title: "Bài 5. Khoanh từ đúng trong ngoặc.", kind: "mc", items: [
+        { q: "a. This is a cat / dog  🐕", opts: ["cat", "dog"], a: 1, ex: "🐕 là con chó – dog" },
+        { q: "b. It is red / blue  🔵", opts: ["red", "blue"], a: 1, ex: "🔵 màu xanh – blue" },
+        { q: "c. I have a pen / ruler  📏", opts: ["pen", "ruler"], a: 1, ex: "📏 là cái thước – ruler" },
+        { q: "d. Stand up / Sit down, please.  🪑", opts: ["Stand up", "Sit down"], a: 1, ex: "🪑 ngồi xuống – Sit down" }
+      ]},
+      { title: "Bài 6. Nối lệnh với nghĩa tiếng Việt.", kind: "match", items: [
+        { l: "Stand up!", r: "đứng lên", ex: "Stand up! = Đứng lên!" },
+        { l: "Sit down!", r: "ngồi xuống", ex: "Sit down! = Ngồi xuống!" },
+        { l: "Open your book!", r: "mở sách", ex: "Open your book! = Mở sách!" },
+        { l: "Close your book!", r: "đóng sách", ex: "Close your book! = Đóng sách!" }
+      ]}
+    ]}
+  ]
+},
+{
+  id: 3, title: "Đề 3", level: "Khó", color: "#c05621",
+  subtitle: "Đánh vần, hội thoại &amp; đọc – hiểu",
+  desc: "Xếp chữ thành từ, hội thoại theo thứ tự, đúng/sai, viết tên màu.",
+  parts: [
+    { name: "Phần I: Trắc nghiệm", hint: "Chọn 1 đáp án đúng", groups: [
+      { kind: "mc", items: [
+        { q: "“What colour is the banana?” – “_____”", opts: ["It’s yellow.", "It’s a banana.", "It’s three.", "I’m fine."], a: 0, ex: "Chuối màu vàng → It’s yellow." },
+        { q: "“Is it a cat?” – “Yes, _____”", opts: ["it is", "I am", "it’s", "is it"], a: 0, ex: "Đúng: Yes, it is." },
+        { q: "Câu nào đúng?", opts: ["I’m seven.", "I seven.", "My seven.", "Am seven."], a: 0, ex: "Đúng: I’m seven." },
+        { q: "Sắp xếp chữ cái k – i – t – e ta được từ:", opts: ["teik", "kite", "tiek", "keit"], a: 1, ex: "kite = con diều" },
+        { q: "Người ta dùng từ “Please” khi:", opts: ["Nhờ ai đó một cách lịch sự", "Nói tạm biệt", "Nói cảm ơn", "Đếm số"], a: 0, ex: "Please = làm ơn (lịch sự)" },
+        { q: "Đồ nào KHÔNG phải đồ dùng học tập?", opts: ["pencil ✏️", "ruler 📏", "cat 🐱", "bag 🎒"], a: 2, ex: "cat là con vật, không phải đồ dùng" },
+        { q: "“Show me your pencil.” có nghĩa là:", opts: ["Đưa bút chì cho cô/thầy xem", "Viết bằng bút chì", "Đọc bài", "Vẽ"], a: 0, ex: "Show me = đưa ra cho xem" },
+        { q: "Hai cộng bằng ba, tổng là?", opts: ["four", "five", "six", "seven"], a: 1, ex: "2 + 3 = 5 = five" },
+        { q: "Từ “brother” có nghĩa là:", opts: ["Chị gái", "Anh (em) trai", "Mẹ", "Bố"], a: 1, ex: "brother = anh/em trai" },
+        { q: "Từ nào đúng chính tả?", opts: ["ruller", "ruler", "rueller", "rulerr"], a: 1, ex: "Đúng chính tả: ruler" }
+      ]}
+    ]},
+    { name: "Phần II: Tự luận", hint: "Xếp chữ, điền từ, đọc – hiểu", groups: [
+      { title: "Bài 1. Xếp lại thứ tự chữ cái để có từ đúng.", kind: "fill", items: [
+        { prompt: "t – a – c → ___", a: "cat", ex: "cat – con mèo" },
+        { prompt: "d – o – g → ___", a: "dog", ex: "dog – con chó" },
+        { prompt: "r – e – d → ___", a: "red", ex: "red – màu đỏ" },
+        { prompt: "b – o – o – k → ___", a: "book", ex: "book – cuốn sách" },
+        { prompt: "f – i – v – e → ___", a: "five", ex: "five = 5" },
+        { prompt: "s – i – x → ___", a: "six", ex: "six = 6" }
+      ]},
+      { title: "Bài 2. Chọn từ trong ô để hoàn thành câu.", kind: "fill", wide: true,
+        bank: "blue · father · pen · nine · birds", items: [
+        { prompt: "a) This is my ___. 👨<br>b) What colour is it? It’s ___. 🔵<br>c) I have a ___. 🖊️<br>d) How old are you? I’m ___.<br>e) I see five ___. 🐦 🐦 🐦 🐦 🐦",
+          a: "father", answers: ["father", "blue", "pen", "nine", "birds"], ex: "Thứ tự: father – blue – pen – nine – birds" }
+      ]},
+      { title: "Bài 3. Đọc và đánh số thứ tự các câu của cuộc hội thoại (1 → 4).", kind: "order", items: [
+        { t: "I’m seven.", n: 4 },
+        { t: "Hello! What’s your name?", n: 1 },
+        { t: "How old are you?", n: 3 },
+        { t: "I’m Nam.", n: 2 }
+      ]},
+      { title: "Bài 4. Đúng ghi Đ, sai ghi S (nhìn hình).", kind: "mc", items: [
+        { q: "a. It’s a cat.  🐱", opts: ["Đ", "S"], a: 0, ex: "Đúng – hình là con mèo" },
+        { q: "b. It’s blue.  🔴", opts: ["Đ", "S"], a: 1, ex: "Sai – 🔴 là màu đỏ (red)" },
+        { q: "c. It’s a dog.  🐕", opts: ["Đ", "S"], a: 0, ex: "Đúng – hình là con chó" },
+        { q: "d. This is my mother.  👨", opts: ["Đ", "S"], a: 1, ex: "Sai – 👨 là father (bố)" },
+        { q: "e. It’s yellow.  🟡", opts: ["Đ", "S"], a: 0, ex: "Đúng – 🟡 màu vàng" },
+        { q: "f. It’s green.  🟡", opts: ["Đ", "S"], a: 1, ex: "Sai – 🟡 là màu vàng (yellow)" }
+      ]},
+      { title: "Bài 5. Nhìn hình, viết tên màu bằng tiếng Anh (chữ cái đầu đã cho).", kind: "fill", items: [
+        { prompt: "🍎 r___", a: "ed", accept: ["red"], ex: "red – màu đỏ" },
+        { prompt: "🍌 y___", a: "ellow", accept: ["yellow"], ex: "yellow – màu vàng" },
+        { prompt: "🫐 b___", a: "lue", accept: ["blue"], ex: "blue – màu xanh dương" },
+        { prompt: "🥕 o___", a: "ange", accept: ["orange"], ex: "orange – màu cam" },
+        { prompt: "🍏 g___", a: "reen", accept: ["green"], ex: "green – màu xanh lá" }
+      ]}
+    ]}
+  ]
+},
+{
+  id: 4, title: "Đề 4", level: "Nâng cao", color: "#6b46c1",
+  subtitle: "Hội thoại, đọc – hiểu &amp; viết câu",
+  desc: "Xếp hội thoại, viết câu từ từ khóa, đọc thẻ thông tin, từ vựng mở rộng.",
+  parts: [
+    { name: "Phần I: Trắc nghiệm", hint: "Chọn 1 đáp án đúng", groups: [
+      { kind: "mc", items: [
+        { q: "Câu nào được nói ĐẦU TIÊN trong một cuộc hội thoại?", opts: ["I’m Nam.", "Hello!", "Goodbye!", "Thank you!"], a: 1, ex: "Hello! mở đầu cuộc hội thoại" },
+        { q: "Sau câu “What’s your name?” – “I’m Mai.”, ta hỏi tiếp:", opts: ["How old are you?", "What colour is it?", "How many?", "Is it a cat?"], a: 0, ex: "Hỏi tiếp về tuổi: How old are you?" },
+        { q: "Từ nào KHÔNG đúng chính tả?", opts: ["six", "sevn", "seven", "eight"], a: 1, ex: "sevn sai – đúng là seven" },
+        { q: "Câu hỏi nào dùng để hỏi về MÀU SẮC?", opts: ["How many?", "What colour is it?", "What’s your name?", "How old are you?"], a: 1, ex: "What colour is it? = Cái gì màu gì?" },
+        { q: "“How many pencils?” (✏️ ✏️ ✏️ ✏️) – “_____”", opts: ["four pencils", "four pen", "four books", "three pencils"], a: 0, ex: "4 bút chì = four pencils" },
+        { q: "Câu “It’s orange.” là câu trả lời cho câu hỏi nào?", opts: ["What’s this?", "What colour is it?", "How many?", "How old are you?"], a: 1, ex: "It’s orange. trả lời cho What colour is it?" },
+        { q: "Câu nào đúng?", opts: ["It’s a bird.", "It a bird.", "Is bird.", "A bird it’s."], a: 0, ex: "Đúng: It’s a bird." },
+        { q: "Câu “Sit down!” trái ngược với câu nào?", opts: ["stand up", "open", "close", "look"], a: 0, ex: "Sit down (ngồi xuống) ↔ stand up (đứng lên)" },
+        { q: "Từ “my sister” có nghĩa là:", opts: ["Mẹ tôi", "Chị (em) gái tôi", "Bố tôi", "Ông tôi"], a: 1, ex: "sister = chị/em gái" },
+        { q: "Từ nào KHÁC LOẠI với các từ còn lại?", opts: ["cat", "dog", "red", "fish"], a: 2, ex: "red là màu; cat, dog, fish đều là con vật" }
+      ]}
+    ]},
+    { name: "Phần II: Tự luận", hint: "Xếp hội thoại, viết câu, đọc – hiểu", groups: [
+      { title: "Bài 1. Đánh số 1 → 4 cho các câu của cuộc hội thoại (theo đúng thứ tự).", kind: "order", items: [
+        { t: "I’m seven.", n: 4 },
+        { t: "Hello! What’s your name?", n: 1 },
+        { t: "How old are you?", n: 3 },
+        { t: "I’m Nam.", n: 2 }
+      ]},
+      { title: "Bài 2. Xếp lại từ để có câu đúng.", kind: "fill", items: [
+        { prompt: "is / This / my / father → ___", a: "This is my father", ex: "This is my father. – Đây là bố tôi." },
+        { prompt: "name / your / What’s → ___", a: "What’s your name", ex: "What’s your name? – Bạn tên gì?" },
+        { prompt: "old / are / you / How → ___", a: "How old are you", ex: "How old are you? – Bạn bao nhiêu tuổi?" },
+        { prompt: "colour / it / is / What → ___", a: "What colour is it", ex: "What colour is it? – Nó màu gì?" }
+      ]},
+      { title: "Bài 3. Đọc thẻ thông tin, đúng ghi Đ, sai ghi S.", kind: "mc", wide: true, bank: "Name: Nam · Age: 7", items: [
+        { q: "a. His name is Nam.", opts: ["Đ", "S"], a: 0, ex: "Thẻ ghi Name: Nam → đúng" },
+        { q: "b. He is six.", opts: ["Đ", "S"], a: 1, ex: "Thẻ ghi Age: 7 → sai" },
+        { q: "c. He is seven.", opts: ["Đ", "S"], a: 0, ex: "Thẻ ghi Age: 7 → đúng" },
+        { q: "d. His name is Mai.", opts: ["Đ", "S"], a: 1, ex: "Thẻ ghi Name: Nam → sai" }
+      ]},
+      { title: "Bài 4. Nhìn hình, viết từ (chữ cái đầu đã cho).", kind: "fill", items: [
+        { prompt: "👀 e___", a: "yes", accept: ["eyes"], ex: "eyes – đôi mắt" },
+        { prompt: "👃 n___", a: "ose", accept: ["nose"], ex: "nose – cái mũi" },
+        { prompt: "🦆 d___", a: "uck", accept: ["duck"], ex: "duck – con vịt" },
+        { prompt: "🐵 m___", a: "onkey", accept: ["monkey"], ex: "monkey – con khỉ" },
+        { prompt: "🐘 e___", a: "lephant", accept: ["elephant"], ex: "elephant – con voi" }
+      ]},
+      { title: "Bài 5. Chọn từ trong ô để hoàn thành hội thoại.", kind: "fill", wide: true,
+        bank: "name · fine · old · bye", items: [
+        { prompt: "A: Hi! What’s your ___? &nbsp; B: I’m Mai.<br>A: How are you? &nbsp; B: I’m ___.<br>A: How ___ are you? &nbsp; B: I’m seven.<br>A: Goodbye! &nbsp; B: ___!",
+          a: "name", answers: ["name", "fine", "old", "bye"], ex: "Thứ tự: name – fine – old – bye" }
+      ]}
+    ]}
+  ]
+}
+];
+
+/* ================= TIỆN ÍCH ================= */
+const $ = s => document.querySelector(s);
+const state = { exam: null, uid: 0, units: [] };
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+function normText(s) {
+  return String(s == null ? "" : s)
+    .toLowerCase().trim()
+    .replace(/[’‘]/g, "'")
+    .replace(/\s+/g, " ")
+    .replace(/[.!?…]+$/, "");
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function loadBest() {
+  try { return JSON.parse(localStorage.getItem("khaiAnh.anh.best") || "{}"); }
+  catch (e) { return {}; }
+}
+function saveBest(map) {
+  try { localStorage.setItem("khaiAnh.anh.best", JSON.stringify(map)); } catch (e) {}
+}
+function show(view) {
+  ["home", "exam", "result"].forEach(v => { $("#view-" + v).hidden = (v !== view); });
+  window.scrollTo(0, 0);
+}
+function newId() { return "u" + (state.uid++); }
+
+/* ================= TRANG CHỌN ĐỀ ================= */
+function renderHome() {
+  const best = loadBest();
+  const cards = EXAMS.map(ex => {
+    const b = best[ex.id];
+    const bestHtml = b
+      ? `<div class="best">🏆 Điểm tốt nhất: <b>${b.correct}/${b.total}</b> (${b.pct}%)</div>`
+      : `<div class="best none">Chưa làm bài lần nào</div>`;
+    return `
+      <button class="exam-card" data-exam="${ex.id}">
+        <div class="row1"><h2>${esc(ex.title)}</h2><span class="lvl" style="background:${ex.color}">${esc(ex.level)}</span></div>
+        <p><b>${ex.subtitle}</b></p>
+        <p>${esc(ex.desc)}</p>
+        ${bestHtml}
+      </button>`;
+  }).join("");
+  $("#view-home").innerHTML = `
+    <div class="hero">
+      <h1>📝 Làm bài kiểm tra Tiếng Anh lớp 1</h1>
+      <p>Ôn tập học kỳ I – Dành cho Khải Anh luyện tập trước kỳ kiểm tra</p>
+    </div>
+    <div class="howto">
+      <b>Cách làm:</b> Chọn một đề → làm bài trên màn hình → bấm <b>✅ Nộp bài</b> → xem điểm số ngay,
+      đối chiếu <b>đáp án đúng</b> và <b>giải thích</b> để nhớ bài. Làm lại bao nhiêu lần cũng được!
+    </div>
+    <div class="exam-grid">${cards}</div>`;
+  $("#view-home").querySelectorAll(".exam-card").forEach(btn => {
+    btn.addEventListener("click", () => startExam(Number(btn.dataset.exam)));
+  });
+}
+
+/* ================= RENDER ĐỀ LÀM BÀI ================= */
+function startExam(examId) {
+  state.exam = EXAMS.find(e => e.id === examId);
+  state.uid = 0;
+  state.units = [];
+  renderExam();
+  show("exam");
+}
+
+function renderExam() {
+  const ex = state.exam;
+  const partsHtml = ex.parts.map((part, pi) => {
+    const groups = part.groups.map(g => renderGroup(g, pi)).join("");
+    return `<div class="part-head" style="--c:${ex.color}">${part.name}<span class="hint">${part.hint || ""}</span></div>${groups}`;
+  }).join("");
+
+  $("#view-exam").innerHTML = `
+    <div class="exam-top" style="--c:${ex.color}">
+      <div>
+        <h2>${esc(ex.title)} <span class="lvl" style="background:${ex.color}">${esc(ex.level)}</span></h2>
+        <p>${ex.subtitle}</p>
+      </div>
+      <div class="progress"><b id="progText">0/0</b><div class="bar"><i id="progBar"></i></div></div>
+    </div>
+    <form id="examForm" onsubmit="return false">${partsHtml}</form>
+    <div class="submit-bar">
+      <span class="remain" id="remainText"></span>
+      <button type="button" class="btn big" id="btnSubmit" style="background:${ex.color}">✅ Nộp bài</button>
+    </div>`;
+
+  $("#btnSubmit").addEventListener("click", submitExam);
+  const form = $("#examForm");
+  form.addEventListener("change", updateProgress);
+  form.addEventListener("input", updateProgress);
+  updateProgress();
+}
+
+function renderGroup(g, pi) {
+  const bank = g.bank ? `<div class="bank">Ô từ: ${esc(g.bank)}</div>` : "";
+  let body = "";
+  if (g.kind === "mc") body = renderMc(g, pi);
+  else if (g.kind === "fill") body = renderFill(g, pi);
+  else if (g.kind === "match") body = renderMatch(g, pi);
+  else if (g.kind === "order") body = renderOrder(g, pi);
+  const title = g.title ? `<div class="gtitle">${esc(g.title)}</div>` : "";
+  return `<div class="group">${title}${bank}${body}</div>`;
+}
+
+function renderMc(g, pi) {
+  return g.items.map((it, i) => {
+    const id = newId();
+    state.units.push({ id, type: "mc", correct: it.a, opts: it.opts, label: it.q, ex: it.ex, part: pi });
+    const chips = it.opts.map((o, oi) => {
+      const letter = String.fromCharCode(65 + oi);
+      return `<label class="chip"><input type="radio" name="${id}" value="${oi}"><span class="ltr">${letter}</span><span>${esc(o)}</span></label>`;
+    }).join("");
+    const num = g.title ? "" : `<span class="qnum">${i + 1}.</span> `;
+    return `<div class="qcard"><div class="qtext">${num}${esc(it.q)}</div><div class="opts">${chips}</div></div>`;
+  }).join("");
+}
+
+function renderFill(g, pi) {
+  const dialogue = g.wide;
+  return g.items.map(it => {
+    const multi = !!it.answers;
+    if (multi) {
+      // Một bài nhiều chỗ trống: mỗi chỗ trống là một câu hỏi riêng
+      const answers = it.answers;
+      let k = 0;
+      const dialogueA = it.prompt.replace(/___/g, () => `<span class="filled">${esc(answers[k++])}</span>`);
+      k = 0;
+      const html = it.prompt.replace(/___/g, () => {
+        const uid = newId();
+        state.units.push({ id: uid, type: "fill", accept: [answers[k]], multi: true, slot: k + 1,
+          total: answers.length, prompt: it.prompt, dialogueA: dialogueA, ex: null, part: pi, groupEx: it.ex });
+        k++;
+        return `<input class="fill-in" id="${uid}" type="text" autocomplete="off" spellcheck="false" placeholder="…">`;
+      });
+      return `<div class="qcard wide"><div class="dialogue">${html}</div></div>`;
+    }
+    const id = newId();
+    state.units.push({ id, type: "fill", accept: [it.a].concat(it.accept || []), prompt: it.prompt, ex: it.ex, part: pi });
+    const html = it.prompt.replace("___", `<input class="fill-in" id="${id}" type="text" autocomplete="off" spellcheck="false" placeholder="…">`);
+    return `<div class="qcard ${dialogue || it.prompt.includes("<br>") ? "wide" : ""}">${dialogue ? `<div class="dialogue">${html}</div>` : `<div class="fill-row">${html}</div>`}</div>`;
+  }).join("");
+}
+
+function renderMatch(g, pi) {
+  const rights = shuffle(g.items.map(p => p.r));
+  const options = rights.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("");
+  return g.items.map(p => {
+    const id = newId();
+    state.units.push({ id, type: "match", correct: p.r, label: p.l, ex: p.ex, part: pi });
+    return `<div class="mrow"><span class="mlabel">${esc(p.l)}</span><span class="dot"></span>
+      <select id="${id}" class="msel"><option value="">— Chọn —</option>${options}</select></div>`;
+  }).join("");
+}
+
+function renderOrder(g, pi) {
+  return g.items.map(it => {
+    const id = newId();
+    state.units.push({ id, type: "order", correct: it.n, label: it.t, ex: it.ex, part: pi });
+    return `<div class="orow"><span class="obox"><input id="${id}" type="number" min="1" max="9" inputmode="numeric"></span><span>${esc(it.t)}</span></div>`;
+  }).join("");
+}
+
+/* ================= TIẾN ĐỘ ================= */
+function isAnswered(u) {
+  if (u.type === "mc") return !!document.querySelector(`input[name="${u.id}"]:checked`);
+  const el = document.getElementById(u.id);
+  if (!el) return false;
+  if (u.type === "match") return el.value !== "";
+  return el.value.trim() !== "";
+}
+function updateProgress() {
+  const total = state.units.length;
+  const done = state.units.filter(isAnswered).length;
+  const pt = $("#progText");
+  if (!pt) return;
+  pt.textContent = `${done}/${total}`;
+  $("#progBar").style.width = (total ? (done / total) * 100 : 0) + "%";
+  const remain = total - done;
+  $("#remainText").textContent = remain === 0 ? "🎉 Đã làm đủ tất cả câu!" : `Còn ${remain} câu chưa làm`;
+}
+
+/* ================= CHẤM ĐIỂM ================= */
+function gradeUnit(u) {
+  if (u.type === "mc") {
+    const el = document.querySelector(`input[name="${u.id}"]:checked`);
+    if (!el) return null;
+    return Number(el.value) === u.correct;
+  }
+  if (u.type === "fill") {
+    const el = document.getElementById(u.id);
+    const v = el.value;
+    if (!v.trim()) return null;
+    const nv = normText(v);
+    return u.accept.some(a => normText(a) === nv);
+  }
+  if (u.type === "match") {
+    const el = document.getElementById(u.id);
+    if (!el.value) return null;
+    return el.value === u.correct;
+  }
+  if (u.type === "order") {
+    const el = document.getElementById(u.id);
+    if (el.value === "") return null;
+    return Number(el.value) === u.correct;
+  }
+  return false;
+}
+function optText(u, i) {
+  const isTF = u.opts.length === 2 && u.opts[0] === "Đ" && u.opts[1] === "S";
+  return (isTF ? "" : String.fromCharCode(65 + i) + ". ") + u.opts[i];
+}
+function userAnswer(u) {
+  if (u.type === "mc") {
+    const el = document.querySelector(`input[name="${u.id}"]:checked`);
+    if (!el) return "—";
+    return optText(u, Number(el.value));
+  }
+  if (u.type === "fill") {
+    const el = document.getElementById(u.id);
+    return el.value.trim() || "—";
+  }
+  if (u.type === "match") {
+    const el = document.getElementById(u.id);
+    return el.value || "—";
+  }
+  if (u.type === "order") {
+    const el = document.getElementById(u.id);
+    return el.value === "" ? "—" : el.value;
+  }
+  return "—";
+}
+function correctAnswerHtml(u) {
+  if (u.type === "mc") {
+    return esc(optText(u, u.correct));
+  }
+  if (u.type === "fill") {
+    if (u.multi) return u.dialogueA;
+    const ans = u.accept[0];
+    if (u.prompt.includes("___")) {
+      return esc(u.prompt).replace("___", `<span class="filled">${esc(ans)}</span>`);
+    }
+    return esc(ans);
+  }
+  return esc(u.correct);
+}
+function labelHtml(u) {
+  if (u.type === "fill") {
+    if (u.multi) return `${u.prompt} <span class="slot">· Ô ${u.slot}/${u.total}</span>`;
+    return esc(u.prompt);
+  }
+  if (u.type === "mc") return esc(u.label);
+  if (u.type === "match") return `<b>${esc(u.label)}</b>  ↔  …`;
+  if (u.type === "order") return esc(u.label);
+  return esc(u.label || "");
+}
+
+function askConfirm(msg, yesLabel, noLabel) {
+  yesLabel = yesLabel || "Nộp bài";
+  noLabel = noLabel || "Làm tiếp";
+  return new Promise(function (resolve) {
+    var ov = document.createElement("div");
+    ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;font-family:Arial,sans-serif";
+    var box = document.createElement("div");
+    box.style.cssText = "background:#fff;border-radius:16px;padding:24px;max-width:400px;width:92%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)";
+    var msgEl = document.createElement("div");
+    msgEl.style.cssText = "font-size:17px;margin-bottom:16px;line-height:1.5";
+    msgEl.textContent = msg;
+    var row = document.createElement("div");
+    row.style.cssText = "display:flex;gap:12px;justify-content:center";
+    var no = document.createElement("button");
+    no.textContent = noLabel;
+    no.style.cssText = "padding:10px 22px;border:none;border-radius:10px;background:#edf2f7;font-size:16px;cursor:pointer";
+    var yes = document.createElement("button");
+    yes.textContent = yesLabel;
+    yes.style.cssText = "padding:10px 22px;border:none;border-radius:10px;background:#2f855a;color:#fff;font-size:16px;font-weight:bold;cursor:pointer";
+    function finish(v) { ov.remove(); resolve(v); }
+    no.onclick = function () { finish(false); };
+    yes.onclick = function () { finish(true); };
+    row.appendChild(no); row.appendChild(yes);
+    box.appendChild(msgEl); box.appendChild(row);
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+  });
+}
+
+async function submitExam() {
+  const total = state.units.length;
+  const unanswered = state.units.filter(u => !isAnswered(u)).length;
+  if (unanswered > 0) {
+    const ok = await askConfirm(`Còn ${unanswered} câu chưa làm. Bạn vẫn muốn nộp bài không?`);
+    if (!ok) return;
+  }
+  const results = state.units.map(u => ({ u, ok: gradeUnit(u) }));
+  const correct = results.filter(r => r.ok === true).length;
+  const pct = Math.round((correct / total) * 100);
+
+  // Lưu điểm tốt nhất
+  const best = loadBest();
+  const prev = best[state.exam.id];
+  if (!prev || correct > prev.correct) {
+    best[state.exam.id] = { correct, total, pct, at: new Date().toISOString().slice(0, 10) };
+    saveBest(best);
+  }
+
+  renderResult(results, correct, total, pct);
+  show("result");
+}
+
+function renderResult(results, correct, total, pct) {
+  const ex = state.exam;
+  let color, emoji, msg;
+  if (pct >= 90) { color = "#2f855a"; emoji = "🌟"; msg = "Xuất sắc! Bạn đã nhớ bài rất tốt, sẵn sàng cho kỳ kiểm tra!"; }
+  else if (pct >= 75) { color = "#3182ce"; emoji = "👏"; msg = "Giỏi lắm! Xem lại vài câu bên dưới là hoàn hảo."; }
+  else if (pct >= 50) { color = "#d69e2e"; emoji = "💪"; msg = "Khá tốt! Hãy xem kỹ phần đáp án sai và làm lại nhé."; }
+  else { color = "#c05621"; emoji = "🌱"; msg = "Cố gắng lên! Đọc kỹ đáp án đúng bên dưới, rồi làm lại đề này."; }
+
+  const partStats = ex.parts.map((p, pi) => {
+    const rs = results.filter(r => r.u.part === pi);
+    const c = rs.filter(r => r.ok === true).length;
+    return `<span>${p.name.split(":")[0]}: <b>${c}/${rs.length}</b></span>`;
+  }).join("");
+
+  const review = results.map((r, i) => {
+    const u = r.u;
+    const ua = userAnswer(u);
+    const okHtml = r.ok === true
+      ? `<div>Bạn trả lời: <b class="c">${ua}</b></div>`
+      : `<div>Bạn trả lời: <b class="u">${ua}</b></div>
+         <div>Đáp án đúng: <b class="c">${correctAnswerHtml(u)}</b></div>`;
+    const exLine = u.ex
+      ? `<div class="ex">💡 ${esc(u.ex)}</div>`
+      : (u.groupEx && r.ok !== true ? `<div class="ex">💡 ${esc(u.groupEx)}</div>` : "");
+    return `
+      <div class="rev ${r.ok === true ? "ok" : "bad"}">
+        <div class="rev-head"><span class="mark">${r.ok === true ? "✅" : "❌"}</span><span class="lbl">Câu ${i + 1}: ${labelHtml(u)}</span></div>
+        <div class="rev-answers">${okHtml}${exLine}</div>
+      </div>`;
+  }).join("");
+
+  $("#view-result").innerHTML = `
+    <div class="score-card">
+      <div class="score-circle" style="background:${color}; color:${color}">
+        <span class="pct" style="color:#fff">${pct}%</span>
+        <span class="frac" style="color:#fff">${correct}/${total} câu đúng</span>
+      </div>
+      <h2>${emoji} ${esc(ex.title)} – ${esc(ex.level)}</h2>
+      <div class="msg">${msg}</div>
+      <div class="part-stats">${partStats}</div>
+      <div class="result-actions">
+        <button class="btn" style="background:${ex.color}" id="btnRetry">🔁 Làm lại đề này</button>
+        <button class="btn ghost" id="btnHome">🏠 Chọn đề khác</button>
+      </div>
+    </div>
+    <h3 class="review-title">📖 Đáp án chi tiết – ôn lại để nắm bài</h3>
+    ${review}`;
+
+  $("#btnRetry").addEventListener("click", () => startExam(ex.id));
+  $("#btnHome").addEventListener("click", () => { renderHome(); show("home"); });
+}
+
+/* ================= KHỞI TẠO ================= */
+$("#btnNavHome").addEventListener("click", async () => {
+  if (!$("#view-exam").hidden) {
+    const unanswered = state.units.filter(u => !isAnswered(u)).length;
+    if (unanswered > 0 && !(await askConfirm("Bạn đang làm dở bài. Rời đi sẽ mất bài làm. Bạn có chắc không?", "Rời đi", "Ở lại làm bài"))) return;
+  }
+  renderHome();
+  show("home");
+});
+renderHome();
+show("home");
+</script>
+</body>
+</html>

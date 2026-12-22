@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Làm bài ôn tập – Toán lớp 1, phạm vi 10</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, "Helvetica Neue", sans-serif; background: #f0f7f4; color: #1a202c; margin: 0; font-size: 17px; line-height: 1.55; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 16px 14px 60px; }
+  header.top { background: linear-gradient(135deg, #2f855a, #38a169); color: #fff; padding: 16px 14px; text-align: center; }
+  header.top h1 { margin: 0; font-size: 24px; }
+  header.top p { margin: 4px 0 0; opacity: .95; font-size: 15px; }
+  h2.sec { font-size: 20px; margin: 26px 0 10px; padding: 8px 14px; border-radius: 10px; background: #e6f4ea; border-left: 6px solid #2f855a; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .cards { grid-template-columns: 1fr; } }
+  .card { background: #fff; border: 2px solid #cbd5e0; border-radius: 16px; padding: 18px; cursor: pointer; transition: .15s; position: relative; }
+  .card:hover { border-color: #38a169; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.08); }
+  .card h3 { margin: 0 0 6px; font-size: 19px; }
+  .card p { margin: 0; color: #4a5568; font-size: 14.5px; }
+  .tag { display: inline-block; color: #fff; font-size: 13px; padding: 2px 12px; border-radius: 999px; font-weight: bold; margin-bottom: 8px; }
+  .t1 { background: #2f855a; } .t2 { background: #2b6cb0; } .t3 { background: #c05621; } .t4 { background: #6b46c1; }
+  .best { position: absolute; top: 14px; right: 16px; font-size: 14px; color: #744210; font-weight: bold; }
+  .quizbar { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 2px solid #cbd5e0; margin: -16px -14px 16px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .quizbar .name { flex: 1; min-width: 180px; }
+  .quizbar input { font-size: 17px; padding: 8px 12px; border: 2px solid #cbd5e0; border-radius: 10px; width: 100%; }
+  .btn { font-size: 17px; padding: 10px 22px; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; }
+  .btn-primary { background: #2f855a; color: #fff; }
+  .btn-primary:hover { background: #276749; }
+  .btn-ghost { background: #edf2f7; color: #2d3748; }
+  .btn-ghost:hover { background: #e2e8f0; }
+  .progress { font-size: 15px; color: #4a5568; font-weight: bold; }
+  .part { font-weight: bold; font-size: 18px; margin: 24px 0 10px; padding: 8px 14px; border-radius: 10px; background: #fff3c4; border-left: 6px solid #d69e2e; }
+  .item { background: #fff; border: 1.5px solid #dfe6ee; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+  .item .q { font-size: 17.5px; font-weight: bold; margin-bottom: 8px; }
+  .item .q .num { color: #2f855a; }
+  .opts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .opt { border: 2px solid #cbd5e0; background: #f7fafc; border-radius: 12px; padding: 10px 16px; font-size: 17px; cursor: pointer; min-height: 46px; display: flex; align-items: center; gap: 8px; }
+  .opt:hover { border-color: #38a169; }
+  .opt.sel { background: #c6f6d5; border-color: #2f855a; font-weight: bold; }
+  .fillrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 19px; }
+  input.num { width: 64px; text-align: center; font-size: 19px; padding: 8px 4px; border: 2px solid #a0aec0; border-radius: 10px; }
+  input.num.wide { width: 84px; }
+  select { font-size: 17px; padding: 8px 10px; border: 2px solid #a0aec0; border-radius: 10px; background: #fff; }
+  .btnrow { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pick { min-width: 56px; min-height: 46px; font-size: 20px; font-weight: bold; border: 2px solid #cbd5e0; background: #f7fafc; border-radius: 12px; cursor: pointer; }
+  .pick:hover { border-color: #38a169; }
+  .pick.sel { background: #c6f6d5; border-color: #2f855a; }
+  .matchrow { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-bottom: 8px; font-size: 17px; }
+  .matchrow .l { background: #f3f8ff; border: 1.5px solid #90b4e0; border-radius: 10px; padding: 8px 12px; }
+  .arrow { color: #2b6cb0; font-weight: bold; }
+  .picbox { background: #f7fafc; border: 1.5px solid #a0aec0; border-radius: 12px; padding: 12px; text-align: center; margin-bottom: 10px; }
+  .picbox .emo { font-size: 28px; letter-spacing: 6px; }
+  .svgbox { text-align: center; margin-bottom: 10px; overflow-x: auto; }
+  .countrow { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .countrow label { font-size: 17px; display: flex; align-items: center; gap: 6px; }
+  .wordbox { background: #eef6ff; border-left: 5px solid #3182ce; border-radius: 0 10px 10px 0; padding: 10px 14px; }
+  /* result */
+  .scorecard { background: #fff; border-radius: 18px; padding: 24px; text-align: center; border: 3px solid #38a169; margin-bottom: 18px; }
+  .scorecard .big { font-size: 52px; font-weight: bold; color: #2f855a; }
+  .scorecard .stars { font-size: 30px; }
+  .scorecard .msg { font-size: 18px; margin-top: 6px; }
+  .rev-item { background: #fff; border-radius: 14px; border: 1.5px solid #dfe6ee; padding: 14px 16px; margin-bottom: 12px; }
+  .rev-item.bad { border-color: #fc8181; background: #fff5f5; }
+  .rev-item.ok { border-color: #9ae6b4; }
+  .verdict { font-weight: bold; font-size: 16.5px; margin-top: 8px; }
+  .verdict.ok { color: #2f855a; }
+  .verdict.bad { color: #c53030; }
+  .correctans { background: #fffbeb; border: 1.5px dashed #d69e2e; border-radius: 10px; padding: 8px 12px; margin-top: 8px; font-size: 16.5px; }
+  .why { font-size: 15.5px; color: #4a5568; margin-top: 6px; font-style: italic; }
+  .opt.ok { background: #c6f6d5; border-color: #2f855a; }
+  .opt.no { background: #fed7d7; border-color: #c53030; text-decoration: line-through; }
+  input.num.ok, select.ok { border-color: #2f855a; background: #f0fff4; }
+  input.num.no, select.no { border-color: #c53030; background: #fff5f5; }
+  .pick.ok { background: #c6f6d5; border-color: #2f855a; }
+  .pick.no { background: #fed7d7; border-color: #c53030; }
+  .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+  /* modal */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .modal { background: #fff; border-radius: 18px; padding: 26px; max-width: 420px; width: 92%; text-align: center; }
+  .modal h3 { margin: 0 0 8px; font-size: 21px; }
+  .modal p { margin: 0 0 16px; color: #4a5568; }
+  .modal .btnrow { justify-content: center; }
+  .hidden { display: none; }
+  .tip { background: #ebf8ff; border: 1.5px solid #90cdf4; border-radius: 12px; padding: 12px 16px; font-size: 15.5px; color: #2a4365; margin-top: 16px; }
+  @media print { .quizbar, .actions { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>📝 Làm bài ôn tập – Toán lớp 1</h1>
+  <p>Số và phép tính trong phạm vi 10 · Ôn tập học kỳ I · Làm bài → Nộp bài → Chấm điểm &amp; sửa đáp án</p>
+</header>
+<div class="wrap" id="app"></div>
+
+<script>
+"use strict";
+/* ================= DỮ LIỆU 4 ĐỀ (đã đối chiếu đáp án) ================= */
+const SVG_D1 = `<svg width="440" height="95" viewBox="0 0 440 95"><g stroke="#222" stroke-width="2"><rect x="10" y="30" width="45" height="45" fill="#bee3f8"/><polygon points="95,30 72,75 118,75" fill="#fefcbf"/><rect x="140" y="38" width="65" height="40" fill="#c6f6d5"/><rect x="225" y="30" width="45" height="45" fill="#bee3f8"/><rect x="290" y="38" width="65" height="40" fill="#c6f6d5"/><polygon points="400,30 377,75 423,75" fill="#fefcbf"/></g></svg>`;
+const SVG_D3 = `<svg width="540" height="210" viewBox="0 0 540 210"><g stroke="#222" stroke-width="2"><rect x="45" y="110" width="90" height="90" fill="#bee3f8"/><polygon points="90,58 38,110 142,110" fill="#fefcbf"/><rect x="100" y="125" width="26" height="26" fill="#c6f6d5"/><rect x="60" y="150" width="30" height="50" fill="#fbd38d"/><polygon points="227,58 175,150 279,150" fill="#c6f6d5"/><rect x="215" y="150" width="24" height="50" fill="#d69e2e"/><rect x="300" y="160" width="42" height="42" fill="#e9d8fd"/><g fill="#e2e8f0" stroke="#4a5568" stroke-width="1.5"><g transform="translate(370,110)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(396,110)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(422,110)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(448,110)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(474,110)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(370,86)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(396,86)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g></g></g></svg>`;
+const SVG_D4 = `<svg width="420" height="215" viewBox="0 0 420 215"><g stroke="#222" stroke-width="2"><circle cx="80" cy="186" r="16" fill="#a0aec0"/><circle cx="195" cy="186" r="16" fill="#a0aec0"/><rect x="30" y="120" width="215" height="50" fill="#bee3f8"/><rect x="105" y="170" width="48" height="15" fill="#fbd38d"/><rect x="55" y="70" width="50" height="50" fill="#c6f6d5"/><polygon points="50,70 80,34 110,70" fill="#fefcbf"/><rect x="65" y="85" width="22" height="35" fill="#e9d8fd"/><rect x="140" y="80" width="40" height="40" fill="#fbd38d"/><rect x="188" y="80" width="40" height="40" fill="#fbd38d"/><rect x="140" y="40" width="40" height="40" fill="#fbd38d"/><line x1="235" y1="55" x2="235" y2="120" stroke-width="3"/><polygon points="235,58 235,95 272,76" fill="#feb2b2"/><g fill="#e2e8f0" stroke="#4a5568" stroke-width="1.5"><g transform="translate(330,120)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(356,120)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(382,120)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(330,96)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(356,96)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(382,96)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(343,72)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(369,72)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g></g></g></svg>`;
+
+const SVG_B2_1 = `<svg width="510" height="150" viewBox="0 0 510 150"><g stroke="#222" stroke-width="2"><rect x="10" y="30" width="45" height="45" fill="#bee3f8"/><polygon points="95,30 72,75 118,75" fill="#fefcbf"/><rect x="140" y="38" width="65" height="40" fill="#c6f6d5"/><rect x="225" y="30" width="45" height="45" fill="#bee3f8"/><rect x="290" y="38" width="65" height="40" fill="#c6f6d5"/><rect x="375" y="30" width="45" height="45" fill="#bee3f8"/><polygon points="462,30 440,75 486,75" fill="#fefcbf"/><g fill="#e2e8f0" stroke="#4a5568" stroke-width="1.5"><g transform="translate(0,105)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(26,105)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(52,105)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(78,105)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(104,105)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g></g></g></svg>`;
+const SVG_B2_2 = `<svg width="460" height="210" viewBox="0 0 460 210"><g stroke="#222" stroke-width="2"><polygon points="90,55 38,110 142,110" fill="#fefcbf"/><rect x="45" y="110" width="90" height="90" fill="#bee3f8"/><rect x="100" y="125" width="26" height="26" fill="#c6f6d5"/><rect x="60" y="150" width="30" height="50" fill="#fbd38d"/><rect x="160" y="145" width="60" height="55" fill="#e9d8fd"/><rect x="240" y="165" width="40" height="35" fill="#feb2b2"/><g fill="#e2e8f0" stroke="#4a5568" stroke-width="1.5"><g transform="translate(320,110)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(346,110)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(372,110)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(398,110)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(320,86)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(346,86)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g></g></g></svg>`;
+const SVG_B2_3 = `<svg width="470" height="215" viewBox="0 0 470 215"><g stroke="#222" stroke-width="2"><rect x="40" y="120" width="220" height="45" fill="#bee3f8"/><rect x="60" y="70" width="50" height="50" fill="#c6f6d5"/><rect x="150" y="130" width="22" height="22" fill="#e9d8fd"/><rect x="195" y="130" width="22" height="22" fill="#e9d8fd"/><polygon points="120,165 90,205 190,205" fill="#fbd38d"/><polygon points="225,120 250,70 275,120" fill="#feb2b2"/><g fill="#e2e8f0" stroke="#4a5568" stroke-width="1.5"><g transform="translate(330,120)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(356,120)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(382,120)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(408,120)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(330,96)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(356,96)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(382,96)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(408,96)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g></g></g></svg>`;
+const SVG_B2_4 = `<svg width="470" height="215" viewBox="0 0 470 215"><g stroke="#222" stroke-width="2"><rect x="40" y="130" width="230" height="50" fill="#bee3f8"/><rect x="70" y="85" width="45" height="45" fill="#c6f6d5"/><rect x="82" y="95" width="20" height="25" fill="#e9d8fd"/><rect x="170" y="55" width="10" height="75" fill="#d69e2e"/><polygon points="180,60 180,130 245,130" fill="#fefcbf"/><polygon points="165,70 165,130 120,130" fill="#fefcbf"/><rect x="200" y="145" width="22" height="22" fill="#fbd38d"/><g fill="#e2e8f0" stroke="#4a5568" stroke-width="1.5"><g transform="translate(330,130)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(356,130)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(382,130)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(408,130)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(330,106)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(356,106)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(382,106)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(408,106)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g></g></g></svg>`;
+
+const TESTS = [
+{
+  id: 1, title: "Đề 1 – Mức Dễ", tag: "Dễ", cls: "t1",
+  desc: "Nhận biết số, cộng/trừ cơ bản trong phạm vi 10, so sánh, sắp xếp, bài toán 1 bước, đếm hình.",
+  parts: [
+    { name: "Phần I: Trắc nghiệm – Khoanh tròn câu trả lời đúng", items: [
+      { t:"mc", q:"Số nào lớn hơn 6?", o:["4","5","7","2"], a:2 },
+      { t:"mc", q:"Số nào bé hơn 3?", o:["5","2","4","6"], a:1 },
+      { t:"mc", q:"2 + 3 = ?", o:["5","4","6","7"], a:0 },
+      { t:"mc", q:"7 − 4 = ?", o:["5","4","2","3"], a:3 },
+      { t:"mc", q:"Số tiếp theo của dãy số: 1; 2; 3; … ; 5", o:["4","6","3","7"], a:0 },
+      { t:"mc", q:"Số nào nhỏ nhất trong các số: 5; 3; 8; 1 ?", o:["1","3","5","8"], a:0 },
+      { t:"mc", q:"5 + 5 = ?", o:["8","9","10","6"], a:2 },
+      { t:"mc", q:"10 − 6 = ?", o:["6","4","5","3"], a:1 },
+      { t:"mc", q:"Trong giỏ có 4 quả táo, lấy đi 1 quả. Còn bao nhiêu quả táo?", o:["5","4","3","2"], a:2, why:"4 − 1 = 3" },
+      { t:"mc", q:"Số nào lớn hơn 4 và bé hơn 6?", o:["7","6","4","5"], a:3, why:"Chỉ có số 5 nằm giữa 4 và 6" }
+    ]},
+    { name: "Bài 1. Tính toán – viết kết quả vào ô trống", items: [
+      { t:"fill", q:"2 + 6 = □", a:[8] },
+      { t:"fill", q:"9 − 5 = □", a:[4] },
+      { t:"fill", q:"3 + 4 = □", a:[7] },
+      { t:"fill", q:"8 − 2 = □", a:[6] },
+      { t:"fill", q:"1 + 7 = □", a:[8] },
+      { t:"fill", q:"10 − 4 = □", a:[6] }
+    ]},
+    { name: "Bài 2. Điền số thích hợp vào chỗ trống", items: [
+      { t:"fill", q:"2 + □ = 6", a:[4] },
+      { t:"fill", q:"8 − □ = 3", a:[5] },
+      { t:"fill", q:"□ + 2 = 9", a:[7] },
+      { t:"fill", q:"8 − □ = 8", a:[0] },
+      { t:"fill", q:"6 = 3 + □", a:[3] },
+      { t:"fill", q:"10 = □ + 4", a:[6] }
+    ]},
+    { name: "Bài 3. Điền dấu >, < hoặc =", items: [
+      { t:"sign", q:"4 + 2 ○ 5", a:">" },
+      { t:"sign", q:"8 − 3 ○ 6", a:"<" },
+      { t:"sign", q:"7 ○ 7 + 0", a:"=" },
+      { t:"sign", q:"3 + 5 ○ 9", a:"<" },
+      { t:"sign", q:"10 ○ 6 + 4", a:"=" },
+      { t:"sign", q:"9 − 2 ○ 5 + 3", a:"<" }
+    ]},
+    { name: "Bài 4. Sắp xếp số vào ô trống", items: [
+      { t:"seq", q:"Sắp xếp TĂNG DẦN: 6 ; 2 ; 9 ; 4 ; 1", a:[1,2,4,6,9] },
+      { t:"seq", q:"Sắp xếp GIẢM DẦN: 3 ; 8 ; 5 ; 10 ; 2", a:[10,8,5,3,2] }
+    ]},
+    { name: "Bài 5. Bài toán có lời văn – viết phép tính", items: [
+      { t:"word", steps:1, q:"Lớp có 6 bạn nam và 3 bạn nữ. Lớp có bao nhiêu bạn?", a:9, allow:[[6,"+",3],[3,"+",6]], sol:"6 + 3 = 9 (bạn)" },
+      { t:"word", steps:1, q:"Trong vườn có 10 quả cam, đã hái 4 quả. Còn bao nhiêu quả cam?", a:6, allow:[[10,"−",4]], sol:"10 − 4 = 6 (quả cam)" }
+    ]},
+    { name: "Bài 6. Đếm hình – điền số đúng vào ô trống", items: [
+      { t:"count", svg:SVG_D1, parts:[["hình vuông",2],["hình chữ nhật",2],["hình tam giác",2]] }
+    ]}
+  ]
+},
+{
+  id: 2, title: "Đề 2 – Mức Vừa", tag: "Vừa", cls: "t2",
+  desc: "Điền số thiếu, so sánh hai vế, phép tính 2 bước, nối phép tính, đúng/sai, bài toán lời văn.",
+  parts: [
+    { name: "Phần I: Trắc nghiệm – Khoanh tròn câu trả lời đúng", items: [
+      { t:"mc", q:"Số cần điền vào chỗ chấm là: 5 − ……… = 2", o:["7","2","3","4"], a:2 },
+      { t:"mc", q:"Cho dãy số: 1; 3; ……… ; 7; 9. Số thích hợp điền vào chỗ chấm là:", o:["4","5","6","8"], a:1 },
+      { t:"mc", q:"Dấu thích hợp vào chỗ chấm là: 10 − 5 ……… 3 + 4", o:[">","<","=","+"], a:1, why:"5 < 7" },
+      { t:"mc", q:"Các số 4; 2; 7; 1; 9 được sắp xếp theo thứ tự tăng dần là:", o:["1; 2; 4; 7; 9","9; 7; 4; 2; 1","1; 4; 2; 7; 9","1; 2; 7; 4; 9"], a:0 },
+      { t:"mc", q:"Một đàn gà có 5 con gà con và 1 con gà mẹ. Đàn gà có tất cả bao nhiêu con?", o:["4","5","6","7"], a:2, why:"5 + 1 = 6" },
+      { t:"mc", q:"Các số lớn hơn 5 và bé hơn 9 là:", o:["5; 6; 7; 8; 9","6; 7; 8","6; 7; 8; 9","5; 6; 7; 8"], a:1 },
+      { t:"mc", q:"4 + 4 = ?", o:["8","7","9","10"], a:0 },
+      { t:"mc", q:"9 − 6 = ?", o:["3","2","4","5"], a:0 },
+      { t:"mc", q:"Tổng của 3 và 5 là:", o:["7","9","8","6"], a:2 },
+      { t:"mc", q:"Số nào lớn nhất trong các số: 2; 9; 5; 7 ?", o:["5","9","7","2"], a:1 }
+    ]},
+    { name: "Bài 1. Tính toán (phép tính có hai phép)", items: [
+      { t:"fill", q:"4 + 3 − 2 = □", a:[5] },
+      { t:"fill", q:"9 − 5 + 2 = □", a:[6] },
+      { t:"fill", q:"2 + 6 − 4 = □", a:[4] },
+      { t:"fill", q:"10 − 3 − 4 = □", a:[3] },
+      { t:"fill", q:"1 + 5 + 3 = □", a:[9] },
+      { t:"fill", q:"7 − 2 + 1 = □", a:[6] }
+    ]},
+    { name: "Bài 2. Điền số thích hợp vào chỗ trống", items: [
+      { t:"fill", q:"4 + □ = 10", a:[6] },
+      { t:"fill", q:"10 − □ = 7", a:[3] },
+      { t:"fill", q:"3 + 4 = 2 + □", a:[5] },
+      { t:"fill", q:"9 − 3 = □ − 1", a:[7] },
+      { t:"fill", q:"4 + □ = 8 − 2", a:[2] },
+      { t:"fill", q:"9 = 10 − □", a:[1] }
+    ]},
+    { name: "Bài 3. Điền dấu >, < hoặc =", items: [
+      { t:"sign", q:"6 − 2 ○ 7 − 5", a:">" },
+      { t:"sign", q:"9 − 3 ○ 4 + 2 − 1", a:">" },
+      { t:"sign", q:"2 + 0 ○ 8 − 2", a:"<" },
+      { t:"sign", q:"1 + 5 ○ 8 − 1 − 1", a:"=", why:"1 + 5 = 6 và 8 − 1 − 1 = 6" },
+      { t:"sign", q:"5 ○ 10 − 3 + 1", a:"<" },
+      { t:"sign", q:"2 + 4 ○ 3 + 3 + 0", a:"=" }
+    ]},
+    { name: "Bài 4. Nối phép tính có kết quả giống nhau", items: [
+      { t:"match", L:["a) 4 + 2 + 1","b) 5 + 2 + 3","c) 2 + 1 + 2","d) 1 + 3 + 2"],
+        R:["1) 8 − 1 − 2","2) 9 − 2","3) 10 − 0","4) 10 − 4"], a:[1,2,0,3] }
+    ]},
+    { name: "Bài 5. Đúng ghi Đ, sai ghi S", items: [
+      { t:"tf", q:"Số nhỏ nhất có một chữ số là 0.", a:"Đ" },
+      { t:"tf", q:"Số lớn nhất có một chữ số là 9.", a:"Đ" },
+      { t:"tf", q:"Có 3 số lớn hơn 3 và bé hơn 5.", a:"S", why:"Chỉ có số 4 (đúng 1 số)" },
+      { t:"tf", q:"4 − 2 + 2 < 8.", a:"Đ", why:"4 < 8" },
+      { t:"tf", q:"3 + 3 > 1 + 5.", a:"S", why:"6 = 6, không lớn hơn" },
+      { t:"tf", q:"5 + 3 = 4 + 3.", a:"S", why:"8 ≠ 7" }
+    ]},
+    { name: "Bài 6. Bài toán có lời văn – viết phép tính", items: [
+      { t:"word", steps:1, q:"Bạn An có 7 viên kẹo, cho bạn Bình 3 viên. Bạn An còn mấy viên kẹo?", a:4, allow:[[7,"−",3]], sol:"7 − 3 = 4 (viên)" },
+      { t:"word", steps:1, q:"Lớp có 8 bạn, hôm nay vắng 2 bạn. Có bao nhiêu bạn đi học?", a:6, allow:[[8,"−",2]], sol:"8 − 2 = 6 (bạn)" },
+      { t:"word", steps:1, q:"Trong hộp có 5 chiếc bút chì, mẹ mua thêm 4 chiếc. Hộp có bao nhiêu chiếc bút chì?", a:9, allow:[[5,"+",4]], sol:"5 + 4 = 9 (chiếc)" }
+    ]}
+  ]
+},
+{
+  id: 3, title: "Đề 3 – Mức Khó", tag: "Khó", cls: "t3",
+  desc: "Phép tính 3 bước, điền dấu +/−, số thiếu hai vế, đường số, viết phép tính theo hình, đếm hình.",
+  parts: [
+    { name: "Phần I: Trắc nghiệm – Khoanh tròn câu trả lời đúng", items: [
+      { t:"mc", q:"Số thích hợp điền vào chỗ chấm là: 3 + ……… > 10 − 2", o:["6","5","4","3"], a:0, why:"3 + 6 = 9 > 8 (còn 3 + 5 = 8 không lớn hơn 8)" },
+      { t:"mc", q:"Số nào lớn hơn 6 và bé hơn 9?", o:["6; 7; 8","7; 8; 9","7; 8","8; 9"], a:2 },
+      { t:"mc", q:"10 − 3 − 2 = ?", o:["5","4","6","7"], a:0 },
+      { t:"mc", q:"2 + 3 + 4 = ?", o:["9","8","10","7"], a:0 },
+      { t:"mc", q:"Lấy tổng của 4 và 6, rồi trừ đi 5. Kết quả là:", o:["3","5","4","6"], a:1, why:"4 + 6 = 10; 10 − 5 = 5" },
+      { t:"mc", q:"Số nào nhỏ nhất trong các số: 9; 0; 5; 7 ?", o:["9","5","0","7"], a:2 },
+      { t:"mc", q:"Số nào cộng với 4 có kết quả bằng 9?", o:["4","6","5","7"], a:2, why:"5 + 4 = 9" },
+      { t:"mc", q:"Trong giỏ có 6 quả táo, lấy ra 2 quả. Phép tính nào cho số quả táo còn lại?", o:["2 + 4 = 6","4 + 2 = 6","6 − 2 = 4","4 − 2 = 2"], a:2 },
+      { t:"mc", q:"8 − 3 + 5 = ?", o:["10","9","7","6"], a:0 },
+      { t:"mc", q:"Số tiếp theo của dãy số: 2; 4; 6; 8; ………", o:["9","7","10","0"], a:2 }
+    ]},
+    { name: "Bài 1. Tính toán (phép tính có ba phép)", items: [
+      { t:"fill", q:"3 + 2 + 4 = □", a:[9] },
+      { t:"fill", q:"5 − 3 + 8 = □", a:[10] },
+      { t:"fill", q:"3 + 6 − 5 = □", a:[4] },
+      { t:"fill", q:"3 + 5 − 2 = □", a:[6] },
+      { t:"fill", q:"6 − 6 + 5 = □", a:[5] },
+      { t:"fill", q:"4 − 3 − 1 = □", a:[0] }
+    ]},
+    { name: "Bài 2. Điền dấu + hoặc − vào ô trống", items: [
+      { t:"ops", q:"3 □ 2 □ 4 = 9", a:["+","+"] },
+      { t:"ops", q:"5 □ 2 □ 3 = 4", a:["+","−"] },
+      { t:"ops", q:"6 □ 2 □ 3 = 1", a:["−","−"] },
+      { t:"ops", q:"9 □ 3 □ 2 = 8", a:["−","+"] },
+      { t:"ops", q:"7 □ 4 □ 1 = 2", a:["−","−"] },
+      { t:"ops", q:"1 □ 8 □ 3 = 6", a:["+","−"] }
+    ]},
+    { name: "Bài 3. Điền số thích hợp vào chỗ trống", items: [
+      { t:"fill", q:"4 + □ = 9 − 2", a:[3] },
+      { t:"fill", q:"10 − 3 = 5 + □", a:[2] },
+      { t:"fill", q:"□ + 5 = 7 + 2", a:[4] },
+      { t:"fill", q:"8 − □ = 6 − 3", a:[5] },
+      { t:"fill", q:"6 + 4 = 9 + □", a:[1] },
+      { t:"fill", q:"2 + 2 = □ − 3", a:[7] }
+    ]},
+    { name: "Bài 4. Đúng ghi Đ, sai ghi S", items: [
+      { t:"tf", q:"Số lớn nhất có một chữ số là 9.", a:"Đ" },
+      { t:"tf", q:"Có 3 số lớn hơn 5 và bé hơn 9.", a:"Đ" },
+      { t:"tf", q:"6 − 2 + 3 = 7.", a:"Đ" },
+      { t:"tf", q:"5 + 5 = 9 − 1.", a:"S", why:"10 ≠ 8" },
+      { t:"tf", q:"Có 2 số lớn hơn 8 và bé hơn 10.", a:"S", why:"Chỉ có số 9 (đúng 1 số)" },
+      { t:"tf", q:"Mọi số từ 0 đến 10 đều lớn hơn 0.", a:"S", why:"Số 0 không lớn hơn 0" }
+    ]},
+    { name: "Bài 5. Viết phép tính phù hợp với hình", items: [
+      { t:"word", steps:1, pic:"🐱 🐱 🐱 🐱  +  🐱 🐱 🐱", q:"Viết phép tính cộng:", a:7, allow:[[4,"+",3],[3,"+",4]], sol:"4 + 3 = 7" },
+      { t:"word", steps:1, pic:"🍉 🍉 🍉  🍉 🍉 🍉  (3 quả bị gạch đi)", q:"Viết phép tính trừ:", a:3, allow:[[6,"−",3]], sol:"6 − 3 = 3" }
+    ]},
+    { name: "Bài 6. Điền số vào đường số", items: [
+      { t:"seq", q:"2  +4→ □  −1→ □  +3→ □  −5→ □", a:[6,5,8,3] },
+      { t:"seq", q:"10  −3→ □  +2→ □  −4→ □  +1→ □", a:[7,9,5,6] }
+    ]},
+    { name: "Bài 7. Đếm hình – điền số đúng vào ô trống", items: [
+      { t:"count", svg:SVG_D3, parts:[["hình vuông",3],["hình chữ nhật",2],["hình tam giác",2],["khối lập phương",7]] }
+    ]},
+    { name: "Bài 8. Bài toán có lời văn – viết phép tính", items: [
+      { t:"word", steps:2, q:"Trong giỏ có 9 quả trứng, lấy ra 3 quả rồi lấy ra 2 quả. Còn bao nhiêu quả trứng?", a:4, allow:[[9,"−",3,"−",2],[9,"−",2,"−",3]], sol:"9 − 3 − 2 = 4 (quả)" },
+      { t:"word", steps:2, q:"Lớp có 6 bạn nam và 3 bạn nữ, hôm nay vắng 1 bạn. Có bao nhiêu bạn đi học?", a:8, allow:[[6,"+",3,"−",1],[3,"+",6,"−",1]], sol:"6 + 3 − 1 = 8 (bạn)" },
+      { t:"word", steps:2, q:"Bạn Nam có 5 viên bi, cho bạn Tuấn 2 viên rồi được bạn Hà cho 3 viên. Còn bao nhiêu viên bi?", a:6, allow:[[5,"−",2,"+",3]], sol:"5 − 2 + 3 = 6 (viên)" }
+    ]}
+  ]
+},
+{
+  id: 4, title: "Đề 4 – Mức Nâng cao", tag: "Nâng cao", cls: "t4",
+  desc: "Ẩn số trong phép tính, suy luận đúng/sai, bài toán nhiều bước, đếm hình xe tải.",
+  parts: [
+    { name: "Phần I: Trắc nghiệm – Khoanh tròn câu trả lời đúng", items: [
+      { t:"mc", q:"Số nào là số lớn nhất trong các số vừa lớn hơn 4 vừa bé hơn 7?", o:["4","6","5","7"], a:1, why:"Các số thỏa mãn là 5 và 6, lớn nhất là 6" },
+      { t:"mc", q:"Nếu 3 + 5 = 10 − ……… thì số điền vào chỗ chấm là:", o:["2","1","3","4"], a:0, why:"3 + 5 = 8; 10 − 2 = 8" },
+      { t:"mc", q:"Nếu ……… + 4 = 9 thì ……… − 2 = ?", o:["4","3","5","6"], a:1, why:"Số bí ẩn là 5; 5 − 2 = 3" },
+      { t:"mc", q:"Số nào bằng tổng của 3 và 4 mà lại lớn hơn 6?", o:["7","5","6","8"], a:0, why:"3 + 4 = 7 > 6" },
+      { t:"mc", q:"Số nào nhỏ nhất mà khi lấy đi 3 vẫn lớn hơn 5 (các số từ 0 đến 10)?", o:["7","9","8","10"], a:1, why:"9 − 3 = 6 > 5; còn 8 − 3 = 5 không lớn hơn 5" },
+      { t:"mc", q:"Phép tính nào cho kết quả lớn nhất?", o:["9 − 3","3 + 4","5 + 1","10 − 4"], a:1, why:"3 + 4 = 7; các phép còn lại đều bằng 6" },
+      { t:"mc", q:"Số nào là số lớn nhất trong các số vừa lớn hơn tổng của 2 và 3 vừa bé hơn 8?", o:["6","5","8","7"], a:3, why:"Tổng 2 + 3 = 5; số lớn nhất vừa > 5 vừa < 8 là 7" },
+      { t:"mc", q:"Số tiếp theo của dãy số: 1; 3; 5; 7; ………", o:["9","8","10","7"], a:0 },
+      { t:"mc", q:"Trong giỏ có táo và lê, tất cả 8 quả, trong đó có 3 quả lê. Có bao nhiêu quả táo?", o:["4","6","5","7"], a:2, why:"8 − 3 = 5" },
+      { t:"mc", q:"Phép tính nào có kết quả bằng 9?", o:["10 − 1","4 + 4","5 + 2","9 − 3"], a:0 }
+    ]},
+    { name: "Bài 1. Tính nhanh (phép tính có ba phép)", items: [
+      { t:"fill", q:"2 + 5 − 3 = □", a:[4] },
+      { t:"fill", q:"10 − 4 + 2 = □", a:[8] },
+      { t:"fill", q:"3 + 6 − 7 = □", a:[2] },
+      { t:"fill", q:"9 − 5 + 4 = □", a:[8] },
+      { t:"fill", q:"4 + 4 − 6 = □", a:[2] },
+      { t:"fill", q:"7 − 3 − 4 = □", a:[0] },
+      { t:"fill", q:"1 + 8 − 5 = □", a:[4] },
+      { t:"fill", q:"6 + 2 − 1 = □", a:[7] }
+    ]},
+    { name: "Bài 2. Điền số thích hợp vào chỗ trống", items: [
+      { t:"fill", q:"6 + □ = 10 − 2", a:[2] },
+      { t:"fill", q:"5 + 3 = 2 + □", a:[6] },
+      { t:"fill", q:"10 − 2 = □ + 5", a:[3] },
+      { t:"fill", q:"8 = 3 + □", a:[5] },
+      { t:"fill", q:"7 − 2 = □ + 1", a:[4] },
+      { t:"fill", q:"9 = 6 + □ = 10 − □", a:[3,1] }
+    ]},
+    { name: "Bài 3. Điền dấu >, < hoặc =", items: [
+      { t:"sign", q:"4 + 5 ○ 10 − 1", a:"=" },
+      { t:"sign", q:"7 − 3 ○ 8 − 6", a:">" },
+      { t:"sign", q:"2 + 4 ○ 9 − 1", a:"<" },
+      { t:"sign", q:"5 + 4 ○ 10 − 2", a:">" },
+      { t:"sign", q:"4 + 2 ○ 9 − 2", a:"<" },
+      { t:"sign", q:"8 − 5 ○ 2 + 1", a:"=" }
+    ]},
+    { name: "Bài 4. Điền dấu + hoặc − vào ô trống", items: [
+      { t:"ops", q:"8 □ 3 □ 4 = 7", a:["+","−"] },
+      { t:"ops", q:"9 □ 5 □ 2 = 6", a:["−","+"] },
+      { t:"ops", q:"7 □ 2 □ 4 = 1", a:["−","−"] },
+      { t:"ops", q:"1 □ 4 □ 3 = 8", a:["+","+"] },
+      { t:"ops", q:"8 □ 5 □ 2 = 5", a:["−","+"] },
+      { t:"ops", q:"5 □ 5 □ 3 = 7", a:["+","−"] }
+    ]},
+    { name: "Bài 5. Đúng ghi Đ, sai ghi S", items: [
+      { t:"tf", q:"Cộng hai số trong phạm vi 10 thì kết quả luôn lớn hơn mỗi số.", a:"S", why:"Ví dụ 0 + 3 = 3 không lớn hơn 3" },
+      { t:"tf", q:"Tổng của hai số trong phạm vi 10 có thể bằng 10.", a:"Đ" },
+      { t:"tf", q:"Phép tính 10 − □ (□ từ 0 đến 10) luôn cho kết quả lớn hơn 0.", a:"S", why:"10 − 10 = 0" },
+      { t:"tf", q:"6 − 6 + 6 = 6.", a:"Đ" },
+      { t:"tf", q:"Trong các số từ 0 đến 10, số lớn nhất là 9.", a:"S", why:"Số lớn nhất là 10" },
+      { t:"tf", q:"Có đúng 5 số (từ 0 đến 10) khi cộng với 5 vẫn bé hơn 10.", a:"Đ", why:"Các số 0, 1, 2, 3, 4" }
+    ]},
+    { name: "Bài 6. Bài toán có lời văn – viết phép tính", items: [
+      { t:"word", steps:2, q:"Trong giỏ có 9 cái bánh, bố ăn 2 cái, mẹ ăn 3 cái. Còn bao nhiêu cái bánh?", a:4, allow:[[9,"−",2,"−",3],[9,"−",3,"−",2]], sol:"9 − 2 − 3 = 4 (cái)" },
+      { t:"word", steps:1, q:"Lớp có 4 bạn nam, số bạn nữ nhiều hơn số bạn nam 1 bạn. Có bao nhiêu bạn nữ?", a:5, allow:[[4,"+",1]], sol:"4 + 1 = 5 (bạn)" },
+      { t:"word", steps:1, q:"Lớp có 4 bạn nam và 5 bạn nữ. Cả lớp có bao nhiêu bạn?", a:9, allow:[[4,"+",5],[5,"+",4]], sol:"4 + 5 = 9 (bạn)" },
+      { t:"word", steps:2, q:"Bạn Nam có 10 viên bi, cho bạn Hưng 3 viên, cho bạn Hà 2 viên. Còn bao nhiêu viên bi?", a:5, allow:[[10,"−",3,"−",2],[10,"−",2,"−",3]], sol:"10 − 3 − 2 = 5 (viên)" }
+    ]},
+    { name: "Bài 7. Đếm hình – điền số đúng vào ô trống", items: [
+      { t:"count", svg:SVG_D4, parts:[["hình vuông",4],["hình chữ nhật",3],["hình tam giác",2],["khối lập phương",8]] }
+    ]}
+  ]
+},
+{
+  id: 5, title: "Đề 5 – Dễ (bộ 2)", tag: "Dễ", cls: "t1",
+  desc: "Bám đúng cấu trúc đề cương ôn tập: 8 câu trắc nghiệm + 8 bài tự luận như trong hình.",
+  parts: [
+    { name: "Phần I: Trắc nghiệm – Khoanh tròn câu trả lời đúng", items: [
+      { t:"mc", q:"Số nào nhỏ hơn 5?", o:["6","8","2","9"], a:2 },
+      { t:"mc", q:"4 + 5 = ?", o:["8","9","10","7"], a:1 },
+      { t:"mc", q:"9 − 3 = ?", o:["5","7","6","4"], a:2 },
+      { t:"mc", q:"Số tiếp theo của dãy số: 3; 4; …; 6", o:["7","5","2","8"], a:1 },
+      { t:"mc", q:"Số nào lớn nhất trong các số: 7; 2; 9; 4 ?", o:["9","2","7","4"], a:0 },
+      { t:"mc", q:"Số nào nhỏ nhất trong các số: 6; 3; 8; 1 ?", o:["3","8","6","1"], a:3 },
+      { t:"mc", q:"🐟 🐟 🐟 🐟 Có mấy con cá?", o:["3","5","4","2"], a:2, why:"Đếm được 4 con cá" },
+      { t:"mc", q:"Tổng của 2 và 4 là?", o:["5","7","8","6"], a:3, why:"2 + 4 = 6" }
+    ]},
+    { name: "Bài 1. Tính toán", items: [
+      { t:"fill", q:"2 + 3 = □", a:[5] },
+      { t:"fill", q:"7 − 4 = □", a:[3] },
+      { t:"fill", q:"6 + 2 = □", a:[8] },
+      { t:"fill", q:"9 − 5 = □", a:[4] },
+      { t:"fill", q:"1 + 8 = □", a:[9] },
+      { t:"fill", q:"10 − 3 = □", a:[7] }
+    ]},
+    { name: "Bài 2. Điền dấu >, < hoặc =", items: [
+      { t:"sign", q:"5 + 2 ○ 9", a:"<" },
+      { t:"sign", q:"8 − 3 ○ 5", a:"=" },
+      { t:"sign", q:"4 ○ 4 + 0", a:"=" },
+      { t:"sign", q:"6 + 3 ○ 8", a:">" },
+      { t:"sign", q:"10 ○ 6 + 5", a:"<" },
+      { t:"sign", q:"7 − 2 ○ 4 + 1", a:"=" }
+    ]},
+    { name: "Bài 3. Nối phép tính có kết quả giống nhau", items: [
+      { t:"match", L:["a) 2 + 3 + 4","b) 5 + 5","c) 8 − 3","d) 3 + 4"],
+        R:["1) 8 − 1 − 2","2) 9 − 2","3) 10 − 0","4) 4 + 5"], a:[3,2,0,1] }
+    ]},
+    { name: "Bài 4. Đúng ghi Đ, sai ghi S", items: [
+      { t:"tf", q:"Số lớn nhất có một chữ số là 9.", a:"Đ" },
+      { t:"tf", q:"Có 2 số lớn hơn 8 và bé hơn 10.", a:"S", why:"Chỉ có số 9" },
+      { t:"tf", q:"4 + 5 = 9.", a:"Đ" },
+      { t:"tf", q:"7 − 2 = 4.", a:"S", why:"7 − 2 = 5" },
+      { t:"tf", q:"Số 0 là số nhỏ nhất trong các số từ 0 đến 10.", a:"Đ" },
+      { t:"tf", q:"6 + 3 = 5 + 4.", a:"Đ" },
+      { t:"tf", q:"Trong phạm vi 10 có số lớn hơn 10.", a:"S", why:"Số lớn nhất trong phạm vi 10 là 10" }
+    ]},
+    { name: "Bài 5. Điền số vào đường số", items: [
+      { t:"seq", q:"1  +2→ □  +2→ □  −1→ □  +3→ □", a:[3,5,4,7] },
+      { t:"seq", q:"8  −3→ □  +4→ □  −2→ □  +1→ □", a:[5,9,7,8] }
+    ]},
+    { name: "Bài 6. Viết phép tính phù hợp với hình", items: [
+      { t:"word", steps:1, pic:"🍎 🍎 🍎 🍎  +  🍎 🍎", q:"Viết phép tính cộng:", a:6, allow:[[4,"+",2],[2,"+",4]], sol:"4 + 2 = 6" },
+      { t:"word", steps:1, pic:"🌸 🌸 🌸 🌸 🌸  (2 cái bị gạch đi)", q:"Viết phép tính trừ:", a:3, allow:[[5,"−",2]], sol:"5 − 2 = 3" }
+    ]},
+    { name: "Bài 7. Điền dấu + hoặc − vào ô trống", items: [
+      { t:"ops", q:"2 □ 3 □ 4 = 9", a:["+","+"] },
+      { t:"ops", q:"8 □ 3 □ 2 = 3", a:["−","−"] },
+      { t:"ops", q:"4 □ 2 □ 1 = 7", a:["+","+"] },
+      { t:"ops", q:"9 □ 4 □ 2 = 7", a:["−","+"] }
+    ]},
+    { name: "Bài 8. Đếm hình – điền số đúng vào ô trống", items: [
+      { t:"count", svg:SVG_B2_1, parts:[["hình vuông",3],["hình chữ nhật",2],["hình tam giác",2],["khối lập phương",5]] }
+    ]}
+  ]
+},
+{
+  id: 6, title: "Đề 6 – Vừa (bộ 2)", tag: "Vừa", cls: "t2",
+  desc: "Bám đúng cấu trúc đề cương: điền số thiếu, so sánh hai vế, nối, đúng/sai, đường số, điền +/−.",
+  parts: [
+    { name: "Phần I: Trắc nghiệm – Khoanh tròn câu trả lời đúng", items: [
+      { t:"mc", q:"Số cần điền vào chỗ chấm là: 8 − ……… = 5", o:["3","4","2","5"], a:0 },
+      { t:"mc", q:"Cho dãy số: 2; 4; ……… ; 8. Số thích hợp là:", o:["6","7","5","9"], a:2 },
+      { t:"mc", q:"Dấu thích hợp: 7 − 4 ……… 8 − 5", o:[">","=","<","+"], a:1, why:"3 = 3" },
+      { t:"mc", q:"Các số 5; 3; 8; 1; 4 được sắp xếp theo thứ tự tăng dần là:", o:["1; 3; 4; 5; 8","8; 5; 4; 3; 1","1; 4; 3; 5; 8","1; 3; 5; 4; 8"], a:0 },
+      { t:"mc", q:"Lấy 6, cộng 3, rồi trừ đi 2. Kết quả là:", o:["5","8","9","7"], a:3, why:"6 + 3 = 9; 9 − 2 = 7" },
+      { t:"mc", q:"Các số lớn hơn 4 và bé hơn 7 là:", o:["4; 5; 6; 7","5; 6","6; 7","4; 5"], a:1 },
+      { t:"mc", q:"Số nào lớn nhất trong các số: 3; 7; 1; 8 ?", o:["3","7","1","8"], a:3 },
+      { t:"mc", q:"Trong giỏ có 7 quả táo, lấy ra 2 quả. Phép tính nào đúng?", o:["7 − 2 = 5","7 + 2 = 9","5 − 2 = 3","7 − 5 = 2"], a:0 }
+    ]},
+    { name: "Bài 1. Tính toán (phép tính có hai phép)", items: [
+      { t:"fill", q:"5 + 4 − 3 = □", a:[6] },
+      { t:"fill", q:"9 − 6 + 2 = □", a:[5] },
+      { t:"fill", q:"3 + 7 − 5 = □", a:[5] },
+      { t:"fill", q:"10 − 4 − 3 = □", a:[3] },
+      { t:"fill", q:"2 + 6 + 1 = □", a:[9] },
+      { t:"fill", q:"8 − 2 − 4 = □", a:[2] }
+    ]},
+    { name: "Bài 2. Điền dấu >, < hoặc =", items: [
+      { t:"sign", q:"7 − 2 ○ 8 − 4", a:">" },
+      { t:"sign", q:"6 + 3 ○ 5 + 4", a:"=" },
+      { t:"sign", q:"10 − 5 ○ 3 + 1", a:">" },
+      { t:"sign", q:"2 + 5 ○ 9 − 1", a:"<" },
+      { t:"sign", q:"4 + 5 ○ 10 − 2", a:">" },
+      { t:"sign", q:"6 − 2 ○ 3 + 1", a:"=" }
+    ]},
+    { name: "Bài 3. Nối phép tính có kết quả giống nhau", items: [
+      { t:"match", L:["a) 5 + 2 + 3","b) 6 + 1 + 2","c) 4 + 4 − 2","d) 3 + 5 − 1"],
+        R:["1) 9 − 0","2) 8 − 2","3) 10 − 3","4) 5 + 5"], a:[3,0,1,2] }
+    ]},
+    { name: "Bài 4. Đúng ghi Đ, sai ghi S", items: [
+      { t:"tf", q:"Số nhỏ nhất có một chữ số là 1.", a:"S", why:"Là số 0" },
+      { t:"tf", q:"Có đúng 4 số lớn hơn 5 và bé hơn 10.", a:"Đ", why:"6, 7, 8, 9" },
+      { t:"tf", q:"9 − 4 + 2 = 7.", a:"Đ" },
+      { t:"tf", q:"5 + 5 > 8 + 2.", a:"S", why:"10 = 10, không lớn hơn" },
+      { t:"tf", q:"6 = 10 − 4.", a:"Đ" },
+      { t:"tf", q:"Mọi số từ 0 đến 10 đều bé hơn 0.", a:"S", why:"Các số 1 đến 10 lớn hơn 0" },
+      { t:"tf", q:"3 + 4 = 2 + 5.", a:"Đ" }
+    ]},
+    { name: "Bài 5. Điền số vào đường số", items: [
+      { t:"seq", q:"5  +3→ □  −2→ □  +4→ □  −1→ □", a:[8,6,10,9] },
+      { t:"seq", q:"10  −4→ □  +3→ □  −5→ □  +2→ □", a:[6,9,4,6] }
+    ]},
+    { name: "Bài 6. Viết phép tính phù hợp với hình", items: [
+      { t:"word", steps:1, pic:"🐕 🐕 🐕 🐕 🐕  +  🐕 🐕", q:"Viết phép tính cộng:", a:7, allow:[[5,"+",2],[2,"+",5]], sol:"5 + 2 = 7" },
+      { t:"word", steps:1, pic:"🎈 🎈 🎈 🎈 🎈 🎈 🎈  (3 cái bị gạch đi)", q:"Viết phép tính trừ:", a:4, allow:[[7,"−",3]], sol:"7 − 3 = 4" }
+    ]},
+    { name: "Bài 7. Điền dấu + hoặc − vào ô trống", items: [
+      { t:"ops", q:"6 □ 2 □ 1 = 7", a:["+","−"] },
+      { t:"ops", q:"9 □ 5 □ 3 = 1", a:["−","−"] },
+      { t:"ops", q:"3 □ 4 □ 2 = 9", a:["+","+"] },
+      { t:"ops", q:"7 □ 3 □ 5 = 9", a:["−","+"] }
+    ]},
+    { name: "Bài 8. Đếm hình – điền số đúng vào ô trống", items: [
+      { t:"count", svg:SVG_B2_2, parts:[["hình vuông",2],["hình chữ nhật",3],["hình tam giác",1],["khối lập phương",6]] }
+    ]}
+  ]
+},
+{
+  id: 7, title: "Đề 7 – Khó (bộ 2)", tag: "Khó", cls: "t3",
+  desc: "Bám cấu trúc đề cương với số khó hơn: phép tính 4 bước, ẩn số, bài đúng/sai đánh lừa.",
+  parts: [
+    { name: "Phần I: Trắc nghiệm – Khoanh tròn câu trả lời đúng", items: [
+      { t:"mc", q:"Số thích hợp điền vào chỗ chấm là: 4 + ……… > 9", o:["5","4","6","3"], a:2, why:"4 + 6 = 10 > 9 (còn 4 + 5 = 9 không lớn hơn 9)" },
+      { t:"mc", q:"Số nào lớn hơn 3 và bé hơn 6?", o:["3; 4; 5; 6","4; 5","5; 6","3; 4"], a:1 },
+      { t:"mc", q:"2 + 5 − 3 + 4 = ?", o:["8","9","7","6"], a:0, why:"2 + 5 = 7; 7 − 3 = 4; 4 + 4 = 8" },
+      { t:"mc", q:"Lấy tổng của 5 và 3, rồi trừ đi 1. Kết quả là:", o:["6","8","9","7"], a:3, why:"5 + 3 = 8; 8 − 1 = 7" },
+      { t:"mc", q:"Số nào nhỏ nhất mà khi lấy đi 4 vẫn lớn hơn 3?", o:["7","9","8","10"], a:2, why:"8 − 4 = 4 > 3; còn 7 − 4 = 3 không lớn hơn 3" },
+      { t:"mc", q:"Số nào bằng 10 − 3 mà lại lớn hơn 5?", o:["6","8","5","7"], a:3, why:"10 − 3 = 7 > 5" },
+      { t:"mc", q:"Số nào KHÔNG thuộc dãy số: 2; 4; 6; 8; 10 ?", o:["5","6","8","10"], a:0 },
+      { t:"mc", q:"Số tiếp theo của dãy số: 1; 4; 7; ………", o:["8","10","9","5"], a:1, why:"Mỗi số hơn số trước 3" }
+    ]},
+    { name: "Bài 1. Tính toán (phép tính có bốn phép)", items: [
+      { t:"fill", q:"2 + 5 + 3 − 4 = □", a:[6] },
+      { t:"fill", q:"10 − 3 − 2 + 4 = □", a:[9] },
+      { t:"fill", q:"4 + 4 − 4 + 4 = □", a:[8] },
+      { t:"fill", q:"9 − 5 − 3 + 2 = □", a:[3] },
+      { t:"fill", q:"1 + 6 + 2 − 5 = □", a:[4] },
+      { t:"fill", q:"8 − 4 + 3 − 6 = □", a:[1] }
+    ]},
+    { name: "Bài 2. Điền dấu >, < hoặc =", items: [
+      { t:"sign", q:"5 + 5 ○ 10 − 1", a:">" },
+      { t:"sign", q:"7 − 4 + 5 ○ 8", a:"=" },
+      { t:"sign", q:"3 + 4 ○ 10 − 2", a:"<" },
+      { t:"sign", q:"9 − 3 − 1 ○ 6 − 4", a:">" },
+      { t:"sign", q:"2 + 8 ○ 5 + 4", a:">" },
+      { t:"sign", q:"6 + 3 ○ 8 + 1", a:"=" }
+    ]},
+    { name: "Bài 3. Nối phép tính có kết quả giống nhau", items: [
+      { t:"match", L:["a) 9 − 3 − 2","b) 10 − 5 + 2","c) 3 + 3 + 3","d) 8 − 4 − 1"],
+        R:["1) 6 + 1","2) 2 + 1","3) 4 + 5","4) 2 + 2"], a:[3,0,2,1] }
+    ]},
+    { name: "Bài 4. Đúng ghi Đ, sai ghi S", items: [
+      { t:"tf", q:"Có 5 số lớn hơn 0 và bé hơn 6.", a:"Đ", why:"1, 2, 3, 4, 5" },
+      { t:"tf", q:"8 − 3 + 2 = 6.", a:"S", why:"8 − 3 + 2 = 7" },
+      { t:"tf", q:"Trong phạm vi 10 có số lớn hơn 10.", a:"S", why:"Số lớn nhất là 10" },
+      { t:"tf", q:"4 + 6 = 7 + 3.", a:"Đ" },
+      { t:"tf", q:"Có đúng 3 số lớn hơn 6 và bé hơn 10.", a:"Đ", why:"7, 8, 9" },
+      { t:"tf", q:"9 − 9 + 9 = 9.", a:"Đ" },
+      { t:"tf", q:"Số 1 là số nhỏ nhất trong các số từ 0 đến 10.", a:"S", why:"Số nhỏ nhất là 0" }
+    ]},
+    { name: "Bài 5. Điền số vào đường số", items: [
+      { t:"seq", q:"3  +5→ □  −2→ □  +3→ □  −4→ □", a:[8,6,9,5] },
+      { t:"seq", q:"10  −6→ □  +2→ □  −1→ □  +4→ □", a:[4,6,5,9] }
+    ]},
+    { name: "Bài 6. Viết phép tính phù hợp với hình", items: [
+      { t:"word", steps:1, pic:"🐸 🐸 🐸 🐸 🐸 🐸  +  🐸 🐸 🐸", q:"Viết phép tính cộng:", a:9, allow:[[6,"+",3],[3,"+",6]], sol:"6 + 3 = 9" },
+      { t:"word", steps:1, pic:"🎁 🎁 🎁 🎁 🎁 🎁 🎁 🎁  (3 cái bị gạch đi)", q:"Viết phép tính trừ:", a:5, allow:[[8,"−",3]], sol:"8 − 3 = 5" }
+    ]},
+    { name: "Bài 7. Điền dấu + hoặc − vào ô trống", items: [
+      { t:"ops", q:"9 □ 4 □ 2 = 3", a:["−","−"] },
+      { t:"ops", q:"5 □ 3 □ 4 = 6", a:["−","+"] },
+      { t:"ops", q:"7 □ 2 □ 3 = 12", a:["+","+"] },
+      { t:"ops", q:"4 □ 5 □ 2 = 7", a:["+","−"] }
+    ]},
+    { name: "Bài 8. Đếm hình – điền số đúng vào ô trống", items: [
+      { t:"count", svg:SVG_B2_3, parts:[["hình vuông",3],["hình chữ nhật",1],["hình tam giác",2],["khối lập phương",7]] }
+    ]}
+  ]
+},
+{
+  id: 8, title: "Đề 8 – Nâng cao (bộ 2)", tag: "Nâng cao", cls: "t4",
+  desc: "Bám cấu trúc đề cương với dạng bài thử thách: ẩn số, suy luận, nhiều phép tính nối tiếp.",
+  parts: [
+    { name: "Phần I: Trắc nghiệm – Khoanh tròn câu trả lời đúng", items: [
+      { t:"mc", q:"Nếu 5 + 3 = 10 − ……… thì số điền vào chỗ chấm là:", o:["2","1","3","4"], a:0, why:"5 + 3 = 8; 10 − 2 = 8" },
+      { t:"mc", q:"Số nào là số lớn nhất trong các số vừa lớn hơn 7 vừa không lớn hơn 9?", o:["8","7","9","10"], a:2, why:"Các số thỏa mãn là 8 và 9" },
+      { t:"mc", q:"6 − 2 + 5 − 3 = ?", o:["7","5","6","8"], a:2, why:"6 − 2 = 4; 4 + 5 = 9; 9 − 3 = 6" },
+      { t:"mc", q:"Trong hộp có 9 viên bi, cho đi 2 viên rồi được cho thêm 3 viên. Hộp có bao nhiêu viên bi?", o:["8","10","9","7"], a:1, why:"9 − 2 + 3 = 10" },
+      { t:"mc", q:"Số nào lớn nhất mà khi cộng với 5 vẫn bé hơn 10?", o:["5","3","6","4"], a:3, why:"4 + 5 = 9 < 10; còn 5 + 5 = 10 không bé hơn 10" },
+      { t:"mc", q:"Số nào bằng tổng của 6 và 4 rồi trừ đi 7?", o:["4","3","2","5"], a:1, why:"6 + 4 = 10; 10 − 7 = 3" },
+      { t:"mc", q:"Nếu ……… − 3 = 6 thì ……… + 1 = ?", o:["7","9","8","10"], a:3, why:"Số bí ẩn là 9; 9 + 1 = 10" },
+      { t:"mc", q:"Phép tính nào KHÔNG cho kết quả bằng 6?", o:["3 + 3","8 − 2","10 − 4","7 − 2"], a:3, why:"7 − 2 = 5" }
+    ]},
+    { name: "Bài 1. Tính toán (phép tính có bốn phép)", items: [
+      { t:"fill", q:"10 − 4 + 3 − 2 = □", a:[7] },
+      { t:"fill", q:"5 + 5 − 5 + 5 = □", a:[10] },
+      { t:"fill", q:"9 − 4 − 2 + 6 = □", a:[9] },
+      { t:"fill", q:"3 + 6 − 8 + 4 = □", a:[5] },
+      { t:"fill", q:"8 − 3 + 2 − 7 = □", a:[0] },
+      { t:"fill", q:"2 + 7 − 5 + 1 = □", a:[5] }
+    ]},
+    { name: "Bài 2. Điền dấu >, < hoặc =", items: [
+      { t:"sign", q:"8 − 3 + 2 ○ 10 − 4", a:">" },
+      { t:"sign", q:"5 + 4 ○ 3 + 6", a:"=" },
+      { t:"sign", q:"10 − 6 − 1 ○ 2 + 1", a:"=" },
+      { t:"sign", q:"4 + 5 − 3 ○ 9 − 5", a:">" },
+      { t:"sign", q:"7 − 2 + 4 ○ 5 + 3", a:">" },
+      { t:"sign", q:"6 + 3 − 5 ○ 10 − 6", a:"=" }
+    ]},
+    { name: "Bài 3. Nối phép tính có kết quả giống nhau", items: [
+      { t:"match", L:["a) 10 − 2 − 3","b) 4 + 4 + 2","c) 2 + 8 − 8","d) 3 + 5"],
+        R:["1) 5 + 0","2) 10 − 2","3) 9 − 9 + 2","4) 6 + 4"], a:[0,3,2,1] }
+    ]},
+    { name: "Bài 4. Đúng ghi Đ, sai ghi S", items: [
+      { t:"tf", q:"Tổng lớn nhất của hai số trong phạm vi 10 bằng 20.", a:"Đ", why:"10 + 10 = 20" },
+      { t:"tf", q:"7 − 3 + 5 = 9.", a:"Đ" },
+      { t:"tf", q:"Có đúng 2 số lớn hơn 9 trong phạm vi 10.", a:"S", why:"Chỉ có số 10" },
+      { t:"tf", q:"6 + 4 = 8 + 2.", a:"Đ" },
+      { t:"tf", q:"Nếu cộng hai số được 10 thì số thứ nhất luôn lớn hơn số thứ hai.", a:"S", why:"Có thể hai số bằng nhau: 5 + 5 = 10" },
+      { t:"tf", q:"Số 0 cộng với số nào cũng bằng số đó.", a:"Đ" },
+      { t:"tf", q:"Trong các số từ 0 đến 10 có số lớn hơn 10.", a:"S", why:"Số lớn nhất là 10" }
+    ]},
+    { name: "Bài 5. Điền số vào đường số", items: [
+      { t:"seq", q:"6  +2→ □  −2→ □  +3→ □  −5→ □", a:[8,6,9,4] },
+      { t:"seq", q:"9  −5→ □  +6→ □  −2→ □  +1→ □", a:[4,10,8,9] }
+    ]},
+    { name: "Bài 6. Viết phép tính phù hợp với hình", items: [
+      { t:"word", steps:1, pic:"🐶 🐶 🐶 🐶 🐶 🐶 🐶  +  🐶 🐶 🐶", q:"Viết phép tính cộng:", a:10, allow:[[7,"+",3],[3,"+",7]], sol:"7 + 3 = 10" },
+      { t:"word", steps:1, pic:"⭐ ⭐ ⭐ ⭐ ⭐ ⭐ ⭐ ⭐ ⭐  (4 cái bị gạch đi)", q:"Viết phép tính trừ:", a:5, allow:[[9,"−",4]], sol:"9 − 4 = 5" }
+    ]},
+    { name: "Bài 7. Điền dấu + hoặc − vào ô trống", items: [
+      { t:"ops", q:"8 □ 3 □ 5 = 10", a:["−","+"] },
+      { t:"ops", q:"6 □ 4 □ 2 = 0", a:["−","−"] },
+      { t:"ops", q:"3 □ 5 □ 2 = 10", a:["+","+"] },
+      { t:"ops", q:"9 □ 6 □ 4 = 11", a:["+","−"] }
+    ]},
+    { name: "Bài 8. Đếm hình – điền số đúng vào ô trống", items: [
+      { t:"count", svg:SVG_B2_4, parts:[["hình vuông",2],["hình chữ nhật",3],["hình tam giác",2],["khối lập phương",8]] }
+    ]}
+  ]
+}
+];
+
+/* ================= ỨNG DỤNG ================= */
+const app = document.getElementById("app");
+let registry = [];   // {item, fields:[get()] }
+let snap = [];       // values per item at submit
+let curTest = null;
+
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+function numInput(cls) {
+  const i = document.createElement("input");
+  i.className = "num " + (cls || "");
+  i.type = "text"; i.inputMode = "numeric"; i.maxLength = 3;
+  i.addEventListener("input", () => { i.value = i.value.replace(/[^0-9]/g, ""); updateProgress(); });
+  return i;
+}
+
+/* Build one item. vals=null → quiz mode; vals=array → review mode. Returns {root, fields} */
+function buildItem(item, vals) {
+  const root = document.createElement("div");
+  root.className = "item";
+  const fields = [];
+  const q = document.createElement("div"); q.className = "q";
+  if (vals) {
+    // review header with verdict computed later
+  }
+  root.appendChild(q);
+
+  const fillQ = (text) => { q.innerHTML = esc(text); };
+
+  if (item.t === "mc") {
+    fillQ(item.q);
+    const row = document.createElement("div"); row.className = "opts";
+    item.o.forEach((opt, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "opt";
+      b.innerHTML = `<b>${"ABCD"[i]}.</b> ${esc(opt)}`;
+      if (vals) {
+        const kidS = (vals[0] ?? "").trim();
+        const kid = kidS === "" ? -1 : Number(kidS);
+        if (i === kid && i !== item.a) b.classList.add("no");
+        if (i === item.a) b.classList.add("ok");
+      } else {
+        b.addEventListener("click", () => {
+          row.querySelectorAll(".opt").forEach(x => x.classList.remove("sel"));
+          b.classList.add("sel"); row.dataset.val = i; updateProgress();
+        });
+      }
+      row.appendChild(b);
+    });
+    if (!vals) { row.dataset.val = ""; fields.push(() => row.dataset.val); }
+    else fields.push(() => String(vals[0] ?? ""));
+    root.appendChild(row);
+
+  } else if (item.t === "fill") {
+    fillQ(item.q);
+    const row = document.createElement("div"); row.className = "fillrow";
+    const parts = item.q.split("□");
+    parts.forEach((p, i) => {
+      if (i > 0) {
+        const inp = numInput();
+        if (vals) { inp.value = vals[i-1] ?? ""; inp.disabled = true;
+          inp.classList.add(String(vals[i-1]).trim() === String(item.a[i-1]) ? "ok" : "no"); }
+        row.appendChild(inp);
+        fields.push(() => inp.value.trim());
+      }
+      if (p) { const sp = document.createElement("span"); sp.textContent = p; row.appendChild(sp); }
+    });
+    root.appendChild(row);
+
+  } else if (item.t === "sign" || item.t === "tf") {
+    fillQ(item.q);
+    const row = document.createElement("div"); row.className = "btnrow";
+    const choices = item.t === "sign" ? [">","<","="] : ["Đ","S"];
+    choices.forEach(ch => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "pick"; b.textContent = ch;
+      if (vals) {
+        const kid = (vals[0] || "").trim();
+        if (kid === ch && ch !== item.a) b.classList.add("no");
+        if (ch === item.a) b.classList.add("ok");
+      } else {
+        b.addEventListener("click", () => {
+          row.querySelectorAll(".pick").forEach(x => x.classList.remove("sel"));
+          b.classList.add("sel"); row.dataset.val = ch; updateProgress();
+        });
+      }
+      row.appendChild(b);
+    });
+    if (!vals) { row.dataset.val = ""; fields.push(() => row.dataset.val); }
+    else fields.push(() => (vals[0] || "").trim());
+    root.appendChild(row);
+
+  } else if (item.t === "seq") {
+    fillQ(item.q);
+    const row = document.createElement("div"); row.className = "fillrow";
+    item.a.forEach((_, i) => {
+      const inp = numInput();
+      inp.style.width = item.a[i] > 9 ? "74px" : "58px";
+      if (vals) { inp.value = vals[i] ?? ""; inp.disabled = true;
+        inp.classList.add(String(vals[i]).trim() === String(item.a[i]) ? "ok" : "no"); }
+      row.appendChild(inp);
+      fields.push(() => inp.value.trim());
+    });
+    root.appendChild(row);
+
+  } else if (item.t === "ops") {
+    fillQ(item.q);
+    const row = document.createElement("div"); row.className = "fillrow";
+    const parts = item.q.split("□");
+    parts.forEach((p, i) => {
+      if (i > 0) {
+        const sel = document.createElement("select");
+        ["", "+", "−"].forEach(v => {
+          const o = document.createElement("option"); o.value = v;
+          o.textContent = v === "" ? "…" : v; sel.appendChild(o);
+        });
+        if (vals) { sel.value = vals[i-1] ?? ""; sel.disabled = true;
+          sel.classList.add((vals[i-1] || "") === item.a[i-1] ? "ok" : "no"); }
+        row.appendChild(sel);
+        fields.push(() => sel.value);
+      }
+      if (p) { const sp = document.createElement("span"); sp.textContent = p; row.appendChild(sp); }
+    });
+    root.appendChild(row);
+
+  } else if (item.t === "match") {
+    q.textContent = "Nối câu trả lời đúng:";
+    item.L.forEach((left, k) => {
+      const row = document.createElement("div"); row.className = "matchrow";
+      const l = document.createElement("div"); l.className = "l"; l.textContent = left;
+      const ar = document.createElement("div"); ar.className = "arrow"; ar.textContent = "→";
+      const sel = document.createElement("select");
+      const ph = document.createElement("option"); ph.value = ""; ph.textContent = "Chọn…"; sel.appendChild(ph);
+      item.R.forEach((r, ri) => { const o = document.createElement("option"); o.value = ri; o.textContent = r; sel.appendChild(o); });
+      if (vals) { sel.value = vals[k] ?? ""; sel.disabled = true;
+        sel.classList.add(String(vals[k]) === String(item.a[k]) ? "ok" : "no"); }
+      else sel.addEventListener("change", updateProgress);
+      row.append(l, ar, sel);
+      root.appendChild(row);
+      fields.push(() => sel.value);
+    });
+
+  } else if (item.t === "word") {
+    const wb = document.createElement("div"); wb.className = "wordbox";
+    if (item.pic) { const p = document.createElement("div"); p.className = "picbox"; p.innerHTML = `<span class="emo">${esc(item.pic)}</span>`; root.appendChild(p); }
+    fillQ(item.q);
+    const row = document.createElement("div"); row.className = "fillrow";
+    const mk = () => { const i = numInput(); if (vals) { i.disabled = true; } return i; };
+    const mkOp = () => {
+      const s = document.createElement("select");
+      ["", "+", "−"].forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v === "" ? "…" : v; s.appendChild(o); });
+      if (vals) s.disabled = true;
+      return s;
+    };
+    const aIn = mk(), op1 = mkOp(), bIn = mk(), eq = document.createElement("span"); eq.textContent = "=";
+    const rIn = mk();
+    row.append(aIn, op1, bIn);
+    let op2 = null, cIn = null;
+    if (item.steps === 2) { op2 = mkOp(); cIn = mk(); row.append(op2, cIn); }
+    row.append(eq, rIn);
+    if (vals) {
+      const v = vals;
+      aIn.value = v[0] ?? ""; op1.value = v[1] ?? ""; bIn.value = v[2] ?? "";
+      if (item.steps === 2) { op2.value = v[3] ?? ""; cIn.value = v[4] ?? ""; rIn.value = v[5] ?? ""; }
+      else rIn.value = v[3] ?? "";
+    }
+    [aIn, bIn, rIn].concat(cIn ? [cIn] : []).forEach(i => i.addEventListener("input", () => { i.value = i.value.replace(/[^0-9]/g, ""); updateProgress(); }));
+    wb.appendChild(row);
+    root.appendChild(wb);
+    fields.push(() => aIn.value.trim(), () => op1.value, () => bIn.value.trim());
+    if (item.steps === 2) fields.push(() => op2.value, () => cIn.value.trim());
+    fields.push(() => rIn.value.trim());
+
+  } else if (item.t === "count") {
+    const box = document.createElement("div"); box.className = "svgbox"; box.innerHTML = item.svg;
+    root.appendChild(box);
+    const row = document.createElement("div"); row.className = "countrow";
+    item.parts.forEach(([label, ans], i) => {
+      const lab = document.createElement("label");
+      const inp = numInput();
+      if (vals) { inp.value = vals[i] ?? ""; inp.disabled = true;
+        inp.classList.add(String(vals[i]).trim() === String(ans) ? "ok" : "no"); }
+      lab.append(inp, document.createTextNode(" " + label));
+      row.appendChild(lab);
+      fields.push(() => inp.value.trim());
+    });
+    root.appendChild(row);
+  }
+  return { root, fields };
+}
+
+function updateProgress() {
+  const total = registry.reduce((s, r) => s + r.fields.length, 0);
+  const done = registry.reduce((s, r) => s + r.fields.filter(f => f() !== "").length, 0);
+  const el = document.getElementById("prog");
+  if (el) el.textContent = `Đã làm ${done}/${total} câu trả lời`;
+}
+
+/* ---------- Trang chọn đề ---------- */
+function renderHome() {
+  curTest = null;
+  const best = JSON.parse(localStorage.getItem("ot1-best") || "{}");
+  app.innerHTML = `
+    <div class="tip">👋 Chào <b>Khải Anh</b>! Chọn một đề bên dưới để bắt đầu. Sau khi làm xong, bấm <b>Nộp bài</b> để hệ thống chấm điểm và sửa đáp án cho con nhé!</div>
+    <h2 class="sec">📘 Bộ 1 – 4 đề (đa dạng dạng bài)</h2>
+    <div class="cards" id="cards1"></div>
+    <h2 class="sec">📗 Bộ 2 – 4 đề (bám đúng cấu trúc đề cương ôn tập trong hình)</h2>
+    <div class="cards" id="cards2"></div>
+    <div class="tip">💡 Làm bài trên máy tính/tính bảng: bấm chọn đáp án hoặc gõ số vào ô trống. Tiến độ chỉ tính khi con bấm Nộp bài, nên cứ bình tĩnh làm từ đầu đến cuối nhé!</div>`;
+  const addCards = (elId, from, to) => {
+    const box = document.getElementById(elId);
+    TESTS.slice(from, to).forEach((t, k) => {
+      const i = from + k;
+      const c = document.createElement("div"); c.className = "card";
+      const b = best[t.id];
+      c.innerHTML = `<span class="best">${b ? "🏆 Lần trước: " + b + "/10" : ""}</span>
+        <span class="tag ${t.cls}">${t.tag}</span>
+        <h3>${esc(t.title)}</h3><p>${esc(t.desc)}</p>`;
+      c.addEventListener("click", () => startTest(i));
+      box.appendChild(c);
+    });
+  };
+  addCards("cards1", 0, 4);
+  addCards("cards2", 4, 8);
+}
+
+/* ---------- Trang làm bài ---------- */
+function startTest(idx) {
+  curTest = idx;
+  const t = TESTS[idx];
+  registry = []; snap = [];
+  app.innerHTML = `
+    <div class="quizbar">
+      <div class="name"><input id="who" value="Khải Anh" aria-label="Họ tên"></div>
+      <span class="progress" id="prog"></span>
+      <button class="btn btn-ghost" id="back">← Chọn đề</button>
+      <button class="btn btn-primary" id="submit">✅ Nộp bài</button>
+    </div>
+    <h2 class="sec">${esc(t.title)} – ${esc(t.desc)}</h2>
+    <div id="body"></div>`;
+  const body = document.getElementById("body");
+  t.parts.forEach(part => {
+    const h = document.createElement("div"); h.className = "part"; h.textContent = part.name;
+    body.appendChild(h);
+    part.items.forEach(item => {
+      const built = buildItem(item, null);
+      body.appendChild(built.root);
+      registry.push({ item, fields: built.fields, el: built.root });
+    });
+  });
+  document.getElementById("back").addEventListener("click", renderHome);
+  document.getElementById("submit").addEventListener("click", trySubmit);
+  updateProgress();
+  window.scrollTo(0, 0);
+}
+
+function trySubmit() {
+  const total = registry.reduce((s, r) => s + r.fields.length, 0);
+  const done = registry.reduce((s, r) => s + r.fields.filter(f => f() !== "").length, 0);
+  const left = total - done;
+  const ov = document.createElement("div"); ov.className = "overlay";
+  ov.innerHTML = `<div class="modal">
+      <h3>📝 Nộp bài?</h3>
+      <p>Con đã làm <b>${done}/${total}</b> câu trả lời.${left > 0 ? ` Còn <b>${left}</b> câu chưa làm.` : " Tuyệt vời, làm đủ hết!"}<br>Sau khi nộp sẽ hiện điểm và đáp án sửa lỗi.</p>
+      <div class="btnrow"><button class="btn btn-ghost" id="mNo">Làm tiếp</button><button class="btn btn-primary" id="mYes">Nộp bài</button></div>
+    </div>`;
+  document.body.appendChild(ov);
+  ov.querySelector("#mNo").addEventListener("click", () => ov.remove());
+  ov.querySelector("#mYes").addEventListener("click", () => { ov.remove(); doSubmit(); });
+}
+
+function gradeItem(item, vals) {
+  // returns {oks:[bool per field], correct:bool, disp:'đáp án đúng'}
+  const oks = [];
+  if (item.t === "mc") {
+    const v = (vals[0] ?? "").trim();
+    oks.push(v !== "" && Number(v) === item.a);
+    return { oks, disp: `${"ABCD"[item.a]}. ${item.o[item.a]}` };
+  }
+  if (item.t === "fill" || item.t === "seq" || item.t === "count") {
+    const ans = item.t === "count" ? item.parts.map(p => p[1]) : item.a;
+    ans.forEach((a, i) => oks.push(String(vals[i] ?? "").trim() === String(a)));
+    let disp;
+    if (item.t === "fill") {
+      const parts = item.q.split("□");
+      disp = "";
+      parts.forEach((p, i) => { disp += p; if (i < ans.length) disp += ans[i]; });
+    }
+    else if (item.t === "count") disp = item.parts.map(([l, a]) => `${a} ${l}`).join(" ; ");
+    else disp = ans.join(" ; ");
+    return { oks, disp };
+  }
+  if (item.t === "sign" || item.t === "tf") {
+    oks.push((vals[0] || "").trim() === item.a);
+    return { oks, disp: item.a };
+  }
+  if (item.t === "ops") {
+    item.a.forEach((a, i) => oks.push((vals[i] || "").trim() === a));
+    const parts = item.q.split("□");
+    let disp = "";
+    parts.forEach((p, i) => { disp += p; if (i < item.a.length) disp += item.a[i]; });
+    return { oks, disp };
+  }
+  if (item.t === "match") {
+    item.a.forEach((a, i) => oks.push(String(vals[i] ?? "") === String(a)));
+    return { oks, disp: item.L.map((l, i) => `${l} → ${item.R[item.a[i]]}`).join("  ;  ") };
+  }
+  if (item.t === "word") {
+    const a = Number(vals[0]), op1 = vals[1], b = Number(vals[2]);
+    const r = item.steps === 2 ? Number(vals[5]) : Number(vals[3]);
+    let tuple, chain;
+    if (item.steps === 2) {
+      const op2 = vals[3], c = Number(vals[4]);
+      tuple = [a, op1, b, op2, c];
+      chain = op1 === "+" ? a + b : a - b;
+      chain = op2 === "+" ? chain + c : chain - c;
+    } else {
+      tuple = [a, op1, b];
+      chain = op1 === "+" ? a + b : a - b;
+    }
+    const allow = item.allow.some(x => x.length === tuple.length && x.every((v, i) => v === tuple[i]));
+    const nFields = item.steps === 2 ? 6 : 4;
+    for (let i = 0; i < nFields; i++) oks.push(true);
+    const rRaw = (item.steps === 2 ? vals[5] : vals[3]) || "";
+    const tupleOk = allow;
+    const rOk = rRaw.trim() !== "" && r === item.a && chain === r;
+    if (item.steps === 2) {
+      oks[0] = oks[1] = oks[2] = oks[3] = oks[4] = tupleOk;
+      oks[5] = rOk;
+    } else {
+      oks[0] = oks[1] = oks[2] = tupleOk;
+      oks[3] = rOk;
+    }
+    return { oks, disp: item.sol };
+  }
+  return { oks, disp: "" };
+}
+
+function doSubmit() {
+  snap = registry.map(r => r.fields.map(f => f()));
+  const results = registry.map((r, i) => ({ item: r.item, vals: snap[i], g: gradeItem(r.item, snap[i]) }));
+  let correct = 0, total = 0;
+  results.forEach(r => { r.g.oks.forEach(ok => { total++; if (ok) correct++; }); });
+  const pct = Math.round(100 * correct / total);
+  const diem = (10 * correct / total).toFixed(1);
+  const stars = pct >= 90 ? "🌟🌟🌟" : pct >= 70 ? "🌟🌟" : pct >= 50 ? "🌟" : "💪";
+  const msg = pct >= 90 ? "Xuất sắc! Con làm bài rất tốt!" : pct >= 70 ? "Giỏi lắm! Chỉ còn vài lỗi nhỏ thôi."
+    : pct >= 50 ? "Khá tốt! Xem lại phần sai để tiến bộ nhé." : "Cố lên! Đọc kỹ đáp án bên dưới và làm lại nhé.";
+
+  const best = JSON.parse(localStorage.getItem("ot1-best") || "{}");
+  const tid = TESTS[curTest].id;
+  if (!best[tid] || Number(diem) > Number(best[tid])) { best[tid] = diem; localStorage.setItem("ot1-best", JSON.stringify(best)); }
+
+  app.innerHTML = `
+    <div class="scorecard">
+      <div class="stars">${stars}</div>
+      <div class="big">${correct}/${total}</div>
+      <div class="msg">≈ <b>${diem} điểm / 10</b> · Đúng ${pct}%</div>
+      <div class="msg">${msg}</div>
+    </div>
+    <div class="actions" style="margin-top:0;margin-bottom:18px">
+      <button class="btn btn-primary" id="again">🔁 Làm lại đề này</button>
+      <button class="btn btn-ghost" id="home">📚 Chọn đề khác</button>
+    </div>
+    <h2 class="sec">📋 Xem lại bài – đáp án sửa lỗi</h2>
+    <div id="rev"></div>
+    <div class="actions">
+      <button class="btn btn-primary" id="again2">🔁 Làm lại đề này</button>
+      <button class="btn btn-ghost" id="home2">📚 Chọn đề khác</button>
+    </div>`;
+
+  const rev = document.getElementById("rev");
+  const t = TESTS[curTest];
+  let idx = 0;
+  t.parts.forEach(part => {
+    const h = document.createElement("div"); h.className = "part"; h.textContent = part.name;
+    rev.appendChild(h);
+    part.items.forEach(item => {
+      const r = results[idx++];
+      const allOk = r.g.oks.every(Boolean);
+      const box = document.createElement("div");
+      box.className = "rev-item " + (allOk ? "ok" : "bad");
+      const built = buildItem(item, r.vals);
+      box.appendChild(built.root);
+      const v = document.createElement("div");
+      v.className = "verdict " + (allOk ? "ok" : "bad");
+      v.textContent = allOk ? "✅ Đúng" : "❌ Sai";
+      box.appendChild(v);
+      if (!allOk) {
+        const ca = document.createElement("div"); ca.className = "correctans";
+        ca.innerHTML = `<b>Đáp án đúng:</b> ${esc(r.g.disp)}`;
+        box.appendChild(ca);
+      }
+      if (item.why && !allOk) {
+        const w = document.createElement("div"); w.className = "why";
+        w.textContent = "💡 " + item.why;
+        box.appendChild(w);
+      }
+      rev.appendChild(box);
+    });
+  });
+  const goAgain = () => startTest(curTest);
+  const goHome = renderHome;
+  ["again","again2"].forEach(id => document.getElementById(id).addEventListener("click", goAgain));
+  ["home","home2"].forEach(id => document.getElementById(id).addEventListener("click", goHome));
+  window.scrollTo(0, 0);
+}
+
+renderHome();
+</script>
+</body>
+</html>
