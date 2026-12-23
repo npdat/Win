@@ -214,6 +214,7 @@
     <button type="button" id="btnNavHome">🏠 Chọn đề</button>
     <a href="index.html">📚 Trang chủ</a>
     <a href="dashboard.html">📊 Dashboard</a>
+    <a href="olympic.html">🧠 Olympic</a>
   </nav>
 </header>
 
@@ -234,8 +235,9 @@ window.WinCloud = (function () {
   const API = "https://textdb.online";
   const CODE_KEY = "win-hoc-tap:ma-luu-tru";
   const OLD_CODE_KEY = "khai-anh-doc-hieu-sync-ma";
-  const KEYS = ["win-hoc-tap:lich-su", "ot1-best", "khaiAnh.anh.best", "khai-anh-doc-hieu-diem", "khai-anh-doc-hieu-lich-su"];
-  const CAPS = { "win-hoc-tap:lich-su": 500, "khai-anh-doc-hieu-lich-su": 200 };
+  const KEYS = ["win-hoc-tap:lich-su", "ot1-best", "khaiAnh.anh.best", "khai-anh-doc-hieu-diem", "khai-anh-doc-hieu-lich-su",
+    "win-olympic:lich-su", "win-olympic:best"];
+  const CAPS = { "win-hoc-tap:lich-su": 500, "khai-anh-doc-hieu-lich-su": 200, "win-olympic:lich-su": 500 };
   const LIMIT = 180000; // textdb.online chỉ nhận 200.000 ký tự mỗi bản ghi
   let timer = null, busy = false, queued = null, st = { st: "off" }, watchers = [];
 
@@ -303,7 +305,7 @@ window.WinCloud = (function () {
   }
   function shrink(doc) { // bớt phần cũ nhất nếu vượt giới hạn ký tự của textdb.online
     let s = JSON.stringify(doc);
-    const order = ["win-hoc-tap:lich-su", "khai-anh-doc-hieu-lich-su"];
+    const order = ["win-hoc-tap:lich-su", "khai-anh-doc-hieu-lich-su", "win-olympic:lich-su"];
     while (s.length > LIMIT) {
       let cut = false;
       for (const k of order) {

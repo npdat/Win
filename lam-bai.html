@@ -44,9 +44,9 @@
   .opt { border: 2px solid #cbd5e0; background: #f7fafc; border-radius: 12px; padding: 10px 16px; font-size: 17px; cursor: pointer; min-height: 46px; display: flex; align-items: center; gap: 8px; }
   .opt:hover { border-color: #38a169; }
   .opt.sel { background: #c6f6d5; border-color: #2f855a; font-weight: bold; }
-  .fillrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 19px; }
-  input.num { width: 64px; text-align: center; font-size: 19px; padding: 8px 4px; border: 2px solid #a0aec0; border-radius: 10px; }
-  input.num.wide { width: 84px; }
+  .fillrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 21px; }
+  input.num { width: 70px; min-height: 52px; text-align: center; font-size: 26px; font-weight: bold; padding: 6px 4px; border: 2.5px solid #718096; border-radius: 12px; background: #fff; }
+  input.num.wide { width: 100px; }
   select { font-size: 17px; padding: 8px 10px; border: 2px solid #a0aec0; border-radius: 10px; background: #fff; }
   .btnrow { display: flex; gap: 10px; flex-wrap: wrap; }
   .pick { min-width: 56px; min-height: 46px; font-size: 20px; font-weight: bold; border: 2px solid #cbd5e0; background: #f7fafc; border-radius: 12px; cursor: pointer; }
@@ -97,7 +97,7 @@
 <header class="top">
   <h1>📝 Làm bài ôn tập – Toán lớp 1</h1>
   <p>Số và phép tính trong phạm vi 10 · Ôn tập học kỳ I · Làm bài → Nộp bài → Chấm điểm &amp; sửa đáp án</p>
-  <p class="nav"><a href="index.html">🏠 Trang chủ</a> · <a href="dashboard.html">📊 Dashboard học tập</a></p>
+  <p class="nav"><a href="index.html">🏠 Trang chủ</a> · <a href="dashboard.html">📊 Dashboard học tập</a> · <a href="olympic.html">🧠 Olympic mỗi ngày</a></p>
 </header>
 <div class="wrap" id="app"></div>
 
@@ -112,8 +112,9 @@ window.WinCloud = (function () {
   const API = "https://textdb.online";
   const CODE_KEY = "win-hoc-tap:ma-luu-tru";
   const OLD_CODE_KEY = "khai-anh-doc-hieu-sync-ma";
-  const KEYS = ["win-hoc-tap:lich-su", "ot1-best", "khaiAnh.anh.best", "khai-anh-doc-hieu-diem", "khai-anh-doc-hieu-lich-su"];
-  const CAPS = { "win-hoc-tap:lich-su": 500, "khai-anh-doc-hieu-lich-su": 200 };
+  const KEYS = ["win-hoc-tap:lich-su", "ot1-best", "khaiAnh.anh.best", "khai-anh-doc-hieu-diem", "khai-anh-doc-hieu-lich-su",
+    "win-olympic:lich-su", "win-olympic:best"];
+  const CAPS = { "win-hoc-tap:lich-su": 500, "khai-anh-doc-hieu-lich-su": 200, "win-olympic:lich-su": 500 };
   const LIMIT = 180000; // textdb.online chỉ nhận 200.000 ký tự mỗi bản ghi
   let timer = null, busy = false, queued = null, st = { st: "off" }, watchers = [];
 
@@ -181,7 +182,7 @@ window.WinCloud = (function () {
   }
   function shrink(doc) { // bớt phần cũ nhất nếu vượt giới hạn ký tự của textdb.online
     let s = JSON.stringify(doc);
-    const order = ["win-hoc-tap:lich-su", "khai-anh-doc-hieu-lich-su"];
+    const order = ["win-hoc-tap:lich-su", "khai-anh-doc-hieu-lich-su", "win-olympic:lich-su"];
     while (s.length > LIMIT) {
       let cut = false;
       for (const k of order) {
@@ -904,8 +905,15 @@ function numInput(cls) {
   const i = document.createElement("input");
   i.className = "num " + (cls || "");
   i.type = "text"; i.inputMode = "numeric"; i.maxLength = 3;
+  i.setAttribute("aria-label", "Ô trả lời");
   i.addEventListener("input", () => { i.value = i.value.replace(/[^0-9]/g, ""); updateProgress(); });
   return i;
+}
+
+/* Độ rộng ô nhập theo số chữ số của đáp án (10 rộng hơn 8) */
+function fitInput(inp, answer) {
+  const digits = String(answer).length;
+  inp.style.width = digits >= 2 ? "84px" : "70px";
 }
 
 /* Build one item. vals=null → quiz mode; vals=array → review mode. Returns {root, fields} */
@@ -952,6 +960,7 @@ function buildItem(item, vals) {
     parts.forEach((p, i) => {
       if (i > 0) {
         const inp = numInput();
+        fitInput(inp, item.a[i-1]);
         if (vals) { inp.value = vals[i-1] ?? ""; inp.disabled = true;
           inp.classList.add(String(vals[i-1]).trim() === String(item.a[i-1]) ? "ok" : "no"); }
         row.appendChild(inp);
@@ -989,7 +998,7 @@ function buildItem(item, vals) {
     const row = document.createElement("div"); row.className = "fillrow";
     item.a.forEach((_, i) => {
       const inp = numInput();
-      inp.style.width = item.a[i] > 9 ? "74px" : "58px";
+      fitInput(inp, item.a[i]);
       if (vals) { inp.value = vals[i] ?? ""; inp.disabled = true;
         inp.classList.add(String(vals[i]).trim() === String(item.a[i]) ? "ok" : "no"); }
       row.appendChild(inp);

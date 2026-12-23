@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài toán Olympic mỗi ngày – Toán tư duy lớp 1</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, "Helvetica Neue", sans-serif; background: #f5f0fb; color: #1a202c; margin: 0; font-size: 17px; line-height: 1.55; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 16px 14px 60px; }
+  header.top { background: linear-gradient(135deg, #6b46c1, #805ad5); color: #fff; padding: 16px 14px; text-align: center; }
+  header.top h1 { margin: 0; font-size: 24px; }
+  header.top p { margin: 4px 0 0; opacity: .95; font-size: 15px; }
+  header.top p.nav { margin-top: 8px; font-size: 14px; }
+  header.top p.nav a { color: #fff; text-decoration: none; border-bottom: 1px dotted #ffffffaa; }
+  header.top p.nav a:hover { border-bottom-style: solid; }
+  h2.sec { font-size: 20px; margin: 26px 0 10px; padding: 8px 14px; border-radius: 10px; background: #ede9fe; border-left: 6px solid #6b46c1; }
+
+  .daily { background: #fff; border: 3px solid #805ad5; border-radius: 18px; padding: 20px; margin-bottom: 18px; box-shadow: 0 6px 18px rgba(107,70,193,.12); }
+  .daily .date { font-size: 15px; color: #553c9a; font-weight: bold; letter-spacing: .4px; text-transform: uppercase; }
+  .daily h2 { margin: 6px 0 4px; font-size: 24px; }
+  .daily p { margin: 0 0 12px; color: #4a5568; font-size: 15.5px; }
+  .levels { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .lvl { border: 2px solid #cbd5e0; background: #f7fafc; border-radius: 12px; padding: 10px 18px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  .lvl:hover { border-color: #805ad5; }
+  .lvl.sel { background: #e9d8fd; border-color: #6b46c1; color: #553c9a; }
+  .statline { display: flex; gap: 18px; flex-wrap: wrap; font-size: 15.5px; color: #4a5568; margin-bottom: 6px; }
+  .statline b { color: #1a202c; }
+  .weekdots { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
+  .dot { text-align: center; font-size: 12.5px; color: #4a5568; }
+  .dot i { display: block; width: 26px; height: 26px; border-radius: 50%; background: #edf2f7; border: 2px solid #cbd5e0; margin: 0 auto 3px; line-height: 22px; font-style: normal; font-size: 13px; }
+  .dot.done i { background: #c6f6d5; border-color: #38a169; }
+  .dot.today i { border-color: #6b46c1; border-width: 3px; }
+
+  .btn { font-size: 17px; padding: 10px 22px; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; }
+  .btn-primary { background: #6b46c1; color: #fff; }
+  .btn-primary:hover { background: #553c9a; }
+  .btn-ghost { background: #edf2f7; color: #2d3748; }
+  .btn-ghost:hover { background: #e2e8f0; }
+
+  .quizbar { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 2px solid #cbd5e0; margin: -16px -14px 16px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .progress { font-size: 15px; color: #4a5568; font-weight: bold; }
+  .part { font-weight: bold; font-size: 18px; margin: 24px 0 10px; padding: 8px 14px; border-radius: 10px; background: #fff3c4; border-left: 6px solid #d69e2e; }
+  .item { background: #fff; border: 1.5px solid #dfe6ee; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+  .item .q { font-size: 17.5px; font-weight: bold; margin-bottom: 8px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .opt { border: 2px solid #cbd5e0; background: #f7fafc; border-radius: 12px; padding: 10px 16px; font-size: 17px; cursor: pointer; min-height: 46px; display: flex; align-items: center; gap: 8px; font-family: inherit; }
+  .opt:hover { border-color: #805ad5; }
+  .opt.sel { background: #e9d8fd; border-color: #6b46c1; font-weight: bold; }
+  .fillrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 19px; }
+  input.num { width: 64px; text-align: center; font-size: 19px; padding: 8px 4px; border: 2px solid #a0aec0; border-radius: 10px; font-family: inherit; }
+  .btnrow { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pick { min-width: 56px; min-height: 46px; font-size: 20px; font-weight: bold; border: 2px solid #cbd5e0; background: #f7fafc; border-radius: 12px; cursor: pointer; font-family: inherit; }
+  .pick:hover { border-color: #805ad5; }
+  .pick.sel { background: #e9d8fd; border-color: #6b46c1; }
+  .picbox { background: #f7fafc; border: 1.5px solid #a0aec0; border-radius: 12px; padding: 12px; text-align: center; margin-bottom: 10px; }
+  .picbox .emo { font-size: 28px; letter-spacing: 6px; }
+  .svgbox { text-align: center; margin-bottom: 10px; overflow-x: auto; }
+  .countrow { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .countrow label { font-size: 17px; display: flex; align-items: center; gap: 6px; }
+
+  .scorecard { background: #fff; border-radius: 18px; padding: 24px; text-align: center; border: 3px solid #805ad5; margin-bottom: 18px; }
+  .scorecard .big { font-size: 52px; font-weight: bold; color: #6b46c1; }
+  .scorecard .stars { font-size: 30px; }
+  .scorecard .msg { font-size: 18px; margin-top: 6px; }
+  .rev-item { background: #fff; border-radius: 14px; border: 1.5px solid #dfe6ee; padding: 14px 16px; margin-bottom: 12px; }
+  .rev-item.bad { border-color: #fc8181; background: #fff5f5; }
+  .rev-item.ok { border-color: #9ae6b4; }
+  .verdict { font-weight: bold; font-size: 16.5px; margin-top: 8px; }
+  .verdict.ok { color: #2f855a; }
+  .verdict.bad { color: #c53030; }
+  .correctans { background: #fffbeb; border: 1.5px dashed #d69e2e; border-radius: 10px; padding: 8px 12px; margin-top: 8px; font-size: 16.5px; }
+  .why { font-size: 15.5px; color: #4a5568; margin-top: 6px; font-style: italic; }
+  .opt.ok { background: #c6f6d5; border-color: #2f855a; }
+  .opt.no { background: #fed7d7; border-color: #c53030; text-decoration: line-through; }
+  input.num.ok { border-color: #2f855a; background: #f0fff4; }
+  input.num.no { border-color: #c53030; background: #fff5f5; }
+  .pick.ok { background: #c6f6d5; border-color: #2f855a; }
+  .pick.no { background: #fed7d7; border-color: #c53030; }
+  .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+
+  table.best { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.06); font-size: 15px; }
+  table.best th, table.best td { padding: 9px 12px; border-bottom: 1px solid #edf2f7; text-align: left; }
+  table.best th { background: #f7fafc; font-size: 13px; text-transform: uppercase; color: #4a5568; }
+  table.best tr:last-child td { border-bottom: none; }
+  .empty { background: #fff; border: 2px dashed #cbd5e0; border-radius: 16px; padding: 22px; text-align: center; color: #4a5568; }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .modal { background: #fff; border-radius: 18px; padding: 26px; max-width: 420px; width: 92%; text-align: center; }
+  .modal h3 { margin: 0 0 8px; font-size: 21px; }
+  .modal p { margin: 0 0 16px; color: #4a5568; }
+  .modal .btnrow { justify-content: center; display: flex; gap: 10px; }
+  .tip { background: #ebf8ff; border: 1.5px solid #90cdf4; border-radius: 12px; padding: 12px 16px; font-size: 15.5px; color: #2a4365; margin-top: 16px; }
+  @media print { .quizbar, .actions { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>🧠 Bài toán Olympic mỗi ngày</h1>
+  <p>Toán tư duy · 5 câu mỗi ngày · đổi theo mỗi ngày · Làm bài → Nộp bài → Xem lời giải</p>
+  <p class="nav"><a href="index.html">🏠 Trang chủ</a> · <a href="lam-bai.html">📘 Toán ôn tập</a></p>
+</header>
+<div class="wrap" id="app"></div>
+
+<script>
+"use strict";
+/* ===================== ☁ LƯU TRỮ ONLINE (textdb.online) =====================
+   textdb.online là dịch vụ lưu JSON miễn phí, không cần tài khoản.
+   Mọi máy nhập cùng MÃ LƯU TRỮ sẽ đọc/ghi chung một bản dữ liệu
+   (lịch sử làm bài + điểm tốt nhất của cả 4 mục). Dữ liệu vẫn lưu trên máy
+   trước; đồng bộ online chỉ GỘP (bỏ trùng, giữ điểm cao nhất), không ghi đè. */
+window.WinCloud = (function () {
+  const API = "https://textdb.online";
+  const CODE_KEY = "win-hoc-tap:ma-luu-tru";
+  const OLD_CODE_KEY = "khai-anh-doc-hieu-sync-ma";
+  const KEYS = ["win-hoc-tap:lich-su", "ot1-best", "khaiAnh.anh.best", "khai-anh-doc-hieu-diem",
+    "khai-anh-doc-hieu-lich-su", "win-olympic:lich-su", "win-olympic:best"];
+  const CAPS = { "win-hoc-tap:lich-su": 500, "khai-anh-doc-hieu-lich-su": 200, "win-olympic:lich-su": 500 };
+  const LIMIT = 180000; // textdb.online chỉ nhận 200.000 ký tự mỗi bản ghi
+  let timer = null, busy = false, queued = null, st = { st: "off" }, watchers = [];
+
+  function code() {
+    try { return localStorage.getItem(CODE_KEY) || localStorage.getItem(OLD_CODE_KEY) || ""; }
+    catch (e) { return ""; }
+  }
+  function setCode(v) {
+    try {
+      localStorage.removeItem(OLD_CODE_KEY);
+      if (v) localStorage.setItem(CODE_KEY, v); else localStorage.removeItem(CODE_KEY);
+    } catch (e) {}
+    setSt({ st: code() ? "idle" : "off" });
+  }
+  function makeCode() { return "win-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+
+  function readLocal() {
+    const out = {};
+    KEYS.forEach(k => { try { const raw = localStorage.getItem(k); if (raw) out[k] = JSON.parse(raw); } catch (e) {} });
+    return out;
+  }
+  function applyLocal(doc) {
+    KEYS.forEach(k => {
+      if (!(k in doc) || doc[k] === undefined) return;
+      try { localStorage.setItem(k, JSON.stringify(doc[k])); } catch (e) {}
+    });
+  }
+  const isObj = v => v && typeof v === "object" && !Array.isArray(v);
+  function mergeArr(a, b) {
+    const seen = {}, out = [];
+    (a || []).concat(b || []).forEach(x => {
+      let k; try { k = JSON.stringify(x); } catch (e) { return; }
+      if (seen[k]) return;
+      seen[k] = 1; out.push(x);
+    });
+    out.sort((x, y) => new Date((y && y.time) || 0) - new Date((x && x.time) || 0));
+    return out;
+  }
+  function mergeVal(a, b) {
+    if (Array.isArray(a) || Array.isArray(b)) return mergeArr(Array.isArray(a) ? a : [], Array.isArray(b) ? b : []);
+    if (isObj(a) && isObj(b)) {
+      const out = {};
+      Object.keys(a).forEach(k => { out[k] = a[k]; });
+      Object.keys(b).forEach(k => { out[k] = (k in a) ? mergeVal(a[k], b[k]) : b[k]; });
+      return out;
+    }
+    if (typeof a === "number" && typeof b === "number") return Math.max(a, b);
+    return (a === undefined || a === null) ? b : a;
+  }
+  function mergeAll(remote, local, replace) {
+    const out = {}, ks = {};
+    [remote || {}, local || {}].forEach(o => Object.keys(o).forEach(k => { ks[k] = 1; }));
+    (replace || []).forEach(k => { ks[k] = 1; });
+    Object.keys(ks).forEach(k => {
+      let v;
+      if (replace && replace.indexOf(k) >= 0) {
+        v = (k in local) ? local[k] : (Array.isArray(remote[k]) ? [] : (isObj(remote[k]) ? {} : undefined));
+      } else if (k in remote && k in local) v = mergeVal(remote[k], local[k]);
+      else if (k in remote) v = remote[k];
+      else v = local[k];
+      if (v !== undefined) out[k] = v;
+    });
+    Object.keys(CAPS).forEach(k => { if (Array.isArray(out[k]) && out[k].length > CAPS[k]) out[k] = out[k].slice(0, CAPS[k]); });
+    return out;
+  }
+  function shrink(doc) { // bớt phần cũ nhất nếu vượt giới hạn ký tự của textdb.online
+    let s = JSON.stringify(doc);
+    const order = ["win-hoc-tap:lich-su", "khai-anh-doc-hieu-lich-su", "win-olympic:lich-su"];
+    while (s.length > LIMIT) {
+      let cut = false;
+      for (const k of order) {
+        if (Array.isArray(doc[k]) && doc[k].length > 30) { doc[k].pop(); cut = true; break; }
+      }
+      if (!cut) break;
+      s = JSON.stringify(doc);
+    }
+    return doc;
+  }
+  async function pull() {
+    const res = await fetch(API + "/" + encodeURIComponent(code()), { cache: "no-store" });
+    if (res.status === 404) return {};
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const text = (await res.text()).trim();
+    if (!text) return {};
+    let data; try { data = JSON.parse(text); } catch (e) { return {}; }
+    if (Array.isArray(data)) return { "khai-anh-doc-hieu-lich-su": data }; // dữ liệu cũ của trang Đọc hiểu
+    return isObj(data) ? data : {};
+  }
+  async function push(doc) {
+    const res = await fetch(API + "/update", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ key: code(), value: JSON.stringify(doc) }).toString(),
+      cache: "no-store"
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const json = await res.json().catch(() => null);
+    if (json && json.status === 0) throw new Error(json.error || "Máy chủ từ chối ghi dữ liệu");
+  }
+  function setSt(s) { st = s; watchers.forEach(f => { try { f(st); } catch (e) {} }); }
+  async function sync(opts) {
+    opts = opts || {};
+    if (!code()) { setSt({ st: "off" }); return st; }
+    if (busy) { queued = opts; return st; }
+    busy = true;
+    let job = opts;
+    try {
+      do {
+        queued = null;
+        setSt({ st: "syncing" });
+        try {
+          const merged = shrink(mergeAll(await pull(), readLocal(), job.replace));
+          applyLocal(merged);
+          await push(merged);
+          setSt({ st: "ok", at: Date.now() });
+        } catch (e) {
+          setSt({ st: "error", msg: String((e && e.message) || e), at: Date.now() });
+        }
+        job = queued;
+      } while (job);
+    } finally { busy = false; }
+    return st;
+  }
+  function schedule(ms) {
+    clearTimeout(timer);
+    timer = setTimeout(() => { sync(); }, ms || 1500);
+  }
+  function init() {
+    try {
+      if (!localStorage.getItem(CODE_KEY)) {
+        const old = localStorage.getItem(OLD_CODE_KEY);
+        if (old) localStorage.setItem(CODE_KEY, old);
+      }
+    } catch (e) {}
+    setSt({ st: code() ? "idle" : "off" });
+    if (code()) setTimeout(() => { sync(); }, 700);
+  }
+  function onChange(cb) { watchers.push(cb); }
+  function status() { return st; }
+  return { code, setCode, makeCode, sync, schedule, init, onChange, status };
+})();
+/* =================== HẾT LƯU TRỮ ONLINE =================== */
+
+/* ================= DANH MỤC & KHO BÀI ================= */
+const LEVELS = [
+  { id: 1, ten: "Dễ", cls: "t1", mo: "Quy luật số đơn giản, đếm hình, cộng/trừ trong phạm vi 20." },
+  { id: 2, ten: "Vừa", cls: "t2", mo: "Quy luật 2 bước, bài lời văn, so sánh, phép tính có mẹo." },
+  { id: 3, ten: "Nâng cao", cls: "t4", mo: "Suy luận logic, thử – sai, đếm hình phức tạp, bài toán Olympiad." }
+];
+const SVG_SQUARE = `<svg width="150" height="150" viewBox="0 0 150 150"><rect x="15" y="15" width="120" height="120" fill="#e9d8fd" stroke="#553c9a" stroke-width="3"/><line x1="75" y1="15" x2="75" y2="135" stroke="#553c9a" stroke-width="3"/><line x1="15" y1="75" x2="135" y2="75" stroke="#553c9a" stroke-width="3"/></svg>`;
+const SVG_TRI = `<svg width="170" height="140" viewBox="0 0 170 140"><polygon points="85,12 15,128 155,128" fill="#fed7d7" stroke="#9b2c2c" stroke-width="3"/><line x1="85" y1="12" x2="85" y2="128" stroke="#9b2c2c" stroke-width="3"/></svg>`;
+const SVG_RECT = `<svg width="200" height="70" viewBox="0 0 200 70"><rect x="10" y="10" width="180" height="50" fill="#bee3f8" stroke="#2b6cb0" stroke-width="3"/><line x1="70" y1="10" x2="70" y2="60" stroke="#2b6cb0" stroke-width="3"/><line x1="130" y1="10" x2="130" y2="60" stroke="#2b6cb0" stroke-width="3"/></svg>`;
+
+const BANK = {
+1: [
+  { t: "mc", q: "Số nào tiếp theo: 3; 5; 7; … ?", o: ["8", "9", "10", "11"], a: 1, why: "Mỗi số lại thêm 2: 7 + 2 = 9." },
+  { t: "fill", q: "12 + □ = 20", a: [8], why: "20 − 12 = 8." },
+  { t: "mc", q: "Số tiếp theo của dãy: 4; 8; 12; 16; … ?", o: ["18", "20", "22", "24"], a: 1, why: "Mỗi lần thêm 4: 16 + 4 = 20." },
+  { t: "fill", q: "Điền số thiếu: 6; 8; □; 12; 14", a: [10], why: "Mỗi số thêm 2: 8 + 2 = 10." },
+  { t: "mc", emo: "● ● ● ●", q: "Có bao nhiêu hình tròn?", o: ["3", "4", "5", "6"], a: 1, why: "Đếm từng cái một: 1, 2, 3, 4." },
+  { t: "fill", q: "□ + □ = 10 (hai số bằng nhau)", a: [5, 5], why: "10 chia 2 bằng 5, nên 5 + 5 = 10." },
+  { t: "sign", q: "7 ○ 3", a: ">", why: "7 lớn hơn 3." },
+  { t: "mc", q: "Mỗi con mèo có 4 chân. 2 con mèo có bao nhiêu chân?", o: ["4", "6", "8", "10"], a: 2, why: "4 + 4 = 8." },
+  { t: "fill", q: "15 − □ = 9", a: [6], why: "15 − 9 = 6." },
+  { t: "mc", emo: "🔺 🔺 🔺", q: "3 hình tam giác, mỗi hình có 3 cạnh. Cả 3 hình có tất cả bao nhiêu cạnh?", o: ["6", "7", "9", "12"], a: 2, why: "3 + 3 + 3 = 9." },
+  { t: "fill", q: "Điền số: 1; 3; 5; □; 9", a: [7], why: "Mỗi số thêm 2: 5 + 2 = 7." },
+  { t: "mc", q: "Một tuần có 7 ngày. Thứ Hai cộng thêm 3 ngày thì là thứ mấy?", o: ["Thứ Ba", "Thứ Năm", "Thứ Sáu", "Chủ Nhật"], a: 1, why: "Thứ Hai → Thứ Ba → Thứ Tư → Thứ Năm (3 ngày)." },
+  { t: "fill", q: "20 − □ = 12", a: [8], why: "20 − 12 = 8." },
+  { t: "mc", q: "Mỗi bạn có 2 tay. 3 bạn có bao nhiêu tay?", o: ["4", "5", "6", "8"], a: 2, why: "2 + 2 + 2 = 6." },
+  { t: "fill", q: "Số lớn nhất trong 5; 8; 13 là □", a: [13], why: "13 lớn hơn cả 8 và 5." },
+  { t: "mc", q: "Số nào lớn hơn 7 và nhỏ hơn 11?", o: ["6", "9", "12", "13"], a: 1, why: "9 nằm giữa 7 và 11." },
+  { t: "fill", q: "5 + 5 + 5 = □", a: [15], why: "5 + 5 = 10, rồi 10 + 5 = 15." },
+  { t: "mc", q: "Hình nào có 4 cạnh bằng nhau?", o: ["Hình tròn", "Hình vuông", "Hình tam giác", "Hình ngũ giác"], a: 1, why: "Hình vuông có 4 cạnh bằng nhau." },
+  { t: "fill", q: "Điền tiếp: 2; 4; 6; □; 10", a: [8], why: "Mỗi số thêm 2: 6 + 2 = 8." },
+  { t: "sign", q: "14 ○ 9", a: ">", why: "14 lớn hơn 9." },
+  { t: "mc", q: "Mỗi tuần bé học 3 ngày, mỗi ngày 1 buổi. Hết tuần bé học mấy buổi?", o: ["3", "4", "5", "7"], a: 0, why: "3 ngày, mỗi ngày 1 buổi = 3 buổi." },
+  { t: "fill", q: "□ − 4 = 6", a: [10], why: "6 + 4 = 10." },
+  { t: "mc", q: "Số nào là số chẵn?", o: ["7", "9", "10", "11"], a: 2, why: "10 chia hết cho 2 nên là số chẵn." },
+  { t: "fill", q: "Điền: 18; 16; 14; □", a: [12], why: "Mỗi số bớt 2: 14 − 2 = 12." },
+  { t: "mc", emo: "🍎 🍎 🍎 🍎 🍎", q: "Có 5 quả táo, bé ăn 2 quả. Còn lại mấy quả?", o: ["2", "3", "4", "5"], a: 1, why: "5 − 2 = 3." },
+  { t: "fill", q: "9 + □ = 14", a: [5], why: "14 − 9 = 5." }
+],
+2: [
+  { t: "fill", q: "Điền: 2; 5; 8; □; 14", a: [11], why: "Mỗi số thêm 3: 8 + 3 = 11." },
+  { t: "mc", q: "Số tiếp theo: 2; 4; 8; 16; … ?", o: ["24", "30", "32", "34"], a: 2, why: "Mỗi số nhân 2: 16 × 2 = 32." },
+  { t: "mc", emo: "🔺 🔺 ▢ 🔺 🔺 ▢ 🔺 🔺 ▢", q: "Theo quy luật, ký hiệu tiếp theo là gì?", o: ["🔺", "▢", "●", "★"], a: 1, why: "Quy luật lặp: 2 tam giác rồi 1 ô vuông → tiếp theo là ▢." },
+  { t: "mc", q: "Bé có 15 viên kẹo, cho 3 bạn mỗi bạn 1 viên. Bé còn bao nhiêu viên?", o: ["10", "11", "12", "13"], a: 2, why: "15 − 3 = 12." },
+  { t: "fill", q: "Điền: 1; 2; 4; 7; 11; □", a: [16], why: "Cộng tăng dần: +1, +2, +3, +4, +5 → 11 + 5 = 16." },
+  { t: "sign", q: "8 + 6 ○ 12 + 3", a: "<", why: "8 + 6 = 14 và 12 + 3 = 15 → 14 < 15." },
+  { t: "mc", q: "Nếu mai là thứ Ba thì hôm nay là thứ mấy?", o: ["Thứ Hai", "Chủ Nhật", "Thứ Ba", "Thứ Tư"], a: 0, why: "Trước Thứ Ba một ngày là Thứ Hai." },
+  { t: "fill", q: "Mỗi hộp có 6 quả trứng. 3 hộp có □ quả trứng", a: [18], why: "6 × 3 = 18." },
+  { t: "mc", q: "Có 6 hình tam giác, mỗi hình có 3 cạnh. Tổng số cạnh là bao nhiêu?", o: ["9", "12", "15", "18"], a: 3, why: "6 × 3 = 18." },
+  { t: "fill", q: "Điền: 20; 17; 14; □; 8", a: [11], why: "Mỗi số bớt 3: 14 − 3 = 11." },
+  { t: "mc", q: "Số nào bằng tổng của 8 và 9?", o: ["16", "17", "18", "19"], a: 1, why: "8 + 9 = 17." },
+  { t: "fill", q: "15 + □ = 22", a: [7], why: "22 − 15 = 7." },
+  { t: "mc", q: "Hàng rào có 10 cọc, cứ 2 cọc liền nhau tạo 1 khoảng. Hàng rào có bao nhiêu khoảng?", o: ["8", "9", "10", "11"], a: 1, why: "10 cọc tạo 9 khoảng (số khoảng luôn ít hơn số cọc 1)." },
+  { t: "fill", q: "Điền: 5; 10; 15; □; 25", a: [20], why: "Mỗi số thêm 5: 15 + 5 = 20." },
+  { t: "mc", q: "Một cái bút 5.000đ, một quyển vở 8.000đ. Mua cả hai tốn bao nhiêu tiền?", o: ["12.000đ", "13.000đ", "14.000đ", "15.000đ"], a: 1, why: "5 + 8 = 13 (nghìn đồng)." },
+  { t: "fill", q: "Tổng hai số bằng 14. Một số là 6. Số kia là □", a: [8], why: "14 − 6 = 8." },
+  { t: "mc", q: "Số nào là số lẻ?", o: ["12", "15", "20", "22"], a: 1, why: "15 không chia hết cho 2 nên là số lẻ." },
+  { t: "fill", q: "Điền: 1; 3; 6; 10; □", a: [15], why: "Cộng tăng dần: +2, +3, +4, +5 → 10 + 5 = 15." },
+  { t: "sign", q: "16 − 7 ○ 8 + 1", a: "=", why: "16 − 7 = 9 và 8 + 1 = 9 → bằng nhau." },
+  { t: "mc", q: "Bé đếm ngược từ 12: 12; 11; 10; … Số kế tiếp là?", o: ["8", "9", "7", "6"], a: 1, why: "Mỗi lần bớt 1: 10 − 1 = 9." },
+  { t: "fill", q: "Có 4 nhóm, mỗi nhóm 5 bạn. Hết □ bạn", a: [20], why: "4 × 5 = 20." },
+  { t: "mc", q: "Số nào chia hết cho 2?", o: ["13", "17", "18", "21"], a: 2, why: "18 : 2 = 9 nên 18 chia hết cho 2." },
+  { t: "fill", q: "Điền: 3; 6; 12; 24; □", a: [48], why: "Mỗi số nhân 2: 24 × 2 = 48." },
+  { t: "mc", q: "Hôm nay là 12/12. Ba ngày nữa là ngày bao nhiêu?", o: ["13/12", "14/12", "15/12", "16/12"], a: 2, why: "12 + 3 = 15 → ngày 15/12." },
+  { t: "fill", q: "Ba số bằng nhau có tổng 21. Mỗi số là □", a: [7], why: "21 : 3 = 7." },
+  { t: "mc", emo: "🔴 🔵 🔵 🔴 🔵 🔵 🔴", q: "Ký hiệu tiếp theo là gì?", o: ["🔴", "🔵", "🟢", "🟡"], a: 1, why: "Quy luật lặp: 1 đỏ – 2 xanh. Sau 🔴 là 🔵." }
+],
+3: [
+  { t: "fill", q: "Điền: 1; 1; 2; 3; 5; 8; □", a: [13], why: "Mỗi số là tổng của 2 số đứng trước: 5 + 8 = 13." },
+  { t: "mc", q: "Ba hộp có 4, 5 và 6 quả. Bỏ hết quả vào hộp thứ nhất. Hộp thứ nhất có bao nhiêu quả?", o: ["9", "10", "15", "16"], a: 2, why: "4 + 5 + 6 = 15." },
+  { t: "fill", q: "Điền: 2; 3; 5; 9; 17; □", a: [33], why: "Cộng tăng đôi: +1, +2, +4, +8, +16 → 17 + 16 = 33." },
+  { t: "mc", q: "Biểu thức nào cho kết quả lớn nhất?", o: ["3 + 4 + 5", "4 × 3", "12 + 1", "20 − 5"], a: 3, why: "Các kết quả là 12, 12, 13, 15 → 20 − 5 = 15 lớn nhất." },
+  { t: "fill", q: "Ba số bằng nhau có tổng 12. Mỗi số là □", a: [4], why: "12 : 3 = 4." },
+  { t: "mc", q: "Số bí mật lớn hơn 8, nhỏ hơn 12 và là số chẵn. Số đó là?", o: ["9", "10", "11", "12"], a: 1, why: "Số chẵn nằm giữa 8 và 12 là 10 (12 bị loại vì phải nhỏ hơn 12)." },
+  { t: "fill", q: "Điền: 1; 5; 9; 13; □", a: [17], why: "Mỗi số thêm 4: 13 + 4 = 17." },
+  { t: "sign", q: "7 + 8 ○ 6 + 9", a: "=", why: "Cùng bằng 15." },
+  { t: "mc", q: "Tất cả con mèo đều có đuôi. Miu là một con mèo. Kết luận nào đúng?", o: ["Miu có đuôi", "Miu không có đuôi", "Miu là con chó", "Không rút ra được"], a: 0, why: "Miu nằm trong nhóm “con mèo” nên Miu có đuôi." },
+  { t: "count", q: "Có bao nhiêu hình vuông trong hình dưới?", svg: SVG_SQUARE, parts: [["hình vuông", 5]], why: "4 hình vuông nhỏ + 1 hình vuông lớn = 5." },
+  { t: "fill", q: "Điền: 2; 6; 12; 20; 30; □", a: [42], why: "Cộng tăng dần: +4, +6, +8, +10, +12 → 30 + 12 = 42." },
+  { t: "mc", q: "Trong giỏ có táo và lê tổng 12 quả. Táo nhiều hơn lê 2 quả. Bao nhiêu quả táo?", o: ["5", "6", "7", "8"], a: 2, why: "Lê = (12 − 2) : 2 = 5 quả; táo = 5 + 2 = 7 quả." },
+  { t: "fill", q: "Số nhỏ nhất có hai chữ số là □", a: [10], why: "Số 1 chữ số lớn nhất là 9 nên số 2 chữ số nhỏ nhất là 10." },
+  { t: "mc", q: "Đặt số nào vào ô cho đúng: 6 + □ = 6 − □ ?", o: ["0", "1", "6", "12"], a: 0, why: "Chỉ số 0 thỏa mãn: 6 + 0 = 6 − 0 = 6." },
+  { t: "fill", q: "Điền: 3; 4; 6; 9; 13; □", a: [18], why: "Cộng tăng dần: +1, +2, +3, +4, +5 → 13 + 5 = 18." },
+  { t: "mc", q: "5 bạn bắt tay nhau, mỗi cặp bắt tay đúng 1 lần. Có tất cả bao nhiêu lần bắt tay?", o: ["5", "10", "15", "20"], a: 1, why: "4 + 3 + 2 + 1 = 10 lần." },
+  { t: "fill", q: "Cắt một hình vuông theo 1 đường chéo, ta được □ tam giác", a: [2], why: "Đường chéo chia hình vuông thành 2 tam giác." },
+  { t: "sign", q: "9 + 9 ○ 10 + 8", a: "=", why: "Cùng bằng 18." },
+  { t: "mc", q: "Số nào KHÔNG thuộc dãy: 2; 4; 6; 8; … ?", o: ["10", "12", "14", "15"], a: 3, why: "15 là số lẻ nên không thuộc dãy số chẵn." },
+  { t: "fill", q: "Điền: 1; 4; 10; 22; □", a: [46], why: "Quy luật: nhân 2 rồi cộng 2 → 22 × 2 + 2 = 46." },
+  { t: "mc", q: "Nếu 1 con gà = 2 con vịt, và 2 con vịt = 4 con chim. Vậy 1 con gà bằng bao nhiêu con chim?", o: ["2", "3", "4", "5"], a: 2, why: "1 con gà = 2 con vịt = 4 con chim." },
+  { t: "fill", q: "Tổng các số từ 1 đến 5 là □", a: [15], why: "1 + 2 + 3 + 4 + 5 = 15." },
+  { t: "mc", q: "Bé có 3 chiếc áo và 2 chiếc quần. Bé phối 1 áo với 1 quần, có bao nhiêu cách?", o: ["4", "5", "6", "7"], a: 2, why: "3 × 2 = 6 cách phối." },
+  { t: "fill", q: "Điền: 5; 6; 8; 11; 15; □", a: [20], why: "Cộng tăng dần: +1, +2, +3, +4, +5 → 15 + 5 = 20." },
+  { t: "count", q: "Có bao nhiêu hình tam giác?", svg: SVG_TRI, parts: [["tam giác", 3]], why: "2 tam giác nhỏ + 1 tam giác lớn = 3." },
+  { t: "count", q: "Có bao nhiêu hình chữ nhật?", svg: SVG_RECT, parts: [["hình chữ nhật", 6]], why: "3 hình nhỏ + 2 hình ghép 2 + 1 hình lớn = 6." }
+]
+};
+
+/* ================= CHỌN BÀI THEO NGÀY ================= */
+const HIST_KEY = "win-olympic:lich-su";
+const BEST_KEY = "win-olympic:best";
+const LVL_KEY = "win-olympic:muc";
+const SO_CAU = 5;
+const app = document.getElementById("app");
+let registry = [];
+let snap = [];
+let curLevel = null;
+
+const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+function pad(n) { return String(n).padStart(2, "0"); }
+function dateKey(d) { d = d || new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function fmtVN(d) { return "Tháng " + (d.getMonth() + 1) + " ngày " + d.getDate() + " (" + ["CN", "Th 2", "Th 3", "Th 4", "Th 5", "Th 6", "Th 7"][d.getDay()] + ")"; }
+
+function hashStr(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+/* Cùng một ngày + một mức ⇒ cùng một bài trên mọi máy (không dùng Math.random). */
+function dailyItems(level, key) {
+  const pool = (BANK[level] || []).map((p, i) => ({ p, k: hashStr(key + "|" + level + "|" + i) }));
+  pool.sort((a, b) => a.k - b.k);
+  return pool.slice(0, SO_CAU).map(x => x.p);
+}
+function defaultLevel() {
+  const saved = Number(localStorage.getItem(LVL_KEY));
+  if (saved >= 1 && saved <= 3) return saved;
+  const d = new Date();
+  const dayNo = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  return (dayNo % 3) + 1;
+}
+
+/* ================= LỊCH SỬ / THÀNH TÍCH ================= */
+function loadHist() {
+  try { return JSON.parse(localStorage.getItem(HIST_KEY)) || []; } catch (e) { return []; }
+}
+function saveHist(h) {
+  try { localStorage.setItem(HIST_KEY, JSON.stringify(h.slice(0, 500))); } catch (e) {}
+}
+function loadBest() {
+  try { return JSON.parse(localStorage.getItem(BEST_KEY)) || {}; } catch (e) { return {}; }
+}
+function saveBest(b) {
+  try { localStorage.setItem(BEST_KEY, JSON.stringify(b)); } catch (e) {}
+}
+function logStudy(entry) {
+  try {
+    const KEY = "win-hoc-tap:lich-su";
+    const h = JSON.parse(localStorage.getItem(KEY) || "[]");
+    h.unshift(entry);
+    localStorage.setItem(KEY, JSON.stringify(h.slice(0, 500)));
+  } catch (e) {}
+}
+/* Số ngày làm bài liên tiếp, tính từ hôm nay (nếu hôm nay chưa làm thì bắt đầu từ hôm qua). */
+function streakOf(h) {
+  const days = new Set(h.map(x => x.date));
+  const d = new Date();
+  if (!days.has(dateKey(d))) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (days.has(dateKey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function doneToday(h) { return h.filter(x => x.date === dateKey()); }
+function bestOfDay(h, day) {
+  const rows = h.filter(x => x.date === day);
+  if (!rows.length) return null;
+  return rows.reduce((m, x) => Number(x.diem) > Number(m.diem) ? x : m);
+}
+
+/* ================= XÂY CÂU HỎI ================= */
+function numInput() {
+  const i = document.createElement("input");
+  i.className = "num"; i.type = "text"; i.inputMode = "numeric"; i.maxLength = 3;
+  i.addEventListener("input", () => { i.value = i.value.replace(/[^0-9]/g, ""); updateProgress(); });
+  return i;
+}
+/* vals=null → làm bài; vals=array → xem lại */
+function buildItem(item, vals) {
+  const root = document.createElement("div");
+  root.className = "item";
+  const fields = [];
+  if (item.emo) {
+    const pb = document.createElement("div"); pb.className = "picbox";
+    pb.innerHTML = `<span class="emo">${esc(item.emo)}</span>`;
+    root.appendChild(pb);
+  }
+  const q = document.createElement("div"); q.className = "q";
+  q.innerHTML = esc(item.q);
+  root.appendChild(q);
+
+  if (item.t === "mc") {
+    const row = document.createElement("div"); row.className = "opts";
+    item.o.forEach((opt, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "opt";
+      b.innerHTML = `<b>${"ABCD"[i]}.</b> ${esc(opt)}`;
+      if (vals) {
+        const kidS = String(vals[0] ?? "").trim();
+        const kid = kidS === "" ? -1 : Number(kidS);
+        if (i === kid && i !== item.a) b.classList.add("no");
+        if (i === item.a) b.classList.add("ok");
+      } else {
+        b.addEventListener("click", () => {
+          row.querySelectorAll(".opt").forEach(x => x.classList.remove("sel"));
+          b.classList.add("sel"); row.dataset.val = i; updateProgress();
+        });
+      }
+      row.appendChild(b);
+    });
+    if (!vals) { row.dataset.val = ""; fields.push(() => row.dataset.val); }
+    else fields.push(() => String(vals[0] ?? ""));
+    root.appendChild(row);
+
+  } else if (item.t === "fill") {
+    const row = document.createElement("div"); row.className = "fillrow";
+    item.q.split("□").forEach((p, i) => {
+      if (i > 0) {
+        const inp = numInput();
+        if (vals) {
+          inp.value = vals[i - 1] ?? ""; inp.disabled = true;
+          inp.classList.add(String(vals[i - 1]).trim() === String(item.a[i - 1]) ? "ok" : "no");
+        }
+        row.appendChild(inp);
+        fields.push(() => inp.value.trim());
+      }
+      if (p) { const sp = document.createElement("span"); sp.textContent = p; row.appendChild(sp); }
+    });
+    root.appendChild(row);
+
+  } else if (item.t === "sign" || item.t === "tf") {
+    const row = document.createElement("div"); row.className = "btnrow";
+    const choices = item.t === "sign" ? [">", "<", "="] : ["Đ", "S"];
+    choices.forEach(ch => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "pick"; b.textContent = ch;
+      if (vals) {
+        const kid = String(vals[0] ?? "").trim();
+        if (kid === ch && ch !== item.a) b.classList.add("no");
+        if (ch === item.a) b.classList.add("ok");
+      } else {
+        b.addEventListener("click", () => {
+          row.querySelectorAll(".pick").forEach(x => x.classList.remove("sel"));
+          b.classList.add("sel"); row.dataset.val = ch; updateProgress();
+        });
+      }
+      row.appendChild(b);
+    });
+    if (!vals) { row.dataset.val = ""; fields.push(() => row.dataset.val); }
+    else fields.push(() => String(vals[0] ?? "").trim());
+    root.appendChild(row);
+
+  } else if (item.t === "count") {
+    const box = document.createElement("div"); box.className = "svgbox"; box.innerHTML = item.svg;
+    root.appendChild(box);
+    const row = document.createElement("div"); row.className = "countrow";
+    item.parts.forEach(([label], i) => {
+      const lab = document.createElement("label");
+      const inp = numInput();
+      if (vals) {
+        inp.value = vals[i] ?? ""; inp.disabled = true;
+        inp.classList.add(String(vals[i]).trim() === String(item.parts[i][1]) ? "ok" : "no");
+      }
+      lab.append(inp, document.createTextNode(" " + label));
+      row.appendChild(lab);
+      fields.push(() => inp.value.trim());
+    });
+    root.appendChild(row);
+  }
+  return { root, fields };
+}
+
+function gradeItem(item, vals) {
+  const oks = [];
+  if (item.t === "mc") {
+    const v = String(vals[0] ?? "").trim();
+    oks.push(v !== "" && Number(v) === item.a);
+    return { oks, disp: `${"ABCD"[item.a]}. ${item.o[item.a]}` };
+  }
+  if (item.t === "fill") {
+    item.a.forEach((a, i) => oks.push(String(vals[i] ?? "").trim() === String(a)));
+    const parts = item.q.split("□");
+    let disp = "";
+    parts.forEach((p, i) => { disp += p; if (i < item.a.length) disp += item.a[i]; });
+    return { oks, disp };
+  }
+  if (item.t === "sign" || item.t === "tf") {
+    oks.push(String(vals[0] ?? "").trim() === item.a);
+    return { oks, disp: item.a };
+  }
+  if (item.t === "count") {
+    item.parts.forEach(([, ans], i) => oks.push(String(vals[i] ?? "").trim() === String(ans)));
+    return { oks, disp: item.parts.map(([l, a]) => `${a} ${l}`).join(" ; ") };
+  }
+  return { oks, disp: "" };
+}
+
+function updateProgress() {
+  const total = registry.reduce((s, r) => s + r.fields.length, 0);
+  const done = registry.reduce((s, r) => s + r.fields.filter(f => f() !== "").length, 0);
+  const el = document.getElementById("prog");
+  if (el) el.textContent = `${done}/${total} câu trả lời`;
+}
+
+/* ================= TRANG CHỦ ================= */
+function renderHome() {
+  curLevel = null;
+  const now = new Date();
+  const key = dateKey(now);
+  const hist = loadHist();
+  const best = loadBest();
+  const lvl = defaultLevel();
+  const todays = doneToday(hist);
+  const streak = streakOf(hist);
+
+  const dots = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const k = dateKey(d);
+    const b = bestOfDay(hist, k);
+    dots.push(`<div class="dot ${b ? "done" : ""} ${i === 0 ? "today" : ""}">
+      <i>${b ? b.diem : "–"}</i>${d.getDate()}/${d.getMonth() + 1}</div>`);
+  }
+
+  const lvlBtns = LEVELS.map(L =>
+    `<button class="lvl ${L.id === lvl ? "sel" : ""}" data-lvl="${L.id}">${L.id === 1 ? "🌱" : L.id === 2 ? "🌿" : "🌳"} ${L.ten}</button>`
+  ).join("");
+
+  const bestRows = LEVELS.map(L => {
+    const b = best[L.id];
+    return `<tr><td>${L.ten}</td><td>${b ? `<b>${b.text}</b> (${b.pct}%)` : "chưa làm"}</td></tr>`;
+  }).join("");
+
+  const recent = hist.slice(0, 8).map(h => {
+    const L = LEVELS.find(x => x.id === h.level) || { ten: "?" };
+    const d = new Date(h.time);
+    return `<tr><td>${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}</td>
+      <td>${L.ten}</td><td><b>${h.correct}/${h.total}</b></td><td>${Number(h.diem).toFixed(1)}/10</td></tr>`;
+  }).join("");
+
+  app.innerHTML = `
+    <div class="daily">
+      <div class="date">🔥 Bài toán ngày · ${fmtVN(now)}</div>
+      <h2>5 câu Olympic – mức <span id="lvlName">${LEVELS.find(x => x.id === lvl).ten}</span></h2>
+      <p>Bài được chọn cố định theo ngày: mọi máy cùng mở sẽ thấy đúng 5 câu này. Con làm xong vẫn làm lại được.</p>
+      <div class="levels" id="levels">${lvlBtns}</div>
+      <div class="statline">
+        <span>✅ Hôm nay: <b>${todays.length ? todays[0].correct + "/" + todays[0].total + " (" + Number(todays[0].diem).toFixed(1) + "/10)" : "chưa làm"}</b></span>
+        <span>🔥 Chuỗi ngày liên tiếp: <b>${streak} ngày</b></span>
+        <span>📝 Tổng lượt làm: <b>${hist.length}</b></span>
+      </div>
+      <div class="weekdots">${dots.join("")}</div>
+      <div class="btnrow">
+        <button class="btn btn-primary" id="start">🧠 ${todays.length ? "Làm lại bài hôm nay" : "Bắt đầu bài hôm nay"}</button>
+      </div>
+    </div>
+
+    <h2 class="sec">🏆 Điểm cao nhất theo mức</h2>
+    <table class="best"><thead><tr><th>Mức</th><th>Kết quả tốt nhất</th></tr></thead><tbody>${bestRows}</tbody></table>
+
+    <h2 class="sec">🗂️ Những lần làm gần đây</h2>
+    ${hist.length ? `<table class="best"><thead><tr><th>Thời gian</th><th>Mức</th><th>Đúng</th><th>Điểm</th></tr></thead><tbody>${recent}</tbody></table>`
+      : `<div class="empty">Chưa có lần làm bài nào. Bấm <b>Bắt đầu bài hôm nay</b> để tập 5 câu đầu tiên nhé!</div>`}
+
+    <div class="tip">💡 Mỗi ngày một bài mới: ngày mai quay lại sẽ là 5 câu khác. Làm đều mỗi ngày để giữ 🔥 chuỗi ngày liên tiếp, kết quả tự hiện ở <a href="index.html">trang chủ</a> và đồng bộ online nếu đã bật mã lưu trữ.</div>`;
+
+  document.getElementById("levels").addEventListener("click", e => {
+    const b = e.target.closest(".lvl"); if (!b) return;
+    document.querySelectorAll(".lvl").forEach(x => x.classList.remove("sel"));
+    b.classList.add("sel");
+    try { localStorage.setItem(LVL_KEY, b.dataset.lvl); } catch (err) {}
+    document.getElementById("lvlName").textContent = LEVELS.find(x => x.id === Number(b.dataset.lvl)).ten;
+  });
+  document.getElementById("start").addEventListener("click", () => {
+    const selected = document.querySelector(".lvl.sel");
+    startQuiz(Number(selected ? selected.dataset.lvl : lvl));
+  });
+}
+
+/* ================= LÀM BÀI ================= */
+function startQuiz(level) {
+  curLevel = level;
+  registry = []; snap = [];
+  const L = LEVELS.find(x => x.id === level);
+  const items = dailyItems(level, dateKey());
+  app.innerHTML = `
+    <div class="quizbar">
+      <span class="progress" id="prog"></span>
+      <button class="btn btn-ghost" id="back">← Về trang chủ</button>
+      <button class="btn btn-primary" id="submit">✅ Nộp bài</button>
+    </div>
+    <h2 class="sec">🧠 Bài Olympic ngày ${new Date().getDate()}/${new Date().getMonth() + 1} – mức ${L.ten}</h2>
+    <div id="body"></div>`;
+  const body = document.getElementById("body");
+  const part = document.createElement("div");
+  part.className = "part";
+  part.textContent = `Làm ${items.length} câu – câu nào con chắc cũng được, làm xong bấm Nộp bài`;
+  body.appendChild(part);
+  items.forEach(item => {
+    const built = buildItem(item, null);
+    body.appendChild(built.root);
+    registry.push({ item, fields: built.fields });
+  });
+  document.getElementById("back").addEventListener("click", renderHome);
+  document.getElementById("submit").addEventListener("click", trySubmit);
+  updateProgress();
+  window.scrollTo(0, 0);
+}
+
+function trySubmit() {
+  const total = registry.reduce((s, r) => s + r.fields.length, 0);
+  const done = registry.reduce((s, r) => s + r.fields.filter(f => f() !== "").length, 0);
+  const left = total - done;
+  const ov = document.createElement("div"); ov.className = "overlay";
+  ov.innerHTML = `<div class="modal">
+      <h3>📝 Nộp bài?</h3>
+      <p>Con đã trả lời <b>${done}/${total}</b> ô.${left > 0 ? ` Còn <b>${left}</b> ô chưa làm.` : " Tuyệt vời, làm đủ hết!"}<br>Sau khi nộp sẽ hiện điểm và lời giải.</p>
+      <div class="btnrow"><button class="btn btn-ghost" id="mNo">Làm tiếp</button><button class="btn btn-primary" id="mYes">Nộp bài</button></div>
+    </div>`;
+  document.body.appendChild(ov);
+  ov.querySelector("#mNo").addEventListener("click", () => ov.remove());
+  ov.querySelector("#mYes").addEventListener("click", () => { ov.remove(); doSubmit(); });
+}
+
+function doSubmit() {
+  snap = registry.map(r => r.fields.map(f => f()));
+  const results = registry.map((r, i) => ({ item: r.item, vals: snap[i], g: gradeItem(r.item, snap[i]) }));
+  // mỗi câu chỉ tính đúng khi TẤT CẢ ô của câu đó đúng
+  const perItem = results.map(r => r.g.oks.length > 0 && r.g.oks.every(Boolean));
+  const correct = perItem.filter(Boolean).length;
+  const total = results.length;
+  const pct = Math.round(100 * correct / total);
+  const diem = Number((10 * correct / total).toFixed(1));
+  const stars = pct >= 90 ? "🌟🌟🌟" : pct >= 70 ? "🌟🌟" : pct >= 50 ? "🌟" : "💪";
+  const msg = pct >= 90 ? "Xuất sắc! Con tư duy rất tốt!" : pct >= 70 ? "Giỏi lắm! Chỉ còn vài câu khó thôi."
+    : pct >= 50 ? "Khá tốt! Đọc lời giải để tiến bộ nhé." : "Cố lên! Đọc kỹ lời giải rồi làm lại nhé.";
+
+  const now = new Date();
+  const key = dateKey(now);
+  const level = curLevel;
+  const L = LEVELS.find(x => x.id === level);
+
+  const hist = loadHist();
+  hist.unshift({ date: key, level, diem, correct, total, time: now.toISOString() });
+  saveHist(hist);
+
+  const best = loadBest();
+  if (!best[level] || pct > best[level].pct) {
+    best[level] = { pct, text: correct + "/" + total, score: diem };
+    saveBest(best);
+  }
+  logStudy({
+    app: "olympic", testId: String(level),
+    title: "Olympic – " + L.ten + " – " + pad(now.getDate()) + "/" + pad(now.getMonth() + 1),
+    score: diem, max: 10, correct, total, time: now.toISOString()
+  });
+  WinCloud.schedule();
+
+  app.innerHTML = `
+    <div class="scorecard">
+      <div class="stars">${stars}</div>
+      <div class="big">${correct}/${total}</div>
+      <div class="msg">≈ <b>${diem.toFixed(1)} điểm / 10</b> · Đúng ${pct}%</div>
+      <div class="msg">${msg}</div>
+    </div>
+    <div class="actions" style="margin-top:0;margin-bottom:18px">
+      <button class="btn btn-primary" id="again">🔁 Làm lại bài hôm nay</button>
+      <button class="btn btn-ghost" id="home">🏠 Về trang chủ</button>
+    </div>
+    <h2 class="sec">📋 Xem lại bài – đáp án &amp; lời giải</h2>
+    <div id="rev"></div>
+    <div class="actions">
+      <button class="btn btn-primary" id="again2">🔁 Làm lại bài hôm nay</button>
+      <button class="btn btn-ghost" id="home2">🏠 Về trang chủ</button>
+    </div>`;
+
+  const rev = document.getElementById("rev");
+  results.forEach((r, i) => {
+    const allOk = perItem[i];
+    const box = document.createElement("div");
+    box.className = "rev-item " + (allOk ? "ok" : "bad");
+    const built = buildItem(r.item, r.vals);
+    box.appendChild(built.root);
+    const v = document.createElement("div");
+    v.className = "verdict " + (allOk ? "ok" : "bad");
+    v.textContent = allOk ? "✅ Câu " + (i + 1) + " – Đúng" : "❌ Câu " + (i + 1) + " – Sai";
+    box.appendChild(v);
+    if (!allOk) {
+      const ca = document.createElement("div"); ca.className = "correctans";
+      ca.innerHTML = `<b>Đáp án đúng:</b> ${esc(r.g.disp)}`;
+      box.appendChild(ca);
+    }
+    if (r.item.why) {
+      const w = document.createElement("div"); w.className = "why";
+      w.textContent = "💡 " + r.item.why;
+      box.appendChild(w);
+    }
+    rev.appendChild(box);
+  });
+  const goAgain = () => startQuiz(level);
+  const goHome = renderHome;
+  ["again", "again2"].forEach(id => document.getElementById(id).addEventListener("click", goAgain));
+  ["home", "home2"].forEach(id => document.getElementById(id).addEventListener("click", goHome));
+  window.scrollTo(0, 0);
+}
+
+renderHome();
+WinCloud.init();
+</script>
+</body>
+</html>

@@ -96,6 +96,16 @@
   .cloud-status { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
   .cloud-status.ok { color: var(--green); }
   .cloud-status.err { color: var(--red); }
+  .wk { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .wk .d { text-align: center; font-size: 12px; color: var(--muted); }
+  .wk .d i {
+    display: block; width: 28px; height: 28px; line-height: 24px; border-radius: 50%;
+    background: #edf2f7; border: 2px solid var(--line); font-style: normal; font-weight: 700;
+    font-size: 12.5px; margin: 0 auto 3px;
+  }
+  .wk .d.done i { background: #e9d8fd; border-color: #6b46c1; color: #553c9a; }
+  .wk .d.today i { border-width: 3px; }
+  a.btn { display: inline-block; text-decoration: none; }
 
   .tools { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
   .btn {
@@ -112,11 +122,12 @@
 <div class="wrap">
   <header>
     <h1>📊 Dashboard học tập của Win</h1>
-    <p>Ôn tập cuối học kỳ I · Tổng hợp tiến độ Toán · Tiếng Anh · Đọc hiểu · Dành cho Khải Anh</p>
+    <p>Ôn tập cuối học kỳ I · Tổng hợp tiến độ Toán · Tiếng Anh · Đọc hiểu · Olympic mỗi ngày · Dành cho Khải Anh</p>
     <div class="top-links">
       <a href="lam-bai.html">📘 Toán</a>
       <a href="anh-lam-bai.html">📗 Tiếng Anh</a>
       <a href="doc-hieu.html">📕 Đọc hiểu</a>
+      <a href="olympic.html">🧠 Olympic mỗi ngày</a>
     </div>
   </header>
 
@@ -126,6 +137,9 @@
   </div>
 
   <div id="summary" class="stat-grid"></div>
+
+  <h2 class="sec">🧠 Bài toán Olympic hôm nay</h2>
+  <div id="olympicToday" class="cloud-box"></div>
 
   <h2 class="sec">📚 Theo môn học</h2>
   <div id="subjects" class="subj-grid"></div>
@@ -149,9 +163,9 @@
   </div>
 
   <div class="note">
-    <b>Dữ liệu từ đâu?</b> Dashboard đọc tiến độ lưu trong trình duyệt của 3 trang làm bài (cùng thư mục):
-    điểm tốt nhất từng đề, và lịch sử từng lần nộp bài. Mỗi khi Win bấm <b>Nộp bài</b> ở Toán / Tiếng Anh / Đọc hiểu,
-    kết quả sẽ tự động hiện ở đây. Nên dùng <b>cùng một trình duyệt</b> cho tất cả các trang.
+    <b>Dữ liệu từ đâu?</b> Trang chủ đọc tiến độ lưu trong trình duyệt của 4 trang làm bài (cùng thư mục):
+    điểm tốt nhất từng đề, và lịch sử từng lần nộp bài. Mỗi khi Win bấm <b>Nộp bài</b> ở Toán / Tiếng Anh / Đọc hiểu
+    hoặc làm <b>5 câu Olympic của ngày</b>, kết quả sẽ tự động hiện ở đây. Nên dùng <b>cùng một trình duyệt</b> cho tất cả các trang.
   </div>
 </div>
 
@@ -161,15 +175,19 @@
 const SUBJECTS = {
   toan: { name: "Toán", icon: "📘", color: "#2f855a", href: "lam-bai.html", totalTests: 8 },
   anh:  { name: "Tiếng Anh", icon: "📗", color: "#2b6cb0", href: "anh-lam-bai.html", totalTests: 4 },
-  viet: { name: "Đọc hiểu", icon: "📕", color: "#c05621", href: "doc-hieu.html", totalTests: 12 }
+  viet: { name: "Đọc hiểu", icon: "📕", color: "#c05621", href: "doc-hieu.html", totalTests: 12 },
+  olympic: { name: "Olympic", icon: "🧠", color: "#6b46c1", href: "olympic.html", totalTests: 3, unit: "mức" }
 };
 const KEYS = {
   unified: "win-hoc-tap:lich-su",
   toanBest: "ot1-best",
   anhBest: "khaiAnh.anh.best",
   vietBest: "khai-anh-doc-hieu-diem",
-  vietHistory: "khai-anh-doc-hieu-lich-su"
+  vietHistory: "khai-anh-doc-hieu-lich-su",
+  olympicBest: "win-olympic:best",
+  olympicHistory: "win-olympic:lich-su"
 };
+const OLY_LEVELS = { 1: "Dễ", 2: "Vừa", 3: "Nâng cao" };
 
 let storageOK = true;
 function read(key, fallback) {
@@ -196,8 +214,9 @@ window.WinCloud = (function () {
   const API = "https://textdb.online";
   const CODE_KEY = "win-hoc-tap:ma-luu-tru";
   const OLD_CODE_KEY = "khai-anh-doc-hieu-sync-ma";
-  const KEYS = ["win-hoc-tap:lich-su", "ot1-best", "khaiAnh.anh.best", "khai-anh-doc-hieu-diem", "khai-anh-doc-hieu-lich-su"];
-  const CAPS = { "win-hoc-tap:lich-su": 500, "khai-anh-doc-hieu-lich-su": 200 };
+  const KEYS = ["win-hoc-tap:lich-su", "ot1-best", "khaiAnh.anh.best", "khai-anh-doc-hieu-diem", "khai-anh-doc-hieu-lich-su",
+    "win-olympic:lich-su", "win-olympic:best"];
+  const CAPS = { "win-hoc-tap:lich-su": 500, "khai-anh-doc-hieu-lich-su": 200, "win-olympic:lich-su": 500 };
   const LIMIT = 180000; // textdb.online chỉ nhận 200.000 ký tự mỗi bản ghi
   let timer = null, busy = false, queued = null, st = { st: "off" }, watchers = [];
 
@@ -265,7 +284,7 @@ window.WinCloud = (function () {
   }
   function shrink(doc) { // bớt phần cũ nhất nếu vượt giới hạn ký tự của textdb.online
     let s = JSON.stringify(doc);
-    const order = ["win-hoc-tap:lich-su", "khai-anh-doc-hieu-lich-su"];
+    const order = ["win-hoc-tap:lich-su", "khai-anh-doc-hieu-lich-su", "win-olympic:lich-su"];
     while (s.length > LIMIT) {
       let cut = false;
       for (const k of order) {
@@ -370,10 +389,12 @@ function loadBest() {
   const toan = read(KEYS.toanBest, {}) || {};
   const anh = read(KEYS.anhBest, {}) || {};
   const viet = read(KEYS.vietBest, {}) || {};
-  const out = { toan: {}, anh: {}, viet: {} };
+  const oly = read(KEYS.olympicBest, {}) || {};
+  const out = { toan: {}, anh: {}, viet: {}, olympic: {} };
   Object.entries(toan).forEach(([id, diem]) => { out.toan[id] = { pct: Math.round(Number(diem) * 10), text: Number(diem).toFixed(1) + "/10", score: Number(diem) }; });
   Object.entries(anh).forEach(([id, b]) => { out.anh[id] = { pct: Number(b.pct) || Math.round(100 * b.correct / b.total), text: b.correct + "/" + b.total, score: Number(b.correct) }; });
   Object.entries(viet).forEach(([id, pts]) => { out.viet[id] = { pct: Math.round(Number(pts) * 10), text: Number(pts) + "/10", score: Number(pts) }; });
+  Object.entries(oly).forEach(([lvl, b]) => { out.olympic[lvl] = { pct: Number(b.pct) || 0, text: b.text || "0/5", score: Number(b.score) || 0 }; });
   return out;
 }
 
@@ -394,6 +415,43 @@ function pctOf(a) {
   return a.max ? Math.round(100 * Number(a.score || 0) / Number(a.max)) : 0;
 }
 
+/* ---------- 🧠 Bài toán Olympic hôm nay ---------- */
+function renderOlympicToday() {
+  const box = document.getElementById("olympicToday");
+  if (!box) return;
+  const hist = read(KEYS.olympicHistory, []) || [];
+  const days = new Set(hist.map(h => h.date));
+  const today = dayKey(new Date());
+  const todays = hist.filter(h => h.date === today);
+  let streak = 0;
+  {
+    const d = new Date();
+    if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
+    while (days.has(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
+  }
+  const dots = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const k = dayKey(d);
+    const b = hist.filter(h => h.date === k).reduce((m, x) => (!m || Number(x.diem) > Number(m.diem)) ? x : m, null);
+    dots.push(`<div class="d ${b ? "done" : ""} ${i === 0 ? "today" : ""}"><i>${b ? b.diem : "–"}</i>${d.getDate()}/${d.getMonth() + 1}</div>`);
+  }
+  const best = loadBest().olympic || {};
+  const pills = Object.keys(OLY_LEVELS).sort().map(id =>
+    `<span class="pill ${best[id] ? pctClass(best[id].pct) : "n"}">${OLY_LEVELS[id]} · ${best[id] ? best[id].text : "chưa làm"}</span>`
+  ).join(" ");
+  const now = new Date();
+  box.innerHTML = `
+    <div><b>🔥 Bài toán ngày ${now.getDate()}/${now.getMonth() + 1}:</b> 5 câu Olympic/toán tư duy, đổi theo ngày – bé làm xong vẫn làm lại được.</div>
+    <div class="cloud-row">
+      <a class="btn" href="olympic.html">${todays.length ? "🔁 Làm lại bài hôm nay →" : "🧠 Bắt đầu bài hôm nay →"}</a>
+      <span>✅ Hôm nay: <b>${todays.length ? todays[0].correct + "/" + todays[0].total + " (" + Number(todays[0].diem).toFixed(1) + "/10)" : "chưa làm"}</b></span>
+      <span>🔥 Chuỗi ngày liên tiếp: <b>${streak} ngày</b></span>
+    </div>
+    <div class="wk">${dots.join("")}</div>
+    <div class="cloud-status">🏆 Điểm cao nhất theo mức: ${pills}</div>`;
+}
+
 /* ---------- Kết xuất ---------- */
 function render() {
   storageOK = storageAvailable();
@@ -401,6 +459,7 @@ function render() {
 
   const acts = loadActivities();
   const best = loadBest();
+  renderOlympicToday();
 
   /* Tổng quan */
   const totalQ = acts.reduce((s, a) => s + (Number(a.correct) || 0), 0);
@@ -434,9 +493,11 @@ function render() {
     const pills = Object.entries(bestMap)
       .sort((a, b) => Number(a[0]) - Number(b[0]))
       .map(([id, b]) => {
-        const label = key === "toan" ? "Đề " + id : key === "anh" ? "Đề " + id : "Đề " + (Number(id) + 1);
+        const label = key === "olympic" ? (OLY_LEVELS[id] || "Mức " + id)
+          : key === "toan" ? "Đề " + id : key === "anh" ? "Đề " + id : "Đề " + (Number(id) + 1);
         return `<span class="pill ${pctClass(b.pct)}">${label} · ${b.text}</span>`;
       }).join("");
+    const unit = cfg.unit || "đề";
     return `
       <div class="subj" style="--c:${cfg.color}">
         <div class="subj-head">
@@ -444,14 +505,14 @@ function render() {
           <a href="${cfg.href}">Làm bài →</a>
         </div>
         <div class="kpis">
-          <span>✅ Đã làm: <b>${done}/${cfg.totalTests} đề</b></span>
+          <span>✅ Đã làm: <b>${done}/${cfg.totalTests} ${unit}</b></span>
           <span>⭐ Trung bình: <b>${done ? avg + "%" : "–"}</b></span>
           <span>🕒 Lần cuối: <b>${last}</b></span>
           <span>📝 Tổng: <b>${mine.length} lượt</b></span>
         </div>
         <div class="bar"><i style="width:${Math.min(100, Math.round(100 * done / cfg.totalTests))}%"></i></div>
-        <div class="pills">${pills || '<span class="pill n">Chưa làm đề nào</span>'}</div>
-        <div class="last">Điểm tốt nhất từng đề được ghi khi Win nộp bài.</div>
+        <div class="pills">${pills || `<span class="pill n">Chưa làm ${unit} nào</span>`}</div>
+        <div class="last">${key === "olympic" ? "5 câu mỗi ngày, tự chấm và hiện lời giải khi nộp." : "Điểm tốt nhất từng đề được ghi khi Win nộp bài."}</div>
       </div>`;
   }).join("");
 
@@ -539,8 +600,9 @@ document.getElementById("btnClear").addEventListener("click", () => {
   try {
     localStorage.removeItem(KEYS.unified);
     localStorage.removeItem(KEYS.vietHistory);
+    localStorage.removeItem(KEYS.olympicHistory);
   } catch (e) {}
-  WinCloud.sync({ replace: [KEYS.unified, KEYS.vietHistory] });
+  WinCloud.sync({ replace: [KEYS.unified, KEYS.vietHistory, KEYS.olympicHistory] });
   render();
 });
 
