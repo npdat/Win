@@ -47,6 +47,7 @@
     background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 14px 16px;
     box-shadow: 0 1px 3px rgba(0,0,0,.06); display: flex; flex-direction: column; gap: 6px;
   }
+  .ky-card.now { border-color: #38a169; background: #f0fff4; box-shadow: 0 0 0 3px #9ae6b4; }
   .ky-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 16px; }
   .ky-count { font-weight: 800; color: var(--purple); white-space: nowrap; }
   .ky-parts { font-size: 14.5px; color: var(--muted); }
@@ -481,6 +482,21 @@ const KY_LIST = [
   { id: "hk2", label: "Học kỳ II" },
   { id: "gk2", label: "Giữa kỳ II" }
 ];
+/* Kỳ học theo thời gian THỰC TẾ (xem kyCurrentId trong các trang làm bài). */
+function kyCurrentId(now) {
+  const d = now || new Date();
+  const m = d.getMonth() + 1, day = d.getDate(), y = d.getFullYear();
+  const ymd = y * 10000 + m * 100 + day;
+  const at = (yy, mm, dd) => yy * 10000 + mm * 100 + dd;
+  const schoolStart = m >= 8 ? y : y - 1;
+  if (ymd >= at(schoolStart, 8, 1) && ymd < at(schoolStart + 1, 2, 1)) {
+    if (ymd < at(schoolStart, 11, 1)) return "gk1";
+    return "hk1";
+  }
+  const s2 = ymd >= at(y, 2, 1) && ymd < at(y, 8, 1) ? y : schoolStart + 1;
+  if (ymd < at(s2, 5, 1)) return "gk2";
+  return "hk2";
+}
 const KY_STORE_KEY = "win-ky-hoc";
 const KY_SUBJECT_KEYS = ["toan", "anh", "viet"]; // Olympic không gán kỳ (bài theo ngày)
 const KY_ICONS = { toan: "📘", anh: "📗", viet: "📕" };
@@ -496,14 +512,16 @@ function renderKyPeriods() {
       if (counts[ky]) counts[ky][k]++;
     }
   });
+  const curKy = kyCurrentId();
   document.getElementById("kyPeriods").innerHTML = KY_LIST.map(p => {
     const c = counts[p.id];
+    const isNow = p.id === curKy;
     const total = KY_SUBJECT_KEYS.reduce((s, k) => s + c[k], 0);
     const parts = KY_SUBJECT_KEYS.filter(k => c[k]).map(k => `${KY_ICONS[k]} ${SUBJECTS[k].name}: ${c[k]}`).join(" · ");
     const links = KY_SUBJECT_KEYS.filter(k => c[k]).map(k =>
       `<a href="${SUBJECTS[k].href}?ky=${p.id}">${KY_ICONS[k]} Mở ${SUBJECTS[k].name} ›</a>`).join("");
-    return `<div class="ky-card">
-      <div class="ky-card-head"><b>${p.label}</b><span class="ky-count">${total} bài</span></div>
+    return `<div class="ky-card${isNow ? " now" : ""}">
+      <div class="ky-card-head"><b>${isNow ? "👉 " : ""}${p.label}</b><span class="ky-count">${total} bài</span></div>
       <div class="ky-parts">${parts || "Chưa có bài tập"}</div>
       <div class="ky-links">${links}</div>
     </div>`;
