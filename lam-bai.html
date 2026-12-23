@@ -90,6 +90,20 @@
   .modal .btnrow { justify-content: center; }
   .hidden { display: none; }
   .tip { background: #ebf8ff; border: 1.5px solid #90cdf4; border-radius: 12px; padding: 12px 16px; font-size: 15.5px; color: #2a4365; margin-top: 16px; }
+  /* kỳ học */
+  .ky-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 18px; }
+  .ky-title { font-weight: bold; font-size: 15.5px; color: #2d3748; }
+  .ky-chip { font-family: inherit; font-size: 14.5px; font-weight: bold; padding: 6px 14px; border-radius: 999px; border: 2px solid #cbd5e0; background: #fff; color: #2d3748; cursor: pointer; }
+  .ky-chip:hover { border-color: #38a169; }
+  .ky-chip.on { background: #2f855a; border-color: #2f855a; color: #fff; }
+  .ky-manage { font-family: inherit; font-size: 14.5px; padding: 6px 14px; border-radius: 999px; border: 2px dashed #a0aec0; background: #f7fafc; color: #4a5568; cursor: pointer; margin-left: auto; }
+  .ky-manage.on { background: #edf2f7; border-style: solid; }
+  .ky-badge { display: inline-block; font-size: 12.5px; background: #edf2f7; border: 1.5px solid #cbd5e0; color: #4a5568; border-radius: 999px; padding: 2px 10px; margin-left: 6px; vertical-align: middle; }
+  .ky-box { background: #fff; border: 2px dashed #a0aec0; border-radius: 14px; padding: 14px 16px; margin-top: 12px; font-size: 15.5px; }
+  .ky-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; }
+  .ky-row span { flex: 1; }
+  .ky-row select { font-family: inherit; font-size: 15px; padding: 6px 8px; border: 2px solid #cbd5e0; border-radius: 10px; background: #fff; }
+  .ky-done { margin-top: 12px; font-family: inherit; font-size: 15px; font-weight: bold; padding: 8px 20px; border: none; border-radius: 10px; background: #2f855a; color: #fff; cursor: pointer; }
   @media print { .quizbar, .actions { display: none; } }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -771,6 +785,132 @@ const TESTS = [
       { t:"count", svg:SVG_B2_4, parts:[["hình vuông",2],["hình chữ nhật",3],["hình tam giác",2],["khối lập phương",8]] }
     ]}
   ]
+},
+{
+  id: 9, title: "Đề 9 – Chính thức mẫu 1 (Dễ)", tag: "Dễ", cls: "t1",
+  desc: "Tổng hợp từ đề cương & đề thi thật các năm trước: cấu trúc 5 trắc nghiệm + 5 tự luận, nhận biết số, vị trí, hình khối.",
+  parts: [
+    { name: "Phần I: Trắc nghiệm – Khoanh tròn câu trả lời đúng", items: [
+      { t:"mc", q:"Các số bé hơn 7 là:", o:["4, 9, 3","5, 0, 6","3, 8, 7","6, 1, 9"], a:1 },
+      { t:"mc", q:"Kết quả của phép tính: 8 − 3 = ?", o:["3","6","4","5"], a:3 },
+      { t:"mc", q:"Sắp xếp các số 5, 3, 9, 6 theo thứ tự từ bé đến lớn:", o:["3, 5, 6, 9","5, 9, 6, 3","9, 6, 5, 3","6, 9, 5, 3"], a:0 },
+      { t:"mc", q:"6 + 0 = 0 + ……. Số cần điền vào phép tính là:", o:["5","6","4","7"], a:1 },
+      { t:"mc", q:"Con vật nào có thân dạng khối lập phương?", o:["🎲 Con xúc xắc","⚽ Quả bóng","🥫 Hộp sữa","📕 Quyển sách"], a:0, why:"Xúc xắc có dạng khối lập phương; bóng là hình tròn, hộp sữa là khối hộp chữ nhật" },
+      { t:"mc", q:"Chậu cây nằm bên tay trái của em 🪴, quả bóng nằm bên tay phải ⚽. Câu nào đúng?", o:["Chậu cây ở bên phải","Quả bóng ở bên trái","Chậu cây ở bên trái","Cả2 đều bên trái"], a:2 },
+      { t:"mc", q:"Ba con ô tô 🚗 🚕 🚙 xếp hàng. Con 🚗 ở trước nhất. Vậy con 🚙 ở đâu?", o:["Ở trước 🚗","Ở giữa 🚗 và 🚕","Ở sau cùng","Không có trong hàng"], a:2, why:"🚗 ở trước nhất, 🚕 ở giữa, 🚙 ở sau cùng" },
+      { t:"mc", q:"Hình nào KHÔNG phải hình khối?", o:["🔲 Hình vuông","🎲 Khối lập phương","📦 Khối hộp chữ nhật","⚽ Hình tròn (quả bóng)"], a:0, why:"Hình vuông là hình phẳng; các khối khác là hình khối 3 chiều" }
+    ]},
+    { name: "Phần II: Tự luận", items: [
+      { t:"fill", q:"5 + 3 = □", a:[8] },
+      { t:"fill", q:"10 − 6 + 3 = □", a:[7] },
+      { t:"fill", q:"9 − 6 = □", a:[3] },
+      { t:"fill", q:"6 + 3 − 2 = □", a:[7] },
+      { t:"sign", q:"5 ○ 9", a:"<" },
+      { t:"sign", q:"6 ○ 5", a:">" },
+      { t:"sign", q:"4 ○ 2", a:">" },
+      { t:"sign", q:"8 ○ 3 + 5", a:"=" },
+      { t:"sign", q:"6 − 4 ○ 3", a:"<" },
+      { t:"sign", q:"4 + 2 ○ 5", a:">" },
+      { t:"seq", q:"Điền số còn thiếu: 10, □, □, 7, 6, □, 4, □, □, 1, 0", a:[9,8,5,3,2] },
+      { t:"seq", q:"Sắp xếp các số 5, 1, 7, 2 theo thứ tự từ bé đến lớn:", a:[1,2,5,7] },
+      { t:"count", svg:SVG_D1, parts:[["hình vuông",2],["hình chữ nhật",2],["hình tam giác",2]] }
+    ]}
+  ]
+},
+{
+  id: 10, title: "Đề 10 – Chính thức mẫu 2 (Vừa)", tag: "Vừa", cls: "t2",
+  desc: "Tổng hợp: trắc nghiệm nhận biết + tính nhẩm, điền dấu, bộ ba số, nối số 1–10 như đề thật.",
+  parts: [
+    { name: "Phần I: Trắc nghiệm – Khoanh tròn câu trả lời đúng", items: [
+      { t:"mc", q:"Các số bé hơn 8 là:", o:["4, 9, 6","0, 4, 7","8, 6, 7","9, 8, 7"], a:1 },
+      { t:"mc", q:"Kết quả phép tính: 9 − 3 = ?", o:["2","4","6","5"], a:2 },
+      { t:"mc", q:"Sắp xếp các số 3, 7, 2, 10 theo thứ tự từ bé đến lớn:", o:["2, 3, 7, 10","7, 10, 2, 3","10, 7, 3, 2","3, 2, 7, 10"], a:0 },
+      { t:"mc", q:"Số cần điền vào phép tính 8 + 0 = 0 + … là:", o:["7","8","9","0"], a:1 },
+      { t:"mc", q:"8 + 1 = ?", o:["7","8","9","10"], a:2 },
+      { t:"mc", q:"10 + 0 − 5 = ?", o:["5","4","6","3"], a:0 },
+      { t:"mc", q:"Hình nào là khối hộp chữ nhật?", o:["📦 Hộp quà","🎲 Xúc xắc","⚽ Quả bóng","🔺 Tam giác"], a:0, why:"Xúc xắc là khối lập phương, bóng là hình cầu, tam giác là hình phẳng" },
+      { t:"mc", q:"Trong dãy 10, 9, 8, … số tiếp theo là:", o:["9","7","6","10"], a:1 }
+    ]},
+    { name: "Phần II: Tự luận", items: [
+      { t:"fill", q:"1 + 2 = □", a:[3] },
+      { t:"fill", q:"3 + 5 = □", a:[8] },
+      { t:"fill", q:"9 + 0 = □", a:[9] },
+      { t:"fill", q:"7 − 5 = □", a:[2] },
+      { t:"fill", q:"5 − 0 = □", a:[5] },
+      { t:"fill", q:"10 − 10 = □", a:[0] },
+      { t:"sign", q:"1 ○ 3", a:"<" },
+      { t:"sign", q:"5 ○ 2", a:">" },
+      { t:"sign", q:"4 ○ 4", a:"=" },
+      { t:"sign", q:"2 + 2 ○ 3", a:">" },
+      { t:"sign", q:"3 + 3 ○ 9 − 2", a:"<" },
+      { t:"sign", q:"1 + 4 ○ 5 − 0", a:"=" },
+      { t:"ops", q:"Bộ số 2 ; 3 ; 5 – điền phép tính đúng: 2 □ 3 = 5", a:["+"] },
+      { t:"ops", q:"Bộ số 3 ; 4 ; 7 – điền phép tính đúng: 7 □ 3 = 4", a:["−"] },
+      { t:"fill", q:"Bộ số 4 ; 6 ; 10 – điền số: 4 + 6 = □", a:[10] },
+      { t:"fill", q:"Bộ số 4 ; 6 ; 10 – điền số: 10 − 4 = □", a:[6] }
+    ]}
+  ]
+},
+{
+  id: 11, title: "Đề 11 – Chính thức mẫu 3 (Khó)", tag: "Khó", cls: "t3",
+  desc: "Đề thi thật các năm (TH Đồng Hòa, Nguyễn Văn Trỗi, Vĩnh Bảo – Hải Phòng): số liền trước/sau, đồng hồ, nhiều phép tính.",
+  parts: [
+    { name: "Phần I: Trắc nghiệm – Khoanh tròn câu trả lời đúng", items: [
+      { t:"mc", q:"Số liền sau của 6 là:", o:["5","6","7","8"], a:2, why:"Liền sau là cộng thêm1" },
+      { t:"mc", q:"Số liền trước của 10 là:", o:["9","10","11","8"], a:0 },
+      { t:"mc", q:"7 + 3 = ?", o:["9","10","11","8"], a:1 },
+      { t:"mc", q:"10 − 4 = ?", o:["6","5","7","4"], a:0 },
+      { t:"mc", q:"Có 5 số nào nằm giữa 3 và 9 ?", o:["4 số","5 số (4, 5, 6, 7, 8)","6 số","3 số"], a:1 },
+      { t:"mc", q:"Nếu hôm nay là thứ ba thì ngày mai là:", o:["Thứ hai","Thứ ba","Thứ tư","Thứ năm"], a:2 },
+      { t:"mc", q:"Đồng hồ chỉ 8 giờ sáng – kim ngắn chỉ vào số mấy?", o:["12","8","6","3"], a:1, why:"8 giờ: kim ngắn chỉ số 8, kim dài chỉ số 12" },
+      { t:"mc", q:"5 + 5 − 3 = ?", o:["7","8","6","9"], a:0 }
+    ]},
+    { name: "Phần II: Tự luận", items: [
+      { t:"fill", q:"4 + 5 = □", a:[9] },
+      { t:"fill", q:"10 − 7 = □", a:[3] },
+      { t:"fill", q:"9 − 2 − 3 = □", a:[4] },
+      { t:"fill", q:"2 + 3 + 5 = □", a:[10] },
+      { t:"fill", q:"7 + 2 − 4 = □", a:[5] },
+      { t:"seq", q:"Viết số còn thiếu từ 1 đến 10: 1, 2, □, 4, □, 6, □, 8, □, 10", a:[3,5,7,9] },
+      { t:"seq", q:"Viết số còn thiếu đếm ngược: 10, 9, □, 7, □, 5, □, 3, □, 1", a:[8,6,4,2] },
+      { t:"sign", q:"4 + 1 ○ 6", a:"<" },
+      { t:"sign", q:"9 ○ 5 + 4", a:"=" },
+      { t:"sign", q:"8 − 3 ○ 2 + 2", a:">" },
+      { t:"word", steps:1, q:"Có 6 con gà trong chuồng, thả thêm 3 con. Hỏi có tất cả bao nhiêu con?", a:9, allow:[[6,"+",3],[3,"+",6]], sol:"6 + 3 = 9 (con)" },
+      { t:"word", steps:1, q:"Trên cây có 10 quả, rụng mất 4 quả. Hỏi còn mấy quả?", a:6, allow:[[10,"−",4]], sol:"10 − 4 = 6 (quả)" }
+    ]}
+  ]
+},
+{
+  id: 12, title: "Đề 12 – Chính thức mẫu 4 (Nâng cao)", tag: "Nâng cao", cls: "t4",
+  desc: "Đề số 4 thử thách: đọc dữ kiện, suy luận, bài toán nhiều bước, câu đố hình khối và số.",
+  parts: [
+    { name: "Phần I: Trắc nghiệm – Khoanh tròn câu trả lời đúng", items: [
+      { t:"mc", q:"Số liền trước của số liền sau của 7 là:", o:["6","7","8","9"], a:1, why:"Liền sau của 7 là 8; liền trước của 8 là 7" },
+      { t:"mc", q:"Số nào lớn nhất trong các số: 4, 10, 6, 8 ?", o:["4","10","6","8"], a:1 },
+      { t:"mc", q:"Hai số nào cộng lại bằng 10 ?", o:["6 và 5","7 và 2","4 và 6","8 và 3"], a:2 },
+      { t:"mc", q:"Lan có 9 cái kẹo, cho Mai 3 cái, cho Hà 2 cái. Lan còn mấy cái kẹo?", o:["4","5","6","3"], a:0, why:"9 − 3 − 2 = 4" },
+      { t:"mc", q:"Trong hộp có 4 bi đỏ và 5 bi xanh. Hỏi có tất cả bao nhiêu viên bi?", o:["8","9","10","7"], a:1 },
+      { t:"mc", q:"Số nào bé nhất mà khi cộng với 3 được số lớn hơn 7 ?", o:["4","5","6","3"], a:1, why:"5 + 3 = 8 > 7; còn 4 + 3 = 7 không lớn hơn 7" },
+      { t:"mc", q:"Hôm nay là thứ sáu. 3 ngày nữa là thứ mấy?", o:["Thứ bảy","Chủ nhật","Thứ hai","Thứ ba"], a:2, why:"Thứ bảy (1), Chủ nhật (2), thứ hai (3)" },
+      { t:"mc", q:"Chiếc hộp có dạng khối lập phương. Nó có mấy mặt ?", o:["4 mặt","5 mặt","6 mặt","8 mặt"], a:2 }
+    ]},
+    { name: "Phần II: Tự luận", items: [
+      { t:"fill", q:"3 + 4 + 2 = □", a:[9] },
+      { t:"fill", q:"10 − 5 − 3 = □", a:[2] },
+      { t:"fill", q:"6 + 4 − 7 = □", a:[3] },
+      { t:"fill", q:"9 − 4 + 1 = □", a:[6] },
+      { t:"fill", q:"8 − 8 + 5 = □", a:[5] },
+      { t:"fill", q:"4 + □ = 10", a:[6] },
+      { t:"fill", q:"□ − 3 = 6", a:[9] },
+      { t:"fill", q:"7 = □ + 2", a:[5] },
+      { t:"sign", q:"3 + 4 ○ 8 − 1", a:"=" },
+      { t:"sign", q:"9 − 5 ○ 2 + 3", a:"<" },
+      { t:"sign", q:"6 + 2 ○ 10 − 1", a:"<" },
+      { t:"word", steps:2, q:"Mẹ mua 8 quả cam. Bố ăn 2 quả, em ăn 1 quả. Hỏi còn mấy quả cam?", a:5, allow:[[8,"−",2,"−",1],[8,"−",1,"−",2]], sol:"8 − 2 − 1 = 5 (quả)" },
+      { t:"word", steps:1, q:"Mỗi bạn được 5 cái bánh, có 2 bạn. Hỏi cần bao nhiêu cái bánh? (5 + 5)", a:10, allow:[[5,"+",5]], sol:"5 + 5 = 10 (cái)" }
+    ]}
+  ]
 }
 ];
 
@@ -984,32 +1124,103 @@ function updateProgress() {
   if (el) el.textContent = `Đã làm ${done}/${total} câu trả lời`;
 }
 
+/* ---------- Quản lý bài tập theo kỳ học ---------- */
+const KY_LIST = [
+  { id: "hk1", label: "Học kỳ I" },
+  { id: "gk1", label: "Giữa kỳ I" },
+  { id: "hk2", label: "Học kỳ II" },
+  { id: "gk2", label: "Giữa kỳ II" }
+];
+const KY_SUBJECT = "toan";
+const KY_STORE_KEY = "win-ky-hoc";
+let kyManageOpen = false;
+function kyReadAll() { try { return JSON.parse(localStorage.getItem(KY_STORE_KEY)) || {}; } catch (e) { return {}; } }
+function kyWriteAll(o) { try { localStorage.setItem(KY_STORE_KEY, JSON.stringify(o)); } catch (e) {} }
+function kyMapOf(defs) {
+  const all = kyReadAll();
+  const sub = all[KY_SUBJECT] || (all[KY_SUBJECT] = {});
+  let changed = false;
+  for (const k in defs) if (!sub[k]) { sub[k] = defs[k]; changed = true; }
+  if (changed) kyWriteAll(all);
+  return sub;
+}
+function kyLabel(id) { const p = KY_LIST.find(x => x.id === id); return p ? p.label : KY_LIST[0].label; }
+function kyFilterSet(v) { try { localStorage.setItem("win-ky-loc:" + KY_SUBJECT, v); } catch (e) {} }
+function kyFilterGet() {
+  try {
+    const q = new URLSearchParams(location.search).get("ky");
+    if (q && (q === "all" || KY_LIST.some(p => p.id === q))) { kyFilterSet(q); return q; }
+  } catch (e) {}
+  try { return localStorage.getItem("win-ky-loc:" + KY_SUBJECT) || "all"; } catch (e) { return "all"; }
+}
+function kyBarHtml(counts, filter) {
+  const chips = [{ id: "all", label: "Tất cả" }].concat(KY_LIST).map(p =>
+    `<button type="button" class="ky-chip${filter === p.id ? " on" : ""}" data-ky="${p.id}">${p.label} (${p.id === "all" ? counts.all : counts[p.id]})</button>`).join("");
+  return `<div class="ky-bar"><span class="ky-title">🗓️ Kỳ học:</span>${chips}
+    <button type="button" class="ky-manage${kyManageOpen ? " on" : ""}" id="kyManageBtn">⚙️ ${kyManageOpen ? "Đóng quản lý" : "Quản lý kỳ"}</button></div>`;
+}
+function kyManageHtml(tests, sub) {
+  if (!kyManageOpen) return "";
+  const rows = tests.map(t => `
+    <div class="ky-row"><span>${esc(t.title)}</span>
+      <select data-ky-id="${t.id}" aria-label="Kỳ học của ${esc(t.title)}">${KY_LIST.map(p =>
+        `<option value="${p.id}"${sub[t.id] === p.id ? " selected" : ""}>${p.label}</option>`).join("")}</select>
+    </div>`).join("");
+  return `<div class="ky-box"><b>⚙️ Gán bài tập vào kỳ học</b> – chọn kỳ cho từng đề, lưu tự động.${rows}
+    <button type="button" class="ky-done" id="kyDoneBtn">Xong</button></div>`;
+}
+function kyBind(root, rerender) {
+  root.querySelectorAll(".ky-chip").forEach(b => b.addEventListener("click", () => { kyFilterSet(b.dataset.ky); rerender(); }));
+  const mb = root.querySelector("#kyManageBtn");
+  if (mb) mb.addEventListener("click", () => { kyManageOpen = !kyManageOpen; rerender(); });
+  const db = root.querySelector("#kyDoneBtn");
+  if (db) db.addEventListener("click", () => { kyManageOpen = false; rerender(); });
+  root.querySelectorAll("select[data-ky-id]").forEach(sel => sel.addEventListener("change", () => {
+    const all = kyReadAll();
+    const m = all[KY_SUBJECT] || (all[KY_SUBJECT] = {});
+    m[sel.dataset.kyId] = sel.value;
+    kyWriteAll(all);
+    rerender();
+  }));
+}
+
 /* ---------- Trang chọn đề ---------- */
 function renderHome() {
   curTest = null;
   const best = JSON.parse(localStorage.getItem("ot1-best") || "{}");
+  const defs = {};
+  TESTS.forEach(t => { defs[t.id] = "hk1"; });
+  const sub = kyMapOf(defs);
+  const kyOf = t => sub[t.id] || "hk1";
+  const filter = kyFilterGet();
+  const counts = { all: TESTS.length };
+  KY_LIST.forEach(p => { counts[p.id] = TESTS.filter(t => kyOf(t) === p.id).length; });
+  const shown = TESTS.map((t, i) => ({ t, i })).filter(x => filter === "all" || kyOf(x.t) === filter);
+  const sections = [
+    { title: "📘 Bộ 1 – 4 đề (đa dạng dạng bài)", from: 0, to: 4 },
+    { title: "📗 Bộ 2 – 4 đề (bám đúng cấu trúc đề cương ôn tập trong hình)", from: 4, to: 8 },
+    { title: "📙 Bộ 3 – 4 đề \"chính thức tham khảo\" (tổng hợp đề cương &amp; đề thi thật các năm trước)", from: 8, to: 12 }
+  ];
+  let listHtml = "";
+  sections.forEach(s => {
+    const items = shown.filter(x => x.i >= s.from && x.i < s.to);
+    if (!items.length) return;
+    listHtml += `<h2 class="sec">${s.title}</h2><div class="cards">` + items.map(({ t, i }) => `
+      <div class="card" data-idx="${i}">
+        <span class="best">${best[t.id] ? "🏆 Lần trước: " + best[t.id] + "/10" : ""}</span>
+        <span class="tag ${t.cls}">${t.tag}</span><span class="ky-badge">${kyLabel(kyOf(t))}</span>
+        <h3>${esc(t.title)}</h3><p>${esc(t.desc)}</p>
+      </div>`).join("") + `</div>`;
+  });
+  if (!shown.length) listHtml = `<div class="tip">🗓️ Kỳ này chưa có bài tập nào. Bấm <b>⚙️ Quản lý kỳ</b> để gán bài vào kỳ này nhé!</div>`;
   app.innerHTML = `
     <div class="tip">👋 Chào <b>Khải Anh</b>! Chọn một đề bên dưới để bắt đầu. Sau khi làm xong, bấm <b>Nộp bài</b> để hệ thống chấm điểm và sửa đáp án cho con nhé!</div>
-    <h2 class="sec">📘 Bộ 1 – 4 đề (đa dạng dạng bài)</h2>
-    <div class="cards" id="cards1"></div>
-    <h2 class="sec">📗 Bộ 2 – 4 đề (bám đúng cấu trúc đề cương ôn tập trong hình)</h2>
-    <div class="cards" id="cards2"></div>
+    ${kyBarHtml(counts, filter)}
+    ${kyManageHtml(TESTS, sub)}
+    ${listHtml}
     <div class="tip">💡 Làm bài trên máy tính/tính bảng: bấm chọn đáp án hoặc gõ số vào ô trống. Tiến độ chỉ tính khi con bấm Nộp bài, nên cứ bình tĩnh làm từ đầu đến cuối nhé!</div>`;
-  const addCards = (elId, from, to) => {
-    const box = document.getElementById(elId);
-    TESTS.slice(from, to).forEach((t, k) => {
-      const i = from + k;
-      const c = document.createElement("div"); c.className = "card";
-      const b = best[t.id];
-      c.innerHTML = `<span class="best">${b ? "🏆 Lần trước: " + b + "/10" : ""}</span>
-        <span class="tag ${t.cls}">${t.tag}</span>
-        <h3>${esc(t.title)}</h3><p>${esc(t.desc)}</p>`;
-      c.addEventListener("click", () => startTest(i));
-      box.appendChild(c);
-    });
-  };
-  addCards("cards1", 0, 4);
-  addCards("cards2", 4, 8);
+  app.querySelectorAll(".card[data-idx]").forEach(c => c.addEventListener("click", () => startTest(Number(c.dataset.idx))));
+  kyBind(app, renderHome);
 }
 
 /* ---------- Trang làm bài ---------- */
