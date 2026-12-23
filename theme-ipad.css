@@ -11,7 +11,7 @@
   --kid-mint: #effff5;
   --kid-pink: #fff0f6;
   --kid-ink: #243b53;
-  --touch: 48px; /* chiều cao chạm tối thiểu trên iPad */
+  --touch: 52px; /* chiều cao chạm tối thiểu trên iPad */
 }
 html { -webkit-text-size-adjust: 100%; }
 body {
@@ -64,10 +64,11 @@ h1, h2.sec, .part-head, .bo-title { text-wrap: balance; }
 
 /* ---------- 4. Input lớn, dễ gõ trên bàn phím ảo ---------- */
 input.num, input.fill-in, .fill-in, .msel, .obox input, .quizbar input {
-  font-size: max(19px, 1em) !important;
+  font-size: max(26px, 1em) !important;
   min-height: var(--touch);
   border-radius: 14px !important;
 }
+input.num { font-weight: 700 !important; }
 input:focus, select:focus {
   outline: 3px solid #90cdf4 !important;
   outline-offset: 1px;

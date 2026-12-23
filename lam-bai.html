@@ -1060,9 +1060,12 @@ function buildItem(item, vals) {
     };
     const aIn = mk(), op1 = mkOp(), bIn = mk(), eq = document.createElement("span"); eq.textContent = "=";
     const rIn = mk();
+    // độ rộng theo số chữ số của đáp án thực tế (kết quả là số lớn hơn 9 → ô rộng hơn)
+    const widest = String(item.a);
+    [aIn, bIn, rIn].forEach(i => fitInput(i, widest));
     row.append(aIn, op1, bIn);
     let op2 = null, cIn = null;
-    if (item.steps === 2) { op2 = mkOp(); cIn = mk(); row.append(op2, cIn); }
+    if (item.steps === 2) { op2 = mkOp(); cIn = mk(); fitInput(cIn, widest); row.append(op2, cIn); }
     row.append(eq, rIn);
     if (vals) {
       const v = vals;
@@ -1084,6 +1087,7 @@ function buildItem(item, vals) {
     item.parts.forEach(([label, ans], i) => {
       const lab = document.createElement("label");
       const inp = numInput();
+      fitInput(inp, ans);
       if (vals) { inp.value = vals[i] ?? ""; inp.disabled = true;
         inp.classList.add(String(vals[i]).trim() === String(ans) ? "ok" : "no"); }
       lab.append(inp, document.createTextNode(" " + label));
