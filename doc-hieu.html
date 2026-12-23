@@ -134,6 +134,32 @@
   .banner.win { background: #f0fff4; border: 2px solid #9ae6b4; color: #22543d; }
   .banner.try { background: #fffaf0; border: 2px solid #fbd38d; color: #744210; }
 
+  /* ---------- Lịch sử làm bài ---------- */
+  .hist {
+    display: flex; justify-content: space-between; align-items: center; gap: 14px;
+    background: #fff; border: 2px solid #cbd5e0; border-radius: 14px;
+    padding: 12px 16px; margin-bottom: 10px;
+  }
+  .hist .meta-line { font-size: 14px; color: #4a5568; margin-top: 2px; }
+  .hist-score { font-weight: bold; font-size: 21px; color: #2f855a; white-space: nowrap; }
+  .hist-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .hist-tools { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+
+  /* ---------- Đồng bộ online ---------- */
+  .sync-box {
+    background: #fff; border: 2px solid #cbd5e0; border-radius: 14px;
+    padding: 12px 16px; margin-bottom: 12px; font-size: 15px;
+  }
+  .sync-box .sync-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .sync-box .sync-code {
+    font-family: monospace; font-size: 14px; background: #edf2f7; border-radius: 8px;
+    padding: 6px 10px; flex: 1; min-width: 200px; word-break: break-all;
+  }
+  .sync-box .sync-status { font-size: 14px; color: #4a5568; margin-top: 8px; }
+  .sync-box .sync-status.ok { color: #2f855a; font-weight: bold; }
+  .sync-box .sync-status.err { color: #c53030; font-weight: bold; }
+  .btn.sm { padding: 7px 14px; font-size: 15px; border-radius: 10px; }
+
   footer { text-align: center; color: #a0aec0; font-size: 13px; margin-top: 40px; }
   .hidden { display: none; }
 
@@ -154,12 +180,18 @@
       <div class="emoji">📚✏️</div>
       <h1>Ôn tập Đọc hiểu – Tiếng Việt lớp 1</h1>
       <p class="lead">Học kỳ I · 3 bộ đề × 4 mức độ · Dành cho Khải Anh luyện tập trước kỳ kiểm tra</p>
+      <p class="lead" style="margin-top:8px"><a href="index.html" style="color:#2b6cb0">🏠 Trang chủ</a> · <a href="dashboard.html" style="color:#2b6cb0">📊 Dashboard học tập</a></p>
     </header>
 
     <div id="de-list"></div>
 
+    <h2 class="bo-title">🗂️ Lịch sử làm bài của Khải Anh</h2>
+    <div id="sync-box"></div>
+    <div id="history-box"></div>
+    <input type="file" id="import-file" accept=".json,application/json" hidden>
+
     <div class="note">
-      <b>Cách dùng cho bố mẹ:</b> Chọn một đề cho bé đọc đoạn văn và làm bài trực tiếp trên máy. Bấm <b>Nộp bài</b> để hệ thống tự chấm điểm, rồi kéo xuống để xem <b>từng câu: đáp án bé đã chọn, đáp án đúng và lời giải thích</b> giúp bé nắm bài. Bé có thể làm lại đề bất cứ lúc nào; điểm cao nhất sẽ được lưu lại.
+      <b>Cách dùng cho bố mẹ:</b> Chọn một đề cho bé đọc đoạn văn và làm bài trực tiếp trên máy. Bấm <b>Nộp bài</b> để hệ thống tự chấm điểm, rồi kéo xuống để xem <b>từng câu: đáp án bé đã chọn, đáp án đúng và lời giải thích</b> giúp bé nắm bài. Bé có thể làm lại đề bất cứ lúc nào; điểm cao nhất và toàn bộ lịch sử làm bài (đáp án bé đã chọn ở từng lần) được lưu lại tự động trên máy tính này, trong trình duyệt đang dùng. Muốn xem kết quả trên máy khác: bấm <b>🔗 Bật đồng bộ online</b>, chép mã lưu trữ rồi nhập mã đó ở máy kia – cả hai máy sẽ thấy chung lịch sử làm bài.
     </div>
     <footer>Ôn tập học kỳ I – Lớp 1 · Tiếng Việt đọc hiểu</footer>
   </div>
@@ -815,6 +847,10 @@ const DE = [
 ========================================================= */
 const LETTERS = ["A", "B", "C", "D"];
 const STORE_KEY = "khai-anh-doc-hieu-diem";
+const HISTORY_KEY = "khai-anh-doc-hieu-lich-su";
+const HISTORY_MAX = 200;
+const SYNC_KEY = "khai-anh-doc-hieu-sync-ma";
+const SYNC_API = "https://textdb.online";
 let currentDe = null;      // chỉ số đề đang làm
 let answers = {};          // { id câu: chỉ số đáp án đã chọn }
 
@@ -839,6 +875,117 @@ function saveScore(deIdx, points) {
     return true;
   }
   return false;
+}
+
+/* ---------------- Lịch sử làm bài ---------------- */
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; }
+  catch (e) { return []; }
+}
+function saveHistory(entries) {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(entries)); } catch (e) {}
+}
+function addHistoryEntry(entry) {
+  const h = loadHistory();
+  h.unshift(entry);
+  saveHistory(h.slice(0, HISTORY_MAX));
+}
+function logStudy(entry) {
+  try {
+    const KEY = "win-hoc-tap:lich-su";
+    const h = JSON.parse(localStorage.getItem(KEY) || "[]");
+    h.unshift(entry);
+    localStorage.setItem(KEY, JSON.stringify(h.slice(0, 500)));
+  } catch (e) {}
+}
+function formatTime(iso) {
+  const d = new Date(iso);
+  const p = n => String(n).padStart(2, "0");
+  return p(d.getHours()) + ":" + p(d.getMinutes()) + " ngày " + p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear();
+}
+
+/* ---------------- Đồng bộ online (TextDB) ----------------
+   Mỗi "mã lưu trữ" là một key trên textdb.online. Mọi máy nhập
+   cùng mã sẽ đọc/ghi chung một bản lịch sử. Khi đồng bộ, dữ liệu
+   được GỘP (bỏ lần trùng) chứ không ghi đè, nên 2 máy làm cùng
+   lúc cũng không mất bài của nhau. */
+function getSyncCode() {
+  try { return localStorage.getItem(SYNC_KEY) || ""; } catch (e) { return ""; }
+}
+function setSyncCode(code) {
+  try {
+    if (code) localStorage.setItem(SYNC_KEY, code);
+    else localStorage.removeItem(SYNC_KEY);
+  } catch (e) {}
+}
+function makeSyncCode() {
+  return "khai-anh-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+}
+function syncUrl() { return SYNC_API + "/" + encodeURIComponent(getSyncCode()); }
+
+async function pullRemote() {
+  const res = await fetch(syncUrl(), { cache: "no-store" });
+  if (!res.ok) throw new Error("Không đọc được dữ liệu online (mã " + res.status + ")");
+  const text = (await res.text()).trim();
+  if (!text) return [];
+  const data = JSON.parse(text);
+  return Array.isArray(data) ? data : [];
+}
+
+async function pushRemote(entries) {
+  const body = new URLSearchParams();
+  body.set("key", getSyncCode());
+  body.set("value", JSON.stringify(entries.slice(0, HISTORY_MAX)));
+  const res = await fetch(SYNC_API + "/update", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: body.toString()
+  });
+  if (!res.ok) throw new Error("Không ghi được dữ liệu online (mã " + res.status + ")");
+  const json = await res.json().catch(() => null);
+  if (json && json.status === 0) throw new Error("Máy chủ từ chối ghi dữ liệu");
+}
+
+function mergeEntries(a, b) {
+  const key = e => e.deIdx + "|" + e.time + "|" + e.points;
+  const seen = new Set();
+  return a.concat(b).filter(e => {
+    const k = key(e);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  }).sort((x, y) => String(y.time).localeCompare(String(x.time))).slice(0, HISTORY_MAX);
+}
+
+function recomputeScores(entries) {
+  const scores = loadScores();
+  entries.forEach(e => {
+    if (scores[e.deIdx] === undefined || e.points > scores[e.deIdx]) scores[e.deIdx] = e.points;
+  });
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(scores)); } catch (err) {}
+}
+
+async function syncNow(silent) {
+  if (!getSyncCode()) return false;
+  try {
+    const remote = await pullRemote();
+    const merged = mergeEntries(loadHistory(), remote);
+    saveHistory(merged);
+    recomputeScores(merged);
+    if (merged.length !== remote.length) await pushRemote(merged);
+    return true;
+  } catch (e) {
+    if (!silent) alert("Đồng bộ chưa được: " + e.message + "\nKiểm tra kết nối mạng rồi thử lại.");
+    return false;
+  }
+}
+
+async function syncAfterSubmit() {
+  if (!getSyncCode()) return;
+  const remote = await pullRemote().catch(() => []);
+  const merged = mergeEntries(loadHistory(), remote);
+  saveHistory(merged);
+  await pushRemote(merged).catch(() => {});
 }
 
 /* ---------------- Trang chủ ---------------- */
@@ -869,6 +1016,236 @@ function renderHome() {
     el.addEventListener("click", () => startDe(i));
     list.appendChild(el);
   });
+  renderSyncBox();
+  renderHistory();
+}
+
+/* ---------------- Lịch sử làm bài (trang chủ) ---------------- */
+/* ---------------- Đồng bộ online (giao diện) ---------------- */
+function renderSyncBox() {
+  const box = $("sync-box");
+  box.innerHTML = "";
+  const wrap = document.createElement("div");
+  wrap.className = "sync-box";
+  const code = getSyncCode();
+
+  if (!code) {
+    wrap.innerHTML =
+      '<div class="sync-row"><b>🌐 Lưu trữ online:</b>' +
+      '<span style="flex:1;min-width:200px">Bật đồng bộ để máy khác (cùng mã) thấy được kết quả.</span>' +
+      '</div>';
+    const row = document.createElement("div");
+    row.className = "sync-row";
+    row.style.marginTop = "8px";
+    const btn = document.createElement("button");
+    btn.className = "btn green sm";
+    btn.textContent = "🔗 Bật đồng bộ online";
+    btn.addEventListener("click", async () => {
+      setSyncCode(makeSyncCode());
+      renderHome();
+      await syncNow(false);
+      renderHome();
+    });
+    row.appendChild(btn);
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.placeholder = "Hoặc nhập mã lưu trữ từ máy khác…";
+    input.style.cssText = "flex:1;min-width:180px;padding:7px 10px;border:2px solid #cbd5e0;border-radius:10px;font-size:15px";
+    row.appendChild(input);
+
+    const use = document.createElement("button");
+    use.className = "btn ghost sm";
+    use.textContent = "Dùng mã";
+    use.addEventListener("click", async () => {
+      const val = input.value.trim();
+      if (!/^[0-9a-zA-Z_-]{6,60}$/.test(val)) {
+        alert("Mã lưu trữ có 6–60 ký tự, chỉ gồm chữ, số, dấu - và _.");
+        return;
+      }
+      setSyncCode(val);
+      renderHome();
+      await syncNow(false);
+      renderHome();
+    });
+    row.appendChild(use);
+    wrap.appendChild(row);
+    wrap.insertAdjacentHTML("beforeend",
+      '<div class="sync-status">Lịch sử vẫn được lưu trên máy này; đồng bộ online là thêm, không thay thế.</div>');
+  } else {
+    wrap.innerHTML =
+      '<div class="sync-row"><b>🌐 Lưu trữ online:</b> đang bật – nhập cùng mã này ở máy khác để xem chung kết quả.' +
+      '<div class="sync-code" id="sync-code-text">' + code + '</div></div>';
+    const row = document.createElement("div");
+    row.className = "sync-row";
+    row.style.marginTop = "8px";
+
+    const copy = document.createElement("button");
+    copy.className = "btn ghost sm";
+    copy.textContent = "📋 Chép mã";
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(code); copy.textContent = "✔ Đã chép"; }
+      catch (e) { window.prompt("Chép mã này:", code); }
+      setTimeout(() => { copy.textContent = "📋 Chép mã"; }, 2000);
+    });
+    row.appendChild(copy);
+
+    const now = document.createElement("button");
+    now.className = "btn sm";
+    now.textContent = "🔄 Đồng bộ ngay";
+    now.addEventListener("click", async () => {
+      now.disabled = true;
+      now.textContent = "Đang đồng bộ…";
+      const ok = await syncNow(false);
+      renderHome();
+      if (ok) flashSyncStatus("Đã đồng bộ xong.", "ok");
+    });
+    row.appendChild(now);
+
+    const off = document.createElement("button");
+    off.className = "btn ghost sm";
+    off.textContent = "Tắt đồng bộ trên máy này";
+    off.addEventListener("click", () => {
+      setSyncCode("");
+      renderHome();
+    });
+    row.appendChild(off);
+    wrap.appendChild(row);
+    wrap.insertAdjacentHTML("beforeend", '<div class="sync-status" id="sync-status">Đồng bộ tự động mỗi lần nộp bài.</div>');
+  }
+  box.appendChild(wrap);
+}
+function flashSyncStatus(text, cls) {
+  const el = $("sync-status");
+  if (!el) return;
+  el.textContent = text;
+  el.className = "sync-status " + (cls || "");
+}
+
+function renderHistory() {
+  const box = $("history-box");
+  box.innerHTML = "";
+  const hist = loadHistory();
+
+  if (!hist.length) {
+    box.innerHTML = '<div class="banner try">Chưa có lần làm bài nào được lưu. Khi bé bấm <b>Nộp bài</b>, kết quả và đáp án bé chọn sẽ được lưu ở đây. Có file lịch sử từ máy khác? Bấm <b>⬆ Nhập lịch sử</b> bên dưới.</div>';
+    const toolsEmpty = document.createElement("div");
+    toolsEmpty.className = "hist-tools";
+    const im = document.createElement("button");
+    im.className = "btn ghost";
+    im.textContent = "⬆ Nhập lịch sử";
+    im.addEventListener("click", () => $("import-file").click());
+    toolsEmpty.appendChild(im);
+    box.appendChild(toolsEmpty);
+    return;
+  }
+
+  hist.slice(0, 20).forEach((h, idx) => {
+    const de = DE[h.deIdx] || { ten: "Đề cũ", doKho: "" };
+    const row = document.createElement("div");
+    row.className = "hist";
+    row.innerHTML =
+      '<div><b>' + de.ten + ' – ' + de.doKho + '</b>' +
+      '<div class="meta-line">🕒 ' + formatTime(h.time) + ' · đúng ' + h.correct + '/' + h.total + ' câu</div></div>' +
+      '<div class="hist-right"><span class="hist-score">' + h.points + '/10</span></div>';
+    const btn = document.createElement("button");
+    btn.className = "btn ghost";
+    btn.textContent = "Xem lại";
+    btn.addEventListener("click", () => openHistoryEntry(idx));
+    row.querySelector(".hist-right").appendChild(btn);
+    box.appendChild(row);
+  });
+
+  const tools = document.createElement("div");
+  tools.className = "hist-tools";
+
+  const dl = document.createElement("button");
+  dl.className = "btn ghost";
+  dl.textContent = "⬇ Tải lịch sử (.json)";
+  dl.addEventListener("click", downloadHistory);
+  tools.appendChild(dl);
+
+  const im = document.createElement("button");
+  im.className = "btn ghost";
+  im.textContent = "⬆ Nhập lịch sử";
+  im.addEventListener("click", () => $("import-file").click());
+  tools.appendChild(im);
+
+  const del = document.createElement("button");
+  del.className = "btn ghost";
+  del.textContent = "🗑 Xóa lịch sử";
+  del.addEventListener("click", async () => {
+    const ok = await askConfirm("Xóa toàn bộ lịch sử làm bài? Điểm cao nhất cũng sẽ bị xóa.");
+    if (!ok) return;
+    try { localStorage.removeItem(HISTORY_KEY); localStorage.removeItem(STORE_KEY); } catch (e) {}
+    renderHome();
+  });
+  tools.appendChild(del);
+  box.appendChild(tools);
+}
+
+function downloadHistory() {
+  const text = JSON.stringify(loadHistory(), null, 2);
+  const a = document.createElement("a");
+  a.href = "data:application/json;charset=utf-8," + encodeURIComponent(text);
+  a.download = "lich-su-lam-bai-khai-anh.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+/* Nhập lịch sử từ file .json đã tải ở máy khác:
+   gộp các lần làm bài (bỏ lần trùng), cập nhật lại điểm cao nhất */
+async function importHistory(file) {
+  let entries;
+  try { entries = JSON.parse(await file.text()); }
+  catch (e) { alert("File không đọc được. Hãy chọn file .json tải từ web này."); return; }
+  if (!Array.isArray(entries) || !entries.every(e =>
+      e && typeof e.deIdx === "number" && e.deIdx >= 0 && e.deIdx < DE.length &&
+      typeof e.points === "number" && e.points >= 0 && e.points <= 10 &&
+      typeof e.correct === "number" && typeof e.total === "number" &&
+      e.answers && typeof e.answers === "object")) {
+    alert("File không đúng định dạng lịch sử của web này.");
+    return;
+  }
+
+  const key = e => e.deIdx + "|" + e.time + "|" + e.points;
+  const merged = loadHistory().concat(entries);
+  const seen = new Set();
+  const unique = merged.filter(e => {
+    const k = key(e);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  }).sort((a, b) => String(b.time).localeCompare(String(a.time)));
+
+  saveHistory(unique.slice(0, HISTORY_MAX));
+
+  const scores = loadScores();
+  unique.forEach(e => {
+    if (scores[e.deIdx] === undefined || e.points > scores[e.deIdx]) scores[e.deIdx] = e.points;
+  });
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(scores)); } catch (err) {}
+
+  alert("Đã nhập " + entries.length + " lần làm bài từ file.");
+  renderHome();
+}
+
+function openHistoryEntry(idx) {
+  const h = loadHistory()[idx];
+  if (!h || h.deIdx >= DE.length) return;
+  currentDe = h.deIdx;
+  const rows = [];
+  let stt = 0;
+  DE[h.deIdx].bai.forEach((bai, bi) => {
+    bai.cau.forEach((q, qi) => {
+      stt++;
+      const chosen = h.answers[h.deIdx + "-" + bi + "-" + qi];
+      rows.push({ stt: stt, q: q, chosen: chosen, isRight: chosen === q.dap });
+    });
+  });
+  renderResult(h.points, h.correct, h.total, rows, false, formatTime(h.time));
+  show("result");
 }
 
 /* ---------------- Làm bài ---------------- */
@@ -985,13 +1362,21 @@ async function submitQuiz() {
 
   const points = Math.round(correct / total * 10);
   const isNew = saveScore(currentDe, points);
+  const nowIso = new Date().toISOString();
+  addHistoryEntry({
+    deIdx: currentDe, points: points, correct: correct, total: total,
+    time: nowIso, answers: Object.assign({}, answers)
+  });
+  logStudy({ app: "viet", testId: String(currentDe), title: "Đọc hiểu – " + DE[currentDe].ten + " (" + DE[currentDe].doKho + ")", score: points, max: 10, correct, total, time: nowIso });
+  syncAfterSubmit();
   renderResult(points, correct, total, rows, isNew);
   show("result");
 }
 
-function renderResult(points, correct, total, rows, isNew) {
+function renderResult(points, correct, total, rows, isNew, replayTime) {
   const de = DE[currentDe];
-  $("result-sub").textContent = de.ten + " – " + de.doKho + " · " + de.bai.length + " đoạn văn, " + total + " câu hỏi";
+  $("result-sub").textContent = de.ten + " – " + de.doKho + " · " + de.bai.length + " đoạn văn, " + total + " câu hỏi" +
+    (replayTime ? " · làm lúc " + replayTime : "");
 
   let stars = "";
   if (points >= 9) stars = "⭐⭐⭐";
@@ -1047,6 +1432,11 @@ $("btn-submit").addEventListener("click", submitQuiz);
 $("btn-back").addEventListener("click", () => { renderHome(); show("home"); });
 $("btn-home").addEventListener("click", () => { renderHome(); show("home"); });
 $("btn-retry").addEventListener("click", () => startDe(currentDe));
+$("import-file").addEventListener("change", e => {
+  const file = e.target.files && e.target.files[0];
+  if (file) importHistory(file);
+  e.target.value = "";
+});
 
 renderHome();
 show("home");

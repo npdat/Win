@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard học tập – Win</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --ink: #1a202c; --muted: #4a5568; --line: #cbd5e0;
+    --green: #2f855a; --blue: #2b6cb0; --orange: #c05621; --purple: #6b46c1; --red: #c53030;
+  }
+  body {
+    margin: 0; padding: 24px 16px 60px;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink); line-height: 1.55; font-size: 16px;
+    background: linear-gradient(160deg, #eef6ff 0%, #fdf8ef 50%, #f2fff6 100%);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 20px; }
+  header h1 { margin: 0 0 4px; font-size: 30px; }
+  header p { margin: 0; color: var(--muted); }
+  .top-links { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .top-links a {
+    text-decoration: none; color: var(--ink); background: #fff;
+    border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 14.5px;
+  }
+  .top-links a:hover { border-color: #4299e1; background: #f0f7ff; }
+
+  .warn { background: #fff5f5; border: 1.5px solid #feb2b2; color: #822727; border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; font-size: 15px; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .stat {
+    background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 14px 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06); text-align: center;
+  }
+  .stat .num { font-size: 30px; font-weight: 800; line-height: 1.1; }
+  .stat .lbl { color: var(--muted); font-size: 13.5px; margin-top: 3px; }
+
+  h2.sec { font-size: 20px; margin: 26px 0 12px; padding-left: 10px; border-left: 5px solid var(--purple); }
+
+  .subj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .subj {
+    background: #fff; border: 1.5px solid var(--line); border-top: 6px solid var(--c);
+    border-radius: 16px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .subj-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .subj-head h3 { margin: 0; font-size: 19px; }
+  .subj-head a { font-size: 13.5px; text-decoration: none; color: var(--c); border: 1.5px solid var(--c); border-radius: 999px; padding: 3px 12px; white-space: nowrap; }
+  .subj-head a:hover { background: color-mix(in srgb, var(--c) 10%, #fff); }
+  .kpis { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14.5px; color: var(--muted); }
+  .kpis b { color: var(--ink); }
+  .bar { height: 12px; background: #edf2f7; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--c); border-radius: 999px; transition: width .3s; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    font-size: 13px; border-radius: 999px; padding: 3px 10px; border: 1.5px solid;
+    background: #fff; white-space: nowrap;
+  }
+  .pill.g { border-color: #9ae6b4; background: #f0fff4; color: #22543d; }
+  .pill.y { border-color: #faf089; background: #fffff0; color: #744210; }
+  .pill.o { border-color: #fbd38d; background: #fffaf0; color: #7b341e; }
+  .pill.r { border-color: #feb2b2; background: #fff5f5; color: #822727; }
+  .pill.n { border-color: var(--line); background: #f7fafc; color: #a0aec0; }
+  .last { font-size: 13.5px; color: var(--muted); }
+
+  .chart-box { background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 16px 18px 10px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .chart { display: flex; align-items: flex-end; gap: 6px; height: 150px; padding: 0 2px; border-bottom: 2px solid var(--line); }
+  .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; min-width: 0; }
+  .col .b { width: 100%; max-width: 44px; background: linear-gradient(180deg, #68d391, #2f855a); border-radius: 7px 7px 0 0; min-height: 0; position: relative; }
+  .col .b.tall { background: linear-gradient(180deg, #63b3ed, #2b6cb0); }
+  .col .v { font-size: 12px; font-weight: bold; color: var(--muted); }
+  .labels { display: flex; gap: 6px; padding: 6px 2px 0; }
+  .labels span { flex: 1; text-align: center; font-size: 11.5px; color: var(--muted); min-width: 0; overflow: hidden; }
+  .labels span.today { color: var(--purple); font-weight: bold; }
+  .chart-legend { font-size: 13px; color: var(--muted); text-align: right; padding-top: 4px; }
+
+  table.hist { width: 100%; border-collapse: collapse; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.06); font-size: 14.5px; }
+  table.hist th, table.hist td { padding: 9px 12px; border-bottom: 1px solid #edf2f7; text-align: left; }
+  table.hist th { background: #f7fafc; font-size: 13px; text-transform: uppercase; color: var(--muted); letter-spacing: .3px; }
+  table.hist tr:last-child td { border-bottom: none; }
+  .badge { display: inline-block; font-size: 12.5px; font-weight: bold; color: #fff; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+  .score-cell { font-weight: bold; white-space: nowrap; }
+  .empty { background: #fff; border: 2px dashed var(--line); border-radius: 16px; padding: 26px; text-align: center; color: var(--muted); }
+  .empty b { color: var(--ink); }
+
+  .tools { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+  .btn {
+    font-family: inherit; font-size: 15px; cursor: pointer; border-radius: 999px;
+    padding: 9px 18px; border: 2px solid var(--line); background: #fff; color: var(--ink);
+  }
+  .btn:hover { border-color: #4299e1; background: #f0f7ff; }
+  .btn.danger:hover { border-color: #e53e3e; background: #fff5f5; color: #c53030; }
+  .note { background: #fffaf0; border: 1.5px dashed #ed8936; border-radius: 12px; padding: 12px 16px; font-size: 14px; color: #744210; margin-top: 22px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📊 Dashboard học tập của Win</h1>
+    <p>Tổng hợp tiến độ từ các bài ôn tập: Toán · Tiếng Anh · Đọc hiểu</p>
+    <div class="top-links">
+      <a href="index.html">🏠 Trang chủ</a>
+      <a href="lam-bai.html">📘 Toán</a>
+      <a href="anh-lam-bai.html">📗 Tiếng Anh</a>
+      <a href="doc-hieu.html">📕 Đọc hiểu</a>
+    </div>
+  </header>
+
+  <div id="storageWarn" class="warn" hidden>
+    ⚠️ Trình duyệt đang chặn lưu dữ liệu (localStorage) ở chế độ này, nên chưa đọc được tiến độ học tập.
+    Hãy mở các trang bằng Chrome / Edge / Safari thông thường.
+  </div>
+
+  <div id="summary" class="stat-grid"></div>
+
+  <h2 class="sec">📚 Theo môn học</h2>
+  <div id="subjects" class="subj-grid"></div>
+
+  <h2 class="sec">🗓️ Hoạt động 14 ngày gần nhất</h2>
+  <div class="chart-box">
+    <div id="chart"></div>
+  </div>
+
+  <h2 class="sec">🕒 Lịch sử làm bài gần đây</h2>
+  <div id="history"></div>
+
+  <div class="tools">
+    <button class="btn" id="btnExport">⬇ Tải dữ liệu học tập (.json)</button>
+    <button class="btn" id="btnImport">⬆ Nhập dữ liệu từ file</button>
+    <button class="btn danger" id="btnClear">🗑 Xoá lịch sử làm bài</button>
+    <input type="file" id="fileInput" accept=".json,application/json" hidden>
+  </div>
+
+  <div class="note">
+    <b>Dữ liệu từ đâu?</b> Dashboard đọc tiến độ lưu trong trình duyệt của 3 trang làm bài (cùng thư mục):
+    điểm tốt nhất từng đề, và lịch sử từng lần nộp bài. Mỗi khi Win bấm <b>Nộp bài</b> ở Toán / Tiếng Anh / Đọc hiểu,
+    kết quả sẽ tự động hiện ở đây. Nên dùng <b>cùng một trình duyệt</b> cho tất cả các trang.
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const SUBJECTS = {
+  toan: { name: "Toán", icon: "📘", color: "#2f855a", href: "lam-bai.html", totalTests: 8 },
+  anh:  { name: "Tiếng Anh", icon: "📗", color: "#2b6cb0", href: "anh-lam-bai.html", totalTests: 4 },
+  viet: { name: "Đọc hiểu", icon: "📕", color: "#c05621", href: "doc-hieu.html", totalTests: 12 }
+};
+const KEYS = {
+  unified: "win-hoc-tap:lich-su",
+  toanBest: "ot1-best",
+  anhBest: "khaiAnh.anh.best",
+  vietBest: "khai-anh-doc-hieu-diem",
+  vietHistory: "khai-anh-doc-hieu-lich-su"
+};
+
+let storageOK = true;
+function read(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) { return fallback; }
+}
+function write(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+  catch (e) { return false; }
+}
+function storageAvailable() {
+  try { localStorage.setItem("__probe__", "1"); localStorage.removeItem("__probe__"); return true; }
+  catch (e) { return false; }
+}
+
+/* ---------- Thu thập dữ liệu ---------- */
+function loadActivities() {
+  const list = [];
+  const seen = new Set();
+  const push = a => {
+    if (!a || !a.time) return;
+    const k = [a.app, a.testId, a.time].join("|");
+    if (seen.has(k)) return;
+    seen.add(k);
+    list.push(a);
+  };
+  (read(KEYS.unified, []) || []).forEach(push);
+  // Lịch sử gốc của trang Đọc hiểu (các lần làm trước khi có dashboard)
+  (read(KEYS.vietHistory, []) || []).forEach(h => {
+    push({
+      app: "viet", testId: String(h.deIdx), time: h.time,
+      title: "Đọc hiểu – Đề " + (Number(h.deIdx) + 1),
+      score: Number(h.points), max: 10,
+      correct: Number(h.correct), total: Number(h.total)
+    });
+  });
+  return list.sort((x, y) => new Date(y.time) - new Date(x.time));
+}
+function loadBest() {
+  const toan = read(KEYS.toanBest, {}) || {};
+  const anh = read(KEYS.anhBest, {}) || {};
+  const viet = read(KEYS.vietBest, {}) || {};
+  const out = { toan: {}, anh: {}, viet: {} };
+  Object.entries(toan).forEach(([id, diem]) => { out.toan[id] = { pct: Math.round(Number(diem) * 10), text: Number(diem).toFixed(1) + "/10", score: Number(diem) }; });
+  Object.entries(anh).forEach(([id, b]) => { out.anh[id] = { pct: Number(b.pct) || Math.round(100 * b.correct / b.total), text: b.correct + "/" + b.total, score: Number(b.correct) }; });
+  Object.entries(viet).forEach(([id, pts]) => { out.viet[id] = { pct: Math.round(Number(pts) * 10), text: Number(pts) + "/10", score: Number(pts) }; });
+  return out;
+}
+
+/* ---------- Tiện ích ---------- */
+function fmtDate(iso) {
+  const d = new Date(iso);
+  const p = n => String(n).padStart(2, "0");
+  return p(d.getHours()) + ":" + p(d.getMinutes()) + " · " + p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear();
+}
+function dayKey(d) {
+  const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function pctClass(pct) { return pct >= 90 ? "g" : pct >= 70 ? "y" : pct >= 50 ? "o" : "r"; }
+function pctOf(a) {
+  // Ưu tiên correct/total (đúng với mọi môn); chỉ dùng score/max khi thiếu total
+  if (a.total) return Math.round(100 * Number(a.correct || 0) / Number(a.total));
+  return a.max ? Math.round(100 * Number(a.score || 0) / Number(a.max)) : 0;
+}
+
+/* ---------- Kết xuất ---------- */
+function render() {
+  storageOK = storageAvailable();
+  document.getElementById("storageWarn").hidden = storageOK;
+
+  const acts = loadActivities();
+  const best = loadBest();
+
+  /* Tổng quan */
+  const totalQ = acts.reduce((s, a) => s + (Number(a.correct) || 0), 0);
+  const totalMax = acts.reduce((s, a) => s + (Number(a.total) || 0), 0);
+  const avgPct = totalMax ? Math.round(100 * totalQ / totalMax) : 0;
+  const days = new Set(acts.map(a => dayKey(new Date(a.time))));
+  // Chuỗi ngày học liên tiếp
+  let streak = 0;
+  {
+    const d = new Date();
+    while (days.has(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
+  }
+  const stats = [
+    { num: acts.length, lbl: "lần làm bài", color: "#6b46c1" },
+    { num: days.size, lbl: "ngày đã học", color: "#2b6cb0" },
+    { num: avgPct + "%", lbl: "tỉ lệ đúng trung bình", color: "#2f855a" },
+    { num: "🔥 " + streak, lbl: "ngày học liên tiếp", color: "#c05621" }
+  ];
+  document.getElementById("summary").innerHTML = stats.map(s =>
+    `<div class="stat"><div class="num" style="color:${s.color}">${s.num}</div><div class="lbl">${s.lbl}</div></div>`
+  ).join("");
+
+  /* Theo môn */
+  document.getElementById("subjects").innerHTML = Object.entries(SUBJECTS).map(([key, cfg]) => {
+    const bestMap = best[key] || {};
+    const doneIds = Object.keys(bestMap).filter(id => bestMap[id] && bestMap[id].pct !== undefined);
+    const done = doneIds.length;
+    const avg = done ? Math.round(doneIds.reduce((s, id) => s + bestMap[id].pct, 0) / done) : 0;
+    const mine = acts.filter(a => a.app === key);
+    const last = mine.length ? fmtDate(mine[0].time) : "chưa làm";
+    const pills = Object.entries(bestMap)
+      .sort((a, b) => Number(a[0]) - Number(b[0]))
+      .map(([id, b]) => {
+        const label = key === "toan" ? "Đề " + id : key === "anh" ? "Đề " + id : "Đề " + (Number(id) + 1);
+        return `<span class="pill ${pctClass(b.pct)}">${label} · ${b.text}</span>`;
+      }).join("");
+    return `
+      <div class="subj" style="--c:${cfg.color}">
+        <div class="subj-head">
+          <h3>${cfg.icon} ${cfg.name}</h3>
+          <a href="${cfg.href}">Làm bài →</a>
+        </div>
+        <div class="kpis">
+          <span>✅ Đã làm: <b>${done}/${cfg.totalTests} đề</b></span>
+          <span>⭐ Trung bình: <b>${done ? avg + "%" : "–"}</b></span>
+          <span>🕒 Lần cuối: <b>${last}</b></span>
+          <span>📝 Tổng: <b>${mine.length} lượt</b></span>
+        </div>
+        <div class="bar"><i style="width:${Math.min(100, Math.round(100 * done / cfg.totalTests))}%"></i></div>
+        <div class="pills">${pills || '<span class="pill n">Chưa làm đề nào</span>'}</div>
+        <div class="last">Điểm tốt nhất từng đề được ghi khi Win nộp bài.</div>
+      </div>`;
+  }).join("");
+
+  /* Biểu đồ 14 ngày */
+  const days14 = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    days14.push({ key: dayKey(d), d });
+  }
+  const countBy = {};
+  acts.forEach(a => { const k = dayKey(new Date(a.time)); countBy[k] = (countBy[k] || 0) + 1; });
+  const maxCount = Math.max(1, ...days14.map(x => countBy[x.key] || 0));
+  const WD = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+  const bars = days14.map((x, i) => {
+    const c = countBy[x.key] || 0;
+    const h = c ? Math.max(8, Math.round(118 * c / maxCount)) : 0;
+    const isToday = i === 13;
+    return `<div class="col"><span class="v">${c || ""}</span>
+      <div class="b ${c === maxCount && c > 0 ? "tall" : ""}" style="height:${h}px" title="${x.d.getDate()}/${x.d.getMonth() + 1}: ${c} lần làm bài"></div></div>`;
+  }).join("");
+  const labels = days14.map((x, i) =>
+    `<span class="${i === 13 ? "today" : ""}">${i === 13 ? "Nay" : WD[x.d.getDay()]}<br>${x.d.getDate()}/${x.d.getMonth() + 1}</span>`
+  ).join("");
+  document.getElementById("chart").innerHTML = `
+    <div class="chart">${bars}</div>
+    <div class="labels">${labels}</div>
+    <div class="chart-legend">Số lần làm bài mỗi ngày (cao nhất: ${maxCount})</div>`;
+
+  /* Lịch sử */
+  const histBox = document.getElementById("history");
+  if (!acts.length) {
+    histBox.innerHTML = `<div class="empty">Chưa có lần làm bài nào được lưu.<br>
+      Mở một đề ở <b>Toán</b>, <b>Tiếng Anh</b> hoặc <b>Đọc hiểu</b>, làm xong và bấm <b>Nộp bài</b> – kết quả sẽ tự hiện ở đây.</div>`;
+  } else {
+    const rows = acts.slice(0, 15).map(a => {
+      const cfg = SUBJECTS[a.app] || { name: a.app, color: "#718096", icon: "📝" };
+      const pct = pctOf(a);
+      const scoreText = a.app === "anh" ? `${a.correct}/${a.max} (${pct}%)` : `${Number.isInteger(Number(a.score)) ? Number(a.score) : Number(a.score).toFixed(1)}/10`;
+      return `<tr>
+        <td style="white-space:nowrap">${fmtDate(a.time)}</td>
+        <td><span class="badge" style="background:${cfg.color}">${cfg.icon} ${cfg.name}</span></td>
+        <td>${a.title || "–"}</td>
+        <td class="score-cell" style="color:${pct >= 70 ? "#2f855a" : pct >= 50 ? "#c05621" : "#c53030"}">${scoreText}</td>
+      </tr>`;
+    }).join("");
+    histBox.innerHTML = `<table class="hist">
+      <thead><tr><th>Thời gian</th><th>Môn</th><th>Đề</th><th>Kết quả</th></tr></thead>
+      <tbody>${rows}</tbody></table>`;
+  }
+}
+
+/* ---------- Công cụ ---------- */
+document.getElementById("btnExport").addEventListener("click", () => {
+  const data = {};
+  Object.values(KEYS).forEach(k => { const raw = localStorage.getItem(k); if (raw) data[k] = raw; });
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "win-hoc-tap-du-lieu.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+document.getElementById("btnImport").addEventListener("click", () => document.getElementById("fileInput").click());
+document.getElementById("fileInput").addEventListener("change", ev => {
+  const f = ev.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      const keys = Object.keys(data).filter(k => Object.values(KEYS).includes(k));
+      if (!keys.length) { alert("File không chứa dữ liệu học tập hợp lệ."); return; }
+      if (!confirm("Nhập dữ liệu từ file sẽ GHI ĐÈ dữ liệu hiện tại của các mục có trong file. Tiếp tục?")) return;
+      keys.forEach(k => localStorage.setItem(k, typeof data[k] === "string" ? data[k] : JSON.stringify(data[k])));
+      render();
+      alert("Đã nhập dữ liệu ✓");
+    } catch (e) { alert("File JSON không hợp lệ."); }
+  };
+  reader.readAsText(f);
+  ev.target.value = "";
+});
+document.getElementById("btnClear").addEventListener("click", () => {
+  if (!confirm("Xoá toàn bộ lịch sử làm bài (điểm tốt nhất của các đề vẫn được giữ)?\nLưu ý: thao tác này không thể hoàn tác.")) return;
+  try {
+    localStorage.removeItem(KEYS.unified);
+    localStorage.removeItem(KEYS.vietHistory);
+  } catch (e) {}
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

@@ -209,6 +209,7 @@
   <nav>
     <button type="button" id="btnNavHome">🏠 Chọn đề</button>
     <a href="index.html">📚 Trang chủ</a>
+    <a href="dashboard.html">📊 Dashboard</a>
   </nav>
 </header>
 
@@ -473,6 +474,14 @@ function loadBest() {
 }
 function saveBest(map) {
   try { localStorage.setItem("khaiAnh.anh.best", JSON.stringify(map)); } catch (e) {}
+}
+function logStudy(entry) {
+  try {
+    const KEY = "win-hoc-tap:lich-su";
+    const h = JSON.parse(localStorage.getItem(KEY) || "[]");
+    h.unshift(entry);
+    localStorage.setItem(KEY, JSON.stringify(h.slice(0, 500)));
+  } catch (e) {}
 }
 function show(view) {
   ["home", "exam", "result"].forEach(v => { $("#view-" + v).hidden = (v !== view); });
@@ -758,6 +767,7 @@ async function submitExam() {
     best[state.exam.id] = { correct, total, pct, at: new Date().toISOString().slice(0, 10) };
     saveBest(best);
   }
+  logStudy({ app: "anh", testId: String(state.exam.id), title: "Tiếng Anh – " + state.exam.title + " (" + state.exam.level + ")", score: correct, max: total, correct, total, time: new Date().toISOString() });
 
   renderResult(results, correct, total, pct);
   show("result");
