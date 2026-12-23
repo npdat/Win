@@ -22,6 +22,7 @@ Sau đó vào tab **Actions → "Deploy to GitHub Pages" → Run workflow** (ho�
 | File | Nội dung |
 |---|---|
 | `index.html` | Trang chủ tổng hợp3 môn |
+| `dashboard.html` | Dashboard học tập – tổng hợp tiến độ 3 môn, biểu đồ 14 ngày, xuất/nhập dữ liệu |
 | `lam-bai.html` | Toán – làm bài online (8 đề) |
 | `doc-hieu.html` | Tiếng Việt – Đọc hiểu (làm bài online) |
 | `anh-lam-bai.html` | Tiếng Anh – làm bài online (4 đề) |
