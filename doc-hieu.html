@@ -45,6 +45,21 @@
   }
   .bo-title:first-child { margin-top: 8px; }
   .t1 { background: #2f855a; } .t2 { background: #2b6cb0; } .t3 { background: #c05621; } .t4 { background: #6b46c1; }
+  /* ---------- Kỳ học ---------- */
+  .ky-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
+  .ky-title { font-weight: bold; font-size: 15.5px; color: #2d3748; }
+  .ky-chip { font-family: inherit; font-size: 14.5px; font-weight: bold; padding: 6px 14px; border-radius: 999px; border: 2px solid #cbd5e0; background: #fff; color: #2d3748; cursor: pointer; }
+  .ky-chip:hover { border-color: #4299e1; }
+  .ky-chip.on { background: #2b6cb0; border-color: #2b6cb0; color: #fff; }
+  .ky-manage { font-family: inherit; font-size: 14.5px; padding: 6px 14px; border-radius: 999px; border: 2px dashed #a0aec0; background: #f7fafc; color: #4a5568; cursor: pointer; margin-left: auto; }
+  .ky-manage.on { background: #edf2f7; border-style: solid; }
+  .ky-badge { display: inline-block; font-size: 13px; background: #ebf8ff; border: 1.5px solid #90cdf4; color: #2a4365; border-radius: 999px; padding: 2px 10px; margin-top: 6px; }
+  .ky-box { background: #fff; border: 2px dashed #a0aec0; border-radius: 14px; padding: 14px 16px; margin-top: 12px; font-size: 15.5px; }
+  .ky-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; }
+  .ky-row span { flex: 1; }
+  .ky-row select { font-family: inherit; font-size: 15px; padding: 6px 8px; border: 2px solid #cbd5e0; border-radius: 10px; background: #fff; }
+  .ky-done { margin-top: 12px; font-family: inherit; font-size: 15px; font-weight: bold; padding: 8px 20px; border: none; border-radius: 10px; background: #2b6cb0; color: #fff; cursor: pointer; }
+  .ky-empty { background: #fffaf0; border: 2px dashed #ed8936; color: #744210; border-radius: 14px; padding: 14px 16px; font-size: 15.5px; margin-top: 8px; }
   .note {
     background: #fffaf0; border: 2px dashed #ed8936; border-radius: 14px;
     padding: 14px 18px; font-size: 15px; color: #744210; margin-top: 22px;
@@ -190,6 +205,7 @@
       <p class="lead" style="margin-top:8px"><a href="index.html" style="color:#2b6cb0">🏠 Trang chủ</a> · <a href="dashboard.html" style="color:#2b6cb0">📊 Dashboard học tập</a> · <a href="olympic.html" style="color:#6b46c1">🧠 Olympic mỗi ngày</a></p>
     </header>
 
+    <div id="kyBar"></div>
     <div id="de-list"></div>
 
     <h2 class="bo-title">🗂️ Lịch sử làm bài của Khải Anh</h2>
@@ -1088,12 +1104,104 @@ async function syncNow(silent) {
 function syncAfterSubmit() { WinCloud.schedule(); }
 
 /* ---------------- Trang chủ ---------------- */
+/* ---------------- Quản lý bài tập theo kỳ học ---------------- */
+const KY_LIST = [
+  { id: "hk1", label: "Học kỳ I" },
+  { id: "gk1", label: "Giữa kỳ I" },
+  { id: "hk2", label: "Học kỳ II" },
+  { id: "gk2", label: "Giữa kỳ II" }
+];
+/* Kỳ học tự chọn theo thời gian THỰC TẾ – chỉ dùng khi bé chưa tự bấm chọn kỳ nào.
+   Niên học VN: HK1 từ 1/8 (năm T-1) tới 31/1 (năm T); HK2 từ 1/2 tới 31/7 (năm T).
+   Trong mỗi học kỳ: tháng đầu → Giữa kỳ, giữa kỳ → Học kỳ, cuối kỳ → Giữa kỳ II (dự phòng). */
+function kyCurrentId(now) {
+  const d = now || new Date();
+  const m = d.getMonth() + 1, day = d.getDate(), y = d.getFullYear();
+  const ymd = y * 10000 + m * 100 + day;
+  const at = (yy, mm, dd) => yy * 10000 + mm * 100 + dd;
+  const schoolStart = m >= 8 ? y : y - 1;           // năm bắt đầu niên học
+  if (ymd >= at(schoolStart, 8, 1) && ymd < at(schoolStart + 1, 2, 1)) {
+    // Học kỳ I: 1/8 → 31/1
+    if (ymd < at(schoolStart, 11, 1)) return "gk1";  // tháng 8–10: ôn giữa kỳ I
+    return "hk1";
+  }
+  // Học kỳ II: 1/2 → 31/7
+  const s2 = ymd >= at(y, 2, 1) && ymd < at(y, 8, 1) ? y : schoolStart + 1;
+  if (ymd < at(s2, 5, 1)) return "gk2";              // tháng 2–4: ôn giữa kỳ II
+  return "hk2";
+}
+const KY_SUBJECT = "viet";
+const KY_STORE_KEY = "win-ky-hoc";
+let kyManageOpen = false;
+function kyReadAll() { try { return JSON.parse(localStorage.getItem(KY_STORE_KEY)) || {}; } catch (e) { return {}; } }
+function kyWriteAll(o) { try { localStorage.setItem(KY_STORE_KEY, JSON.stringify(o)); } catch (e) {} }
+function kyMapOf(defs) {
+  const all = kyReadAll();
+  const sub = all[KY_SUBJECT] || (all[KY_SUBJECT] = {});
+  let changed = false;
+  for (const k in defs) if (!sub[k]) { sub[k] = defs[k]; changed = true; }
+  if (changed) kyWriteAll(all);
+  return sub;
+}
+function kyLabel(id) { const p = KY_LIST.find(x => x.id === id); return p ? p.label : KY_LIST[0].label; }
+function kyFilterSet(v) { try { localStorage.setItem("win-ky-loc:" + KY_SUBJECT, v); } catch (e) {} }
+let kyUrlApplied = false;
+function kyFilterGet() {
+  if (!kyUrlApplied) {
+    kyUrlApplied = true; // chỉ áp ?ky= một lần lúc mở trang, để bấm chip khác đổi được lọc
+    try {
+      const q = new URLSearchParams(location.search).get("ky");
+      if (q && (q === "all" || KY_LIST.some(p => p.id === q))) { kyFilterSet(q); return q; }
+    } catch (e) {}
+  }
+  try { return localStorage.getItem("win-ky-loc:" + KY_SUBJECT) || kyCurrentId(); } catch (e) { return kyCurrentId(); }
+}
+function kyBarHtml(counts, filter) {
+  const chips = [{ id: "all", label: "Tất cả" }].concat(KY_LIST).map(p =>
+    `<button type="button" class="ky-chip${filter === p.id ? " on" : ""}" data-ky="${p.id}">${p.label} (${p.id === "all" ? counts.all : counts[p.id]})</button>`).join("");
+  return `<div class="ky-bar"><span class="ky-title">🗓️ Kỳ học:</span>${chips}
+    <button type="button" class="ky-manage${kyManageOpen ? " on" : ""}" id="kyManageBtn">⚙️ ${kyManageOpen ? "Đóng quản lý" : "Quản lý kỳ"}</button></div>`;
+}
+function kyManageHtml(sub) {
+  if (!kyManageOpen) return "";
+  const rows = DE.map((de, i) => `
+    <div class="ky-row"><span>${de.ten} – ${de.doKho}</span>
+      <select data-ky-id="${i}" aria-label="Kỳ học của ${de.ten}">${KY_LIST.map(p =>
+        `<option value="${p.id}"${sub[i] === p.id ? " selected" : ""}>${p.label}</option>`).join("")}</select>
+    </div>`).join("");
+  return `<div class="ky-box"><b>⚙️ Gán đề vào kỳ học</b> – chọn kỳ cho từng đề, lưu tự động.${rows}
+    <button type="button" class="ky-done" id="kyDoneBtn">Xong</button></div>`;
+}
+function kyBind(root, rerender) {
+  root.querySelectorAll(".ky-chip").forEach(b => b.addEventListener("click", () => { kyFilterSet(b.dataset.ky); rerender(); }));
+  const mb = root.querySelector("#kyManageBtn");
+  if (mb) mb.addEventListener("click", () => { kyManageOpen = !kyManageOpen; rerender(); });
+  const db = root.querySelector("#kyDoneBtn");
+  if (db) db.addEventListener("click", () => { kyManageOpen = false; rerender(); });
+  root.querySelectorAll("select[data-ky-id]").forEach(sel => sel.addEventListener("change", () => {
+    const all = kyReadAll();
+    const m = all[KY_SUBJECT] || (all[KY_SUBJECT] = {});
+    m[sel.dataset.kyId] = sel.value;
+    kyWriteAll(all);
+    rerender();
+  }));
+}
+
 function renderHome() {
   const scores = loadScores();
+  const defs = {};
+  DE.forEach((de, i) => { defs[i] = "hk1"; });
+  const sub = kyMapOf(defs);
+  const kyOf = (de, i) => sub[i] || "hk1";
+  const filter = kyFilterGet();
+  const counts = { all: DE.length };
+  KY_LIST.forEach(p => { counts[p.id] = DE.filter((de, i) => kyOf(de, i) === p.id).length; });
+  const shown = DE.map((de, i) => ({ de, i })).filter(x => filter === "all" || kyOf(x.de, x.i) === filter);
+  $("kyBar").innerHTML = kyBarHtml(counts, filter) + kyManageHtml(sub);
   const list = $("de-list");
   list.innerHTML = "";
   let lastBo = 0;
-  DE.forEach((de, i) => {
+  shown.forEach(({ de, i }) => {
     if (de.bo !== lastBo) {
       lastBo = de.bo;
       const inBo = DE.filter(d => d.bo === de.bo);
@@ -1111,10 +1219,18 @@ function renderHome() {
       '<p>' + de.moTa + '</p>' +
       '<div class="meta">📖 ' + de.bai.length + ' đoạn văn · ' + soCau + ' câu hỏi' +
       (best !== undefined ? ' · 🏆 Điểm cao nhất: <b>' + best + '/10</b>' : '') +
-      '</div></div><span class="tag ' + de.tag + '">' + de.doKho + '</span>';
+      '</div><span class="ky-badge">🗓️ ' + kyLabel(kyOf(de, i)) + '</span></div>' +
+      '<span class="tag ' + de.tag + '">' + de.doKho + '</span>';
     el.addEventListener("click", () => startDe(i));
     list.appendChild(el);
   });
+  if (!shown.length) {
+    const empty = document.createElement("div");
+    empty.className = "ky-empty";
+    empty.innerHTML = "🗓️ Kỳ này chưa có đề nào. Bấm <b>⚙️ Quản lý kỳ</b> để gán đề vào kỳ này nhé!";
+    list.appendChild(empty);
+  }
+  kyBind($("kyBar"), renderHome);
   renderSyncBox();
   renderHistory();
 }

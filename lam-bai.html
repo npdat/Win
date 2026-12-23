@@ -1131,6 +1131,25 @@ const KY_LIST = [
   { id: "hk2", label: "Học kỳ II" },
   { id: "gk2", label: "Giữa kỳ II" }
 ];
+/* Kỳ học tự chọn theo thời gian THỰC TẾ – chỉ dùng khi bé chưa tự bấm chọn kỳ nào.
+   Niên học VN: HK1 từ 1/8 (năm T-1) tới 31/1 (năm T); HK2 từ 1/2 tới 31/7 (năm T).
+   Trong mỗi học kỳ: tháng đầu → Giữa kỳ, giữa kỳ → Học kỳ, cuối kỳ → Giữa kỳ II (dự phòng). */
+function kyCurrentId(now) {
+  const d = now || new Date();
+  const m = d.getMonth() + 1, day = d.getDate(), y = d.getFullYear();
+  const ymd = y * 10000 + m * 100 + day;
+  const at = (yy, mm, dd) => yy * 10000 + mm * 100 + dd;
+  const schoolStart = m >= 8 ? y : y - 1;           // năm bắt đầu niên học
+  if (ymd >= at(schoolStart, 8, 1) && ymd < at(schoolStart + 1, 2, 1)) {
+    // Học kỳ I: 1/8 → 31/1
+    if (ymd < at(schoolStart, 11, 1)) return "gk1";  // tháng 8–10: ôn giữa kỳ I
+    return "hk1";
+  }
+  // Học kỳ II: 1/2 → 31/7
+  const s2 = ymd >= at(y, 2, 1) && ymd < at(y, 8, 1) ? y : schoolStart + 1;
+  if (ymd < at(s2, 5, 1)) return "gk2";              // tháng 2–4: ôn giữa kỳ II
+  return "hk2";
+}
 const KY_SUBJECT = "toan";
 const KY_STORE_KEY = "win-ky-hoc";
 let kyManageOpen = false;
@@ -1146,12 +1165,16 @@ function kyMapOf(defs) {
 }
 function kyLabel(id) { const p = KY_LIST.find(x => x.id === id); return p ? p.label : KY_LIST[0].label; }
 function kyFilterSet(v) { try { localStorage.setItem("win-ky-loc:" + KY_SUBJECT, v); } catch (e) {} }
+let kyUrlApplied = false;
 function kyFilterGet() {
-  try {
-    const q = new URLSearchParams(location.search).get("ky");
-    if (q && (q === "all" || KY_LIST.some(p => p.id === q))) { kyFilterSet(q); return q; }
-  } catch (e) {}
-  try { return localStorage.getItem("win-ky-loc:" + KY_SUBJECT) || "all"; } catch (e) { return "all"; }
+  if (!kyUrlApplied) {
+    kyUrlApplied = true; // chỉ áp ?ky= một lần lúc mở trang, để bấm chip khác đổi được lọc
+    try {
+      const q = new URLSearchParams(location.search).get("ky");
+      if (q && (q === "all" || KY_LIST.some(p => p.id === q))) { kyFilterSet(q); return q; }
+    } catch (e) {}
+  }
+  try { return localStorage.getItem("win-ky-loc:" + KY_SUBJECT) || kyCurrentId(); } catch (e) { return kyCurrentId(); }
 }
 function kyBarHtml(counts, filter) {
   const chips = [{ id: "all", label: "Tất cả" }].concat(KY_LIST).map(p =>

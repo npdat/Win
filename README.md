@@ -1,6 +1,6 @@
 # Web ôn tập học kỳ I – Lớp 1 (Khải Anh)
 
-Bộ đề ôn tập trực tuyến: **Toán (8 đề, 2 bộ) + Tiếng Anh (4 đề) + Đọc hiểu + Bài toán Olympic mỗi ngày**, làm bài trực tiếp trên máy, tự chấm điểm, hiện đáp án đúng kèm lời giải thích để bé sửa bài.
+Bộ đề ôn tập trực tuyến: **Toán (12 đề, 3 bộ) + Tiếng Anh (4 đề) + Đọc hiểu + Bài toán Olympic mỗi ngày**, làm bài trực tiếp trên máy, tự chấm điểm, hiện đáp án đúng kèm lời giải thích để bé sửa bài.
 
 ## Truy cập
 
@@ -26,6 +26,16 @@ Trang [olympic.html](./olympic.html): mỗi ngày **5 câu toán tư duy/olympic
 - **Kho 78 câu tự soạn:** quy luật dãy số, tìm hình thiếu/ký hiệu lặp, đếm hình (vuông/tam giác/chữ nhật), điền số & phép tính ẩn, so sánh, bài lời văn, suy luận logic, thử – sai. Mỗi câu có **đáp án đúng + lời giải phương pháp**.
 - **Kết quả:** hiện điểm sao, đáp án, lời giải; lưu vào lịch sử và tự hiện ở trang chủ (mục *🧠 Bài toán Olympic hôm nay*, biểu đồ 14 ngày, bảng lịch sử) kèm **🔥 chuỗi ngày liên tiếp** và **🏆 bảng điểm cao nhất theo mức + 7 ngày gần nhất**.
 - **Đồng bộ online:** dùng chung mã lưu trữ với các môn khác (dữ liệu nằm ở khoá `win-olympic:*`).
+
+## 🗓️ Quản lý bài tập theo kỳ học
+
+Các trang làm bài (Toán, Tiếng Anh, Đọc hiểu) sắp xếp đề theo **4 kỳ**: **Học kỳ I · Giữa kỳ I · Học kỳ II · Giữa kỳ II**.
+
+- **Lọc theo kỳ:** dãy nút `🗓️ Kỳ học` ở đầu trang chọn đề cho biết số đề của từng kỳ; bấm một kỳ thì chỉ hiện đề của kỳ đó (kỳ chưa có đề báo *chưa có bài tập*).
+- **Gán đề vào kỳ:** bấm **⚙️ Quản lý kỳ** → chọn kỳ cho từng đề ở menu xổ xuống, lưu tự động ngay (localStorage `win-ky-hoc`, khác máy/ trình duyệt thì tự lưu riêng).
+- **Nhãn kỳ:** mỗi thẻ đề gắn nhãn kỳ hiện tại (`🗓️ Học kỳ I` … `🗓️ Giữa kỳ II`).
+- **Dashboard:** mục *🗓️ Bài tập theo kỳ học* ở [index.html](./index.html) đếm số đề từng kỳ theo từng môn kèm link mở trang tương ứng; link mang tham số `?ky=hk1|gk1|hk2|gk2` nên mở thẳng đúng kỳ đã lọc.
+- Mặc định mọi đề thuộc **Học kỳ I**; bộ đề in ra giấy (`bo-de-*`, `anh-de-*`) và bài Olympic theo ngày không gán kỳ.
 
 ## ☁ Lưu trữ online (miễn phí, không cần tài khoản)
 
@@ -64,7 +74,7 @@ Toàn bộ **lịch sử làm bài + điểm tốt nhất của 4 mục (Toán, 
 |---|---|
 | `index.html` | Trang chủ + dashboard: tổng hợp tiến độ 4 mục, biểu đồ 14 ngày, xuất/nhập dữ liệu |
 | `dashboard.html` | Chỉ còn chuyển hướng sang trang chủ (`index.html`) |
-| `lam-bai.html` | Toán – làm bài online (8 đề, 2 bộ: đa dạng, bám cương) |
+| `lam-bai.html` | Toán – làm bài online (12 đề, 3 bộ: đa dạng, bám cương, chính thức tham khảo) |
 | `doc-hieu.html` | Tiếng Việt – Đọc hiểu (làm bài online) |
 | `anh-lam-bai.html` | Tiếng Anh – làm bài online (4 đề) |
 | `olympic.html` | 🧠 Bài toán Olympic mỗi ngày (5 câu, 3 mức, có lời giải) |

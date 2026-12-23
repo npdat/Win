@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#eaf6ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Làm bài trực tuyến – Tiếng Anh lớp 1 (Ôn tập học kỳ I)</title>
+<title>Online Test – Grade 1 English (Midterm Review)</title>
 <style>
   * { box-sizing: border-box; }
   :root { --ink: #1a202c; --muted: #4a5568; --line: #cbd5e0; }
@@ -60,6 +60,22 @@
   .exam-card p { margin: 0; color: var(--muted); font-size: 15px; }
   .best { font-size: 14.5px; background: #f0fff4; border: 1.5px solid #9ae6b4; color: #22543d; border-radius: 10px; padding: 6px 10px; }
   .best.none { background: #f7fafc; border-color: var(--line); color: #718096; }
+
+  /* ===== Kỳ học ===== */
+  .ky-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 18px; }
+  .ky-title { font-weight: bold; font-size: 15.5px; color: var(--ink); }
+  .ky-chip { font-family: inherit; font-size: 14.5px; font-weight: bold; padding: 6px 14px; border-radius: 999px; border: 2px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+  .ky-chip:hover { border-color: #4299e1; }
+  .ky-chip.on { background: #2b6cb0; border-color: #2b6cb0; color: #fff; }
+  .ky-manage { font-family: inherit; font-size: 14.5px; padding: 6px 14px; border-radius: 999px; border: 2px dashed #a0aec0; background: #f7fafc; color: #4a5568; cursor: pointer; margin-left: auto; }
+  .ky-manage.on { background: #edf2f7; border-style: solid; }
+  .ky-badge { align-self: flex-start; font-size: 13px; background: #ebf8ff; border: 1.5px solid #90cdf4; color: #2a4365; border-radius: 999px; padding: 2px 10px; }
+  .ky-box { background: #fff; border: 2px dashed #a0aec0; border-radius: 14px; padding: 14px 16px; margin-bottom: 18px; font-size: 15.5px; }
+  .ky-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; }
+  .ky-row span { flex: 1; }
+  .ky-row select { font-family: inherit; font-size: 15px; padding: 6px 8px; border: 2px solid var(--line); border-radius: 10px; background: #fff; }
+  .ky-done { margin-top: 12px; font-family: inherit; font-size: 15px; font-weight: bold; padding: 8px 20px; border: none; border-radius: 10px; background: #2b6cb0; color: #fff; cursor: pointer; }
+  .ky-empty { background: #fffaf0; border: 2px dashed #ed8936; color: #744210; border-radius: 14px; padding: 14px 16px; font-size: 15.5px; }
 
   /* ===== Exam ===== */
   .exam-top {
@@ -212,10 +228,10 @@
 <body>
 
 <header class="topbar">
-  <div class="brand">📝 <b>Làm bài Tiếng Anh lớp 1</b><span class="sub">Ôn tập học kỳ I · Khải Anh</span></div>
+  <div class="brand">📝 <b>English Test – Grade 1</b><span class="sub">Midterm Review · Khải Anh</span></div>
   <nav>
-    <button type="button" id="btnNavHome">🏠 Chọn đề</button>
-    <a href="index.html">📚 Trang chủ</a>
+    <button type="button" id="btnNavHome">🏠 Choose a test</button>
+    <a href="index.html">📚 Home</a>
     <a href="dashboard.html">📊 Dashboard</a>
     <a href="olympic.html">🧠 Olympic</a>
   </nav>
@@ -341,7 +357,7 @@ window.WinCloud = (function () {
     });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const json = await res.json().catch(() => null);
-    if (json && json.status === 0) throw new Error(json.error || "Máy chủ từ chối ghi dữ liệu");
+    if (json && json.status === 0) throw new Error(json.error || "The server refused to save the data");
   }
   function setSt(s) { st = s; watchers.forEach(f => { try { f(st); } catch (e) {} }); }
   async function sync(opts) {
@@ -389,224 +405,224 @@ window.WinCloud = (function () {
 })();
 /* =================== HẾT LƯU TRỮ ONLINE =================== */
 
-/* ================= DỮ LIỆU 4 ĐỀ TIẾNG ANH ================= */
+/* ================= DATA FOR THE 4 ENGLISH TESTS ================= */
 const EXAMS = [
 {
-  id: 1, title: "Đề 1", level: "Dễ", color: "#2f855a",
-  subtitle: "Từ vựng &amp; mẫu câu cơ bản",
-  desc: "Con vật, đồ dùng, màu sắc, số đếm, lời chào – đếm và viết số.",
+  id: 1, title: "Test 1", level: "Easy", color: "#2f855a",
+  subtitle: "Basic vocabulary &amp; sentence patterns",
+  desc: "Animals, school things, colours, numbers, greetings – counting and writing numbers.",
   parts: [
-    { name: "Phần I: Trắc nghiệm", hint: "Chọn 1 đáp án đúng", groups: [
+    { name: "Part I: Multiple choice", hint: "Choose 1 correct answer", groups: [
       { kind: "mc", items: [
-        { q: "Từ nào có nghĩa là “con mèo”?", opts: ["dog 🐕", "cat 🐱", "bird 🐦", "fish 🐟"], a: 1, ex: "cat = con mèo 🐱" },
-        { q: "“Xin chào” bằng tiếng Anh là:", opts: ["Goodbye", "Hello", "Thank you", "Sorry"], a: 1, ex: "Hello! = Xin chào!" },
-        { q: "Số “five” là số nào?", opts: ["four", "six", "five", "two"], a: 2, ex: "five = 5" },
-        { q: "Trái nào có màu vàng?", opts: ["🔴", "🔵", "🍌", "🍎"], a: 2, ex: "🍌 chuối có màu vàng – yellow" },
-        { q: "Khi nào ta nói “Goodbye”?", opts: ["Khi gặp bạn", "Khi về nhà", "Khi cảm ơn", "Khi xin lỗi"], a: 1, ex: "Goodbye! = Tạm biệt! (nói khi chia tay/về nhà)" },
-        { q: "Đồ nào dùng ở trường học?", opts: ["dog 🐕", "book 📖", "ball ⚽", "cake 🎂"], a: 1, ex: "book = sách – dùng ở trường" },
-        { q: "Có mấy con mèo? 🐱 🐱 🐱", opts: ["two", "three", "four", "five"], a: 1, ex: "3 con mèo = three" },
-        { q: "“I’m six.” là câu trả lời cho câu hỏi nào?", opts: ["What’s your name?", "How old are you?", "What colour is it?", "How many?"], a: 1, ex: "How old are you? = Bạn bao nhiêu tuổi?" },
-        { q: "Từ nào là tên màu sắc?", opts: ["pen", "red", "cat", "book"], a: 1, ex: "red = màu đỏ" },
-        { q: "Số “seven” là:", opts: ["5", "6", "7", "8"], a: 2, ex: "seven = 7" }
+        { q: "Which word means “cat”?", opts: ["dog 🐕", "cat 🐱", "bird 🐦", "fish 🐟"], a: 1, ex: "cat = a cat 🐱" },
+        { q: "“Hello” in English is:", opts: ["Goodbye", "Hello", "Thank you", "Sorry"], a: 1, ex: "Hello! = greeting when you meet someone" },
+        { q: "Which number is “five”?", opts: ["four", "six", "five", "two"], a: 2, ex: "five = 5" },
+        { q: "Which fruit is yellow?", opts: ["🔴", "🔵", "🍌", "🍎"], a: 2, ex: "🍌 the banana is yellow" },
+        { q: "When do we say “Goodbye”?", opts: ["When meeting a friend", "When going home", "When saying thank you", "When saying sorry"], a: 1, ex: "Goodbye! = bye when we leave or go home" },
+        { q: "Which thing do we use at school?", opts: ["dog 🐕", "book 📖", "ball ⚽", "cake 🎂"], a: 1, ex: "book – we use it at school" },
+        { q: "How many cats are there? 🐱 🐱 🐱", opts: ["two", "three", "four", "five"], a: 1, ex: "3 cats = three" },
+        { q: "“I’m six.” is the answer to which question?", opts: ["What’s your name?", "How old are you?", "What colour is it?", "How many?"], a: 1, ex: "How old are you? asks about age" },
+        { q: "Which word is a colour?", opts: ["pen", "red", "cat", "book"], a: 1, ex: "red – the colour of blood" },
+        { q: "The number “seven” is:", opts: ["5", "6", "7", "8"], a: 2, ex: "seven = 7" }
       ]}
     ]},
-    { name: "Phần II: Tự luận", hint: "Nhìn hình và trả lời", groups: [
-      { title: "Bài 1. Điền chữ cái thiếu để có từ đúng. (Điền 1 chữ cái)", kind: "fill", items: [
-        { prompt: "c ___ t", a: "a", accept: ["cat"], ex: "cat – con mèo" },
-        { prompt: "d ___ g", a: "o", accept: ["dog"], ex: "dog – con chó" },
-        { prompt: "p ___ n", a: "e", accept: ["pen"], ex: "pen – cây bút" },
-        { prompt: "f ___ sh", a: "i", accept: ["fish"], ex: "fish – con cá" },
+    { name: "Part II: Written exercises", hint: "Look at the picture and answer", groups: [
+      { title: "Exercise 1. Fill in the missing letter to make the correct word. (Fill in 1 letter)", kind: "fill", items: [
+        { prompt: "c ___ t", a: "a", accept: ["cat"], ex: "cat – a cat" },
+        { prompt: "d ___ g", a: "o", accept: ["dog"], ex: "dog – a dog" },
+        { prompt: "p ___ n", a: "e", accept: ["pen"], ex: "pen – a pen" },
+        { prompt: "f ___ sh", a: "i", accept: ["fish"], ex: "fish – a fish" },
         { prompt: "s ___ x", a: "i", accept: ["six"], ex: "six = 6" },
         { prompt: "t ___ n", a: "e", accept: ["ten"], ex: "ten = 10" }
       ]},
-      { title: "Bài 2. Đếm và viết số vào ô trống.", kind: "fill", items: [
+      { title: "Exercise 2. Count and write the number in the box.", kind: "fill", items: [
         { prompt: "🐱 🐱 → ___", a: "2", accept: ["two"] },
         { prompt: "🐟 🐟 🐟 → ___", a: "3", accept: ["three"] },
         { prompt: "✏️ ✏️ ✏️ ✏️ → ___", a: "4", accept: ["four"] },
         { prompt: "🍎 🍎 🍎 🍎 🍎 → ___", a: "5", accept: ["five"] }
       ]},
-      { title: "Bài 3. Nối số với chữ tương ứng.", kind: "match", items: [
+      { title: "Exercise 3. Match each number word with its number.", kind: "match", items: [
         { l: "three", r: "3" }, { l: "seven", r: "7" }, { l: "ten", r: "10" }
       ]},
-      { title: "Bài 4. Nhìn hình, viết tên màu bằng tiếng Anh (chữ cái đầu đã cho).", kind: "fill", items: [
-        { prompt: "🔴 r___", a: "ed", accept: ["red"], ex: "red – màu đỏ" },
-        { prompt: "🟢 g___", a: "reen", accept: ["green"], ex: "green – màu xanh lá" },
-        { prompt: "🟡 y___", a: "ellow", accept: ["yellow"], ex: "yellow – màu vàng" },
-        { prompt: "⚫ b___", a: "lack", accept: ["black"], ex: "black – màu đen" }
+      { title: "Exercise 4. Look at the picture and write the colour in English (first letter given).", kind: "fill", items: [
+        { prompt: "🔴 r___", a: "ed", accept: ["red"], ex: "red" },
+        { prompt: "🟢 g___", a: "reen", accept: ["green"], ex: "green" },
+        { prompt: "🟡 y___", a: "ellow", accept: ["yellow"], ex: "yellow" },
+        { prompt: "⚫ b___", a: "lack", accept: ["black"], ex: "black" }
       ]},
-      { title: "Bài 5. Nối từ tiếng Anh với nghĩa tiếng Việt.", kind: "match", items: [
-        { l: "Hello!", r: "xin chào", ex: "Hello! = Xin chào!" },
-        { l: "Goodbye!", r: "tạm biệt", ex: "Goodbye! = Tạm biệt!" },
-        { l: "Thank you!", r: "cảm ơn", ex: "Thank you! = Cảm ơn!" },
-        { l: "Sorry.", r: "xin lỗi", ex: "Sorry. = Xin lỗi." }
+      { title: "Exercise 5. Match each greeting with the correct reply.", kind: "match", items: [
+        { l: "Hello!", r: "Hi!", ex: "Hello! → Hi!" },
+        { l: "Goodbye!", r: "Bye!", ex: "Goodbye! → Bye!" },
+        { l: "Thank you!", r: "You’re welcome!", ex: "Thank you! → You’re welcome!" },
+        { l: "Sorry.", r: "That’s OK.", ex: "Sorry. → That’s OK." }
       ]}
     ]}
   ]
 },
 {
-  id: 2, title: "Đề 2", level: "Vừa", color: "#2b6cb0",
-  subtitle: "Câu hỏi – câu trả lời &amp; đồ dùng học tập",
-  desc: "Name / age / colour / how many, lệnh trong lớp, điền từ vào hội thoại.",
+  id: 2, title: "Test 2", level: "Medium", color: "#2b6cb0",
+  subtitle: "Questions – answers &amp; school things",
+  desc: "Name / age / colour / how many, classroom commands, filling in a dialogue.",
   parts: [
-    { name: "Phần I: Trắc nghiệm", hint: "Chọn 1 đáp án đúng", groups: [
+    { name: "Part I: Multiple choice", hint: "Choose 1 correct answer", groups: [
       { kind: "mc", items: [
-        { q: "“What’s your name?” – “_____”", opts: ["I’m fine.", "I’m Nam.", "It’s red.", "I’m six."], a: 1, ex: "Hỏi tên → trả lời tên: I’m Nam." },
-        { q: "“How old are you?” – “_____”", opts: ["I’m seven.", "I’m Nam.", "It’s a cat.", "Thank you."], a: 0, ex: "Hỏi tuổi → trả lời tuổi: I’m seven." },
-        { q: "“What’s this?” – “_____”", opts: ["It’s blue.", "I’m Mai.", "It’s a dog.", "I’m five."], a: 2, ex: "Hỏi “cái gì?” → It’s a dog." },
-        { q: "Đồ nào là con vật?", opts: ["ruler 📏", "duck 🦆", "cake 🎂", "chair 🪑"], a: 1, ex: "duck = con vịt" },
-        { q: "Có mấy con chim? 🐦 🐦 🐦 🐦", opts: ["three", "four", "five", "two"], a: 1, ex: "4 con chim = four" },
-        { q: "Từ nào là tên màu sắc?", opts: ["pen", "orange", "cat", "book"], a: 1, ex: "orange = màu cam" },
-        { q: "“Stand up, please!” có nghĩa là:", opts: ["Ngồi xuống", "Đứng lên", "Mở sách", "Đóng sách"], a: 1, ex: "Stand up = đứng lên" },
-        { q: "Câu “How many?” hỏi về:", opts: ["Tên", "Tuổi", "Màu sắc", "Số lượng"], a: 3, ex: "How many? = Bao nhiêu? (hỏi số lượng)" },
-        { q: "Từ nào đúng chính tả?", opts: ["pincel", "pencel", "pencil", "pensil"], a: 2, ex: "Đúng chính tả: pencil (bút chì)" },
-        { q: "(👨) “This is my _____”", opts: ["brother", "sister", "father", "mother"], a: 2, ex: "father = bố" }
+        { q: "“What’s your name?” – “_____”", opts: ["I’m fine.", "I’m Nam.", "It’s red.", "I’m six."], a: 1, ex: "Ask the name → answer with the name: I’m Nam." },
+        { q: "“How old are you?” – “_____”", opts: ["I’m seven.", "I’m Nam.", "It’s a cat.", "Thank you."], a: 0, ex: "Ask the age → answer with the age: I’m seven." },
+        { q: "“What’s this?” – “_____”", opts: ["It’s blue.", "I’m Mai.", "It’s a dog.", "I’m five."], a: 2, ex: "Ask “what is it?” → It’s a dog." },
+        { q: "Which one is an animal?", opts: ["ruler 📏", "duck 🦆", "cake 🎂", "chair 🪑"], a: 1, ex: "duck – a duck is an animal" },
+        { q: "How many birds are there? 🐦 🐦 🐦 🐦", opts: ["three", "four", "five", "two"], a: 1, ex: "4 birds = four" },
+        { q: "Which word is a colour?", opts: ["pen", "orange", "cat", "book"], a: 1, ex: "orange – a colour" },
+        { q: "“Stand up, please!” means:", opts: ["Sit down", "Stand up", "Open your book", "Close your book"], a: 1, ex: "Stand up – get on your feet" },
+        { q: "The question “How many?” asks about:", opts: ["Name", "Age", "Colour", "Quantity"], a: 3, ex: "How many? asks about quantity" },
+        { q: "Which spelling is correct?", opts: ["pincel", "pencel", "pencil", "pensil"], a: 2, ex: "The correct spelling is pencil" },
+        { q: "(👨) “This is my _____”", opts: ["brother", "sister", "father", "mother"], a: 2, ex: "father – dad" }
       ]}
     ]},
-    { name: "Phần II: Tự luận", hint: "Điền từ và nối câu", groups: [
-      { title: "Bài 1. Chọn từ trong ô để hoàn thành hội thoại.", kind: "fill", wide: true,
+    { name: "Part II: Written exercises", hint: "Fill in words and match sentences", groups: [
+      { title: "Exercise 1. Choose words from the box to complete the dialogue.", kind: "fill", wide: true,
         bank: "name · old · seven · fine", items: [
         { prompt: "A: Hello! What’s your ___? &nbsp; B: I’m Mai.<br>A: How ___ are you? &nbsp; B: I’m ___.<br>A: How are you? &nbsp; B: I’m ___.",
-          a: "name", answers: ["name", "old", "seven", "fine"], ex: "Thứ tự: name – old – seven – fine" }
+          a: "name", answers: ["name", "old", "seven", "fine"], ex: "In order: name – old – seven – fine" }
       ]},
-      { title: "Bài 2. Nối câu hỏi với câu trả lời phù hợp.", kind: "match", items: [
-        { l: "What’s your name?", r: "I’m Mai.", ex: "Hỏi tên → I’m Mai." },
-        { l: "How old are you?", r: "I’m six.", ex: "Hỏi tuổi → I’m six." },
-        { l: "What colour is it?", r: "It’s red.", ex: "Hỏi màu → It’s red." },
-        { l: "How many?", r: "Four.", ex: "Hỏi số lượng → Four." }
+      { title: "Exercise 2. Match each question with the correct answer.", kind: "match", items: [
+        { l: "What’s your name?", r: "I’m Mai.", ex: "Ask the name → I’m Mai." },
+        { l: "How old are you?", r: "I’m six.", ex: "Ask the age → I’m six." },
+        { l: "What colour is it?", r: "It’s red.", ex: "Ask the colour → It’s red." },
+        { l: "How many?", r: "Four.", ex: "Ask how many → Four." }
       ]},
-      { title: "Bài 3. Nhìn hình, viết từ (chữ cái đầu đã cho).", kind: "fill", items: [
-        { prompt: "🐱 c___", a: "at", accept: ["cat"], ex: "cat – con mèo" },
-        { prompt: "📏 r___", a: "uler", accept: ["ruler"], ex: "ruler – cái thước" },
-        { prompt: "🎒 b___", a: "ag", accept: ["bag"], ex: "bag – cái cặp" },
-        { prompt: "🚗 c___", a: "ar", accept: ["car"], ex: "car – ô tô" }
+      { title: "Exercise 3. Look at the picture and write the word (first letter given).", kind: "fill", items: [
+        { prompt: "🐱 c___", a: "at", accept: ["cat"], ex: "cat" },
+        { prompt: "📏 r___", a: "uler", accept: ["ruler"], ex: "ruler" },
+        { prompt: "🎒 b___", a: "ag", accept: ["bag"], ex: "bag" },
+        { prompt: "🚗 c___", a: "ar", accept: ["car"], ex: "car" }
       ]},
-      { title: "Bài 4. Đếm và viết bằng chữ (không viết số).", kind: "fill", items: [
+      { title: "Exercise 4. Count and write the number word (not the digit).", kind: "fill", items: [
         { prompt: "🐟 🐟 🐟 → ___", a: "three", accept: ["3"] },
         { prompt: "🍎 🍎 → ___", a: "two", accept: ["2"] },
         { prompt: "🐱 🐱 🐱 🐱 🐱 → ___", a: "five", accept: ["5"] },
         { prompt: "🐦 🐦 🐦 🐦 → ___", a: "four", accept: ["4"] }
       ]},
-      { title: "Bài 5. Khoanh từ đúng trong ngoặc.", kind: "mc", items: [
-        { q: "a. This is a cat / dog  🐕", opts: ["cat", "dog"], a: 1, ex: "🐕 là con chó – dog" },
-        { q: "b. It is red / blue  🔵", opts: ["red", "blue"], a: 1, ex: "🔵 màu xanh – blue" },
-        { q: "c. I have a pen / ruler  📏", opts: ["pen", "ruler"], a: 1, ex: "📏 là cái thước – ruler" },
-        { q: "d. Stand up / Sit down, please.  🪑", opts: ["Stand up", "Sit down"], a: 1, ex: "🪑 ngồi xuống – Sit down" }
+      { title: "Exercise 5. Circle the correct word in brackets.", kind: "mc", items: [
+        { q: "a. This is a cat / dog  🐕", opts: ["cat", "dog"], a: 1, ex: "🐕 is a dog" },
+        { q: "b. It is red / blue  🔵", opts: ["red", "blue"], a: 1, ex: "🔵 is blue" },
+        { q: "c. I have a pen / ruler  📏", opts: ["pen", "ruler"], a: 1, ex: "📏 is a ruler" },
+        { q: "d. Stand up / Sit down, please.  🪑", opts: ["Stand up", "Sit down"], a: 1, ex: "🪑 sit down" }
       ]},
-      { title: "Bài 6. Nối lệnh với nghĩa tiếng Việt.", kind: "match", items: [
-        { l: "Stand up!", r: "đứng lên", ex: "Stand up! = Đứng lên!" },
-        { l: "Sit down!", r: "ngồi xuống", ex: "Sit down! = Ngồi xuống!" },
-        { l: "Open your book!", r: "mở sách", ex: "Open your book! = Mở sách!" },
-        { l: "Close your book!", r: "đóng sách", ex: "Close your book! = Đóng sách!" }
+      { title: "Exercise 6. Match each classroom command with its picture.", kind: "match", items: [
+        { l: "Stand up!", r: "🧍", ex: "Stand up! → 🧍" },
+        { l: "Sit down!", r: "🪑", ex: "Sit down! → 🪑" },
+        { l: "Open your book!", r: "📖", ex: "Open your book! → 📖" },
+        { l: "Close your book!", r: "📕", ex: "Close your book! → 📕" }
       ]}
     ]}
   ]
 },
 {
-  id: 3, title: "Đề 3", level: "Khó", color: "#c05621",
-  subtitle: "Đánh vần, hội thoại &amp; đọc – hiểu",
-  desc: "Xếp chữ thành từ, hội thoại theo thứ tự, đúng/sai, viết tên màu.",
+  id: 3, title: "Test 3", level: "Hard", color: "#c05621",
+  subtitle: "Spelling, dialogue &amp; reading – comprehension",
+  desc: "Making words from letters, ordering a dialogue, true/false, writing colours.",
   parts: [
-    { name: "Phần I: Trắc nghiệm", hint: "Chọn 1 đáp án đúng", groups: [
+    { name: "Part I: Multiple choice", hint: "Choose 1 correct answer", groups: [
       { kind: "mc", items: [
-        { q: "“What colour is the banana?” – “_____”", opts: ["It’s yellow.", "It’s a banana.", "It’s three.", "I’m fine."], a: 0, ex: "Chuối màu vàng → It’s yellow." },
-        { q: "“Is it a cat?” – “Yes, _____”", opts: ["it is", "I am", "it’s", "is it"], a: 0, ex: "Đúng: Yes, it is." },
-        { q: "Câu nào đúng?", opts: ["I’m seven.", "I seven.", "My seven.", "Am seven."], a: 0, ex: "Đúng: I’m seven." },
-        { q: "Sắp xếp chữ cái k – i – t – e ta được từ:", opts: ["teik", "kite", "tiek", "keit"], a: 1, ex: "kite = con diều" },
-        { q: "Người ta dùng từ “Please” khi:", opts: ["Nhờ ai đó một cách lịch sự", "Nói tạm biệt", "Nói cảm ơn", "Đếm số"], a: 0, ex: "Please = làm ơn (lịch sự)" },
-        { q: "Đồ nào KHÔNG phải đồ dùng học tập?", opts: ["pencil ✏️", "ruler 📏", "cat 🐱", "bag 🎒"], a: 2, ex: "cat là con vật, không phải đồ dùng" },
-        { q: "“Show me your pencil.” có nghĩa là:", opts: ["Đưa bút chì cho cô/thầy xem", "Viết bằng bút chì", "Đọc bài", "Vẽ"], a: 0, ex: "Show me = đưa ra cho xem" },
-        { q: "Hai cộng bằng ba, tổng là?", opts: ["four", "five", "six", "seven"], a: 1, ex: "2 + 3 = 5 = five" },
-        { q: "Từ “brother” có nghĩa là:", opts: ["Chị gái", "Anh (em) trai", "Mẹ", "Bố"], a: 1, ex: "brother = anh/em trai" },
-        { q: "Từ nào đúng chính tả?", opts: ["ruller", "ruler", "rueller", "rulerr"], a: 1, ex: "Đúng chính tả: ruler" }
+        { q: "“What colour is the banana?” – “_____”", opts: ["It’s yellow.", "It’s a banana.", "It’s three.", "I’m fine."], a: 0, ex: "The banana is yellow → It’s yellow." },
+        { q: "“Is it a cat?” – “Yes, _____”", opts: ["it is", "I am", "it’s", "is it"], a: 0, ex: "Correct: Yes, it is." },
+        { q: "Which sentence is correct?", opts: ["I’m seven.", "I seven.", "My seven.", "Am seven."], a: 0, ex: "Correct: I’m seven." },
+        { q: "Put the letters k – i – t – e in order and you get:", opts: ["teik", "kite", "tiek", "keit"], a: 1, ex: "kite – a kite" },
+        { q: "We use the word “Please” when:", opts: ["Asking someone politely", "Saying goodbye", "Saying thank you", "Counting numbers"], a: 0, ex: "Please – a polite request" },
+        { q: "Which one is NOT a school thing?", opts: ["pencil ✏️", "ruler 📏", "cat 🐱", "bag 🎒"], a: 2, ex: "a cat is an animal, not a school thing" },
+        { q: "“Show me your pencil.” means:", opts: ["Show your pencil to the teacher", "Write with a pencil", "Read your lesson", "Draw"], a: 0, ex: "Show me – let me see" },
+        { q: "Two plus three. The sum is:", opts: ["four", "five", "six", "seven"], a: 1, ex: "2 + 3 = 5 = five" },
+        { q: "The word “brother” means:", opts: ["Sister", "Brother", "Mother", "Father"], a: 1, ex: "brother" },
+        { q: "Which spelling is correct?", opts: ["ruller", "ruler", "rueller", "rulerr"], a: 1, ex: "The correct spelling is ruler" }
       ]}
     ]},
-    { name: "Phần II: Tự luận", hint: "Xếp chữ, điền từ, đọc – hiểu", groups: [
-      { title: "Bài 1. Xếp lại thứ tự chữ cái để có từ đúng.", kind: "fill", items: [
-        { prompt: "t – a – c → ___", a: "cat", ex: "cat – con mèo" },
-        { prompt: "d – o – g → ___", a: "dog", ex: "dog – con chó" },
-        { prompt: "r – e – d → ___", a: "red", ex: "red – màu đỏ" },
-        { prompt: "b – o – o – k → ___", a: "book", ex: "book – cuốn sách" },
+    { name: "Part II: Written exercises", hint: "Ordering letters, filling in words, reading – comprehension", groups: [
+      { title: "Exercise 1. Put the letters in the right order to make the correct word.", kind: "fill", items: [
+        { prompt: "t – a – c → ___", a: "cat", ex: "cat" },
+        { prompt: "d – o – g → ___", a: "dog", ex: "dog" },
+        { prompt: "r – e – d → ___", a: "red", ex: "red" },
+        { prompt: "b – o – o – k → ___", a: "book", ex: "book" },
         { prompt: "f – i – v – e → ___", a: "five", ex: "five = 5" },
         { prompt: "s – i – x → ___", a: "six", ex: "six = 6" }
       ]},
-      { title: "Bài 2. Chọn từ trong ô để hoàn thành câu.", kind: "fill", wide: true,
+      { title: "Exercise 2. Choose words from the box to complete the sentences.", kind: "fill", wide: true,
         bank: "blue · father · pen · nine · birds", items: [
         { prompt: "a) This is my ___. 👨<br>b) What colour is it? It’s ___. 🔵<br>c) I have a ___. 🖊️<br>d) How old are you? I’m ___.<br>e) I see five ___. 🐦 🐦 🐦 🐦 🐦",
-          a: "father", answers: ["father", "blue", "pen", "nine", "birds"], ex: "Thứ tự: father – blue – pen – nine – birds" }
+          a: "father", answers: ["father", "blue", "pen", "nine", "birds"], ex: "In order: father – blue – pen – nine – birds" }
       ]},
-      { title: "Bài 3. Đọc và đánh số thứ tự các câu của cuộc hội thoại (1 → 4).", kind: "order", items: [
+      { title: "Exercise 3. Read and number the sentences of the dialogue in order (1 → 4).", kind: "order", items: [
         { t: "I’m seven.", n: 4 },
         { t: "Hello! What’s your name?", n: 1 },
         { t: "How old are you?", n: 3 },
         { t: "I’m Nam.", n: 2 }
       ]},
-      { title: "Bài 4. Đúng ghi Đ, sai ghi S (nhìn hình).", kind: "mc", items: [
-        { q: "a. It’s a cat.  🐱", opts: ["Đ", "S"], a: 0, ex: "Đúng – hình là con mèo" },
-        { q: "b. It’s blue.  🔴", opts: ["Đ", "S"], a: 1, ex: "Sai – 🔴 là màu đỏ (red)" },
-        { q: "c. It’s a dog.  🐕", opts: ["Đ", "S"], a: 0, ex: "Đúng – hình là con chó" },
-        { q: "d. This is my mother.  👨", opts: ["Đ", "S"], a: 1, ex: "Sai – 👨 là father (bố)" },
-        { q: "e. It’s yellow.  🟡", opts: ["Đ", "S"], a: 0, ex: "Đúng – 🟡 màu vàng" },
-        { q: "f. It’s green.  🟡", opts: ["Đ", "S"], a: 1, ex: "Sai – 🟡 là màu vàng (yellow)" }
+      { title: "Exercise 4. Write T for True, F for False (look at the picture).", kind: "mc", items: [
+        { q: "a. It’s a cat.  🐱", opts: ["T", "F"], a: 0, ex: "True – the picture is a cat" },
+        { q: "b. It’s blue.  🔴", opts: ["T", "F"], a: 1, ex: "False – 🔴 is red" },
+        { q: "c. It’s a dog.  🐕", opts: ["T", "F"], a: 0, ex: "True – the picture is a dog" },
+        { q: "d. This is my mother.  👨", opts: ["T", "F"], a: 1, ex: "False – 👨 is father" },
+        { q: "e. It’s yellow.  🟡", opts: ["T", "F"], a: 0, ex: "True – 🟡 is yellow" },
+        { q: "f. It’s green.  🟡", opts: ["T", "F"], a: 1, ex: "False – 🟡 is yellow" }
       ]},
-      { title: "Bài 5. Nhìn hình, viết tên màu bằng tiếng Anh (chữ cái đầu đã cho).", kind: "fill", items: [
-        { prompt: "🍎 r___", a: "ed", accept: ["red"], ex: "red – màu đỏ" },
-        { prompt: "🍌 y___", a: "ellow", accept: ["yellow"], ex: "yellow – màu vàng" },
-        { prompt: "🫐 b___", a: "lue", accept: ["blue"], ex: "blue – màu xanh dương" },
-        { prompt: "🥕 o___", a: "ange", accept: ["orange"], ex: "orange – màu cam" },
-        { prompt: "🍏 g___", a: "reen", accept: ["green"], ex: "green – màu xanh lá" }
+      { title: "Exercise 5. Look at the picture and write the colour in English (first letter given).", kind: "fill", items: [
+        { prompt: "🍎 r___", a: "ed", accept: ["red"], ex: "red" },
+        { prompt: "🍌 y___", a: "ellow", accept: ["yellow"], ex: "yellow" },
+        { prompt: "🫐 b___", a: "lue", accept: ["blue"], ex: "blue" },
+        { prompt: "🥕 o___", a: "ange", accept: ["orange"], ex: "orange" },
+        { prompt: "🍏 g___", a: "reen", accept: ["green"], ex: "green" }
       ]}
     ]}
   ]
 },
 {
-  id: 4, title: "Đề 4", level: "Nâng cao", color: "#6b46c1",
-  subtitle: "Hội thoại, đọc – hiểu &amp; viết câu",
-  desc: "Xếp hội thoại, viết câu từ từ khóa, đọc thẻ thông tin, từ vựng mở rộng.",
+  id: 4, title: "Test 4", level: "Advanced", color: "#6b46c1",
+  subtitle: "Dialogue, reading – comprehension &amp; sentence writing",
+  desc: "Ordering a dialogue, writing sentences from key words, reading an info card, wider vocabulary.",
   parts: [
-    { name: "Phần I: Trắc nghiệm", hint: "Chọn 1 đáp án đúng", groups: [
+    { name: "Part I: Multiple choice", hint: "Choose 1 correct answer", groups: [
       { kind: "mc", items: [
-        { q: "Câu nào được nói ĐẦU TIÊN trong một cuộc hội thoại?", opts: ["I’m Nam.", "Hello!", "Goodbye!", "Thank you!"], a: 1, ex: "Hello! mở đầu cuộc hội thoại" },
-        { q: "Sau câu “What’s your name?” – “I’m Mai.”, ta hỏi tiếp:", opts: ["How old are you?", "What colour is it?", "How many?", "Is it a cat?"], a: 0, ex: "Hỏi tiếp về tuổi: How old are you?" },
-        { q: "Từ nào KHÔNG đúng chính tả?", opts: ["six", "sevn", "seven", "eight"], a: 1, ex: "sevn sai – đúng là seven" },
-        { q: "Câu hỏi nào dùng để hỏi về MÀU SẮC?", opts: ["How many?", "What colour is it?", "What’s your name?", "How old are you?"], a: 1, ex: "What colour is it? = Cái gì màu gì?" },
-        { q: "“How many pencils?” (✏️ ✏️ ✏️ ✏️) – “_____”", opts: ["four pencils", "four pen", "four books", "three pencils"], a: 0, ex: "4 bút chì = four pencils" },
-        { q: "Câu “It’s orange.” là câu trả lời cho câu hỏi nào?", opts: ["What’s this?", "What colour is it?", "How many?", "How old are you?"], a: 1, ex: "It’s orange. trả lời cho What colour is it?" },
-        { q: "Câu nào đúng?", opts: ["It’s a bird.", "It a bird.", "Is bird.", "A bird it’s."], a: 0, ex: "Đúng: It’s a bird." },
-        { q: "Câu “Sit down!” trái ngược với câu nào?", opts: ["stand up", "open", "close", "look"], a: 0, ex: "Sit down (ngồi xuống) ↔ stand up (đứng lên)" },
-        { q: "Từ “my sister” có nghĩa là:", opts: ["Mẹ tôi", "Chị (em) gái tôi", "Bố tôi", "Ông tôi"], a: 1, ex: "sister = chị/em gái" },
-        { q: "Từ nào KHÁC LOẠI với các từ còn lại?", opts: ["cat", "dog", "red", "fish"], a: 2, ex: "red là màu; cat, dog, fish đều là con vật" }
+        { q: "Which sentence is said FIRST in a dialogue?", opts: ["I’m Nam.", "Hello!", "Goodbye!", "Thank you!"], a: 1, ex: "Hello! starts a dialogue" },
+        { q: "After “What’s your name?” – “I’m Mai.”, what do we ask next?", opts: ["How old are you?", "What colour is it?", "How many?", "Is it a cat?"], a: 0, ex: "Next we ask about age: How old are you?" },
+        { q: "Which word is NOT spelled correctly?", opts: ["six", "sevn", "seven", "eight"], a: 1, ex: "sevn is wrong – the correct spelling is seven" },
+        { q: "Which question asks about COLOUR?", opts: ["How many?", "What colour is it?", "What’s your name?", "How old are you?"], a: 1, ex: "What colour is it? asks about colour" },
+        { q: "“How many pencils?” (✏️ ✏️ ✏️ ✏️) – “_____”", opts: ["four pencils", "four pen", "four books", "three pencils"], a: 0, ex: "4 pencils = four pencils" },
+        { q: "The sentence “It’s orange.” is the answer to which question?", opts: ["What’s this?", "What colour is it?", "How many?", "How old are you?"], a: 1, ex: "It’s orange. answers What colour is it?" },
+        { q: "Which sentence is correct?", opts: ["It’s a bird.", "It a bird.", "Is bird.", "A bird it’s."], a: 0, ex: "Correct: It’s a bird." },
+        { q: "“Sit down!” is the opposite of which command?", opts: ["stand up", "open", "close", "look"], a: 0, ex: "Sit down ↔ stand up" },
+        { q: "The words “my sister” mean:", opts: ["My mother", "My sister", "My father", "My grandfather"], a: 1, ex: "sister" },
+        { q: "Which word does NOT belong with the others?", opts: ["cat", "dog", "red", "fish"], a: 2, ex: "red is a colour; cat, dog, fish are animals" }
       ]}
     ]},
-    { name: "Phần II: Tự luận", hint: "Xếp hội thoại, viết câu, đọc – hiểu", groups: [
-      { title: "Bài 1. Đánh số 1 → 4 cho các câu của cuộc hội thoại (theo đúng thứ tự).", kind: "order", items: [
+    { name: "Part II: Written exercises", hint: "Ordering a dialogue, writing sentences, reading – comprehension", groups: [
+      { title: "Exercise 1. Number the sentences of the dialogue 1 → 4 (in the correct order).", kind: "order", items: [
         { t: "I’m seven.", n: 4 },
         { t: "Hello! What’s your name?", n: 1 },
         { t: "How old are you?", n: 3 },
         { t: "I’m Nam.", n: 2 }
       ]},
-      { title: "Bài 2. Xếp lại từ để có câu đúng.", kind: "fill", items: [
-        { prompt: "is / This / my / father → ___", a: "This is my father", ex: "This is my father. – Đây là bố tôi." },
-        { prompt: "name / your / What’s → ___", a: "What’s your name", ex: "What’s your name? – Bạn tên gì?" },
-        { prompt: "old / are / you / How → ___", a: "How old are you", ex: "How old are you? – Bạn bao nhiêu tuổi?" },
-        { prompt: "colour / it / is / What → ___", a: "What colour is it", ex: "What colour is it? – Nó màu gì?" }
+      { title: "Exercise 2. Put the words in order to make correct sentences.", kind: "fill", items: [
+        { prompt: "is / This / my / father → ___", a: "This is my father", ex: "This is my father." },
+        { prompt: "name / your / What’s → ___", a: "What’s your name", ex: "What’s your name?" },
+        { prompt: "old / are / you / How → ___", a: "How old are you", ex: "How old are you?" },
+        { prompt: "colour / it / is / What → ___", a: "What colour is it", ex: "What colour is it?" }
       ]},
-      { title: "Bài 3. Đọc thẻ thông tin, đúng ghi Đ, sai ghi S.", kind: "mc", wide: true, bank: "Name: Nam · Age: 7", items: [
-        { q: "a. His name is Nam.", opts: ["Đ", "S"], a: 0, ex: "Thẻ ghi Name: Nam → đúng" },
-        { q: "b. He is six.", opts: ["Đ", "S"], a: 1, ex: "Thẻ ghi Age: 7 → sai" },
-        { q: "c. He is seven.", opts: ["Đ", "S"], a: 0, ex: "Thẻ ghi Age: 7 → đúng" },
-        { q: "d. His name is Mai.", opts: ["Đ", "S"], a: 1, ex: "Thẻ ghi Name: Nam → sai" }
+      { title: "Exercise 3. Read the information card. Write T for True, F for False.", kind: "mc", wide: true, bank: "Name: Nam · Age: 7", items: [
+        { q: "a. His name is Nam.", opts: ["T", "F"], a: 0, ex: "The card says Name: Nam → true" },
+        { q: "b. He is six.", opts: ["T", "F"], a: 1, ex: "The card says Age: 7 → false" },
+        { q: "c. He is seven.", opts: ["T", "F"], a: 0, ex: "The card says Age: 7 → true" },
+        { q: "d. His name is Mai.", opts: ["T", "F"], a: 1, ex: "The card says Name: Nam → false" }
       ]},
-      { title: "Bài 4. Nhìn hình, viết từ (chữ cái đầu đã cho).", kind: "fill", items: [
-        { prompt: "👀 e___", a: "yes", accept: ["eyes"], ex: "eyes – đôi mắt" },
-        { prompt: "👃 n___", a: "ose", accept: ["nose"], ex: "nose – cái mũi" },
-        { prompt: "🦆 d___", a: "uck", accept: ["duck"], ex: "duck – con vịt" },
-        { prompt: "🐵 m___", a: "onkey", accept: ["monkey"], ex: "monkey – con khỉ" },
-        { prompt: "🐘 e___", a: "lephant", accept: ["elephant"], ex: "elephant – con voi" }
+      { title: "Exercise 4. Look at the picture and write the word (first letter given).", kind: "fill", items: [
+        { prompt: "👀 e___", a: "yes", accept: ["eyes"], ex: "eyes" },
+        { prompt: "👃 n___", a: "ose", accept: ["nose"], ex: "nose" },
+        { prompt: "🦆 d___", a: "uck", accept: ["duck"], ex: "duck" },
+        { prompt: "🐵 m___", a: "onkey", accept: ["monkey"], ex: "monkey" },
+        { prompt: "🐘 e___", a: "lephant", accept: ["elephant"], ex: "elephant" }
       ]},
-      { title: "Bài 5. Chọn từ trong ô để hoàn thành hội thoại.", kind: "fill", wide: true,
+      { title: "Exercise 5. Choose words from the box to complete the dialogue.", kind: "fill", wide: true,
         bank: "name · fine · old · bye", items: [
         { prompt: "A: Hi! What’s your ___? &nbsp; B: I’m Mai.<br>A: How are you? &nbsp; B: I’m ___.<br>A: How ___ are you? &nbsp; B: I’m seven.<br>A: Goodbye! &nbsp; B: ___!",
-          a: "name", answers: ["name", "fine", "old", "bye"], ex: "Thứ tự: name – fine – old – bye" }
+          a: "name", answers: ["name", "fine", "old", "bye"], ex: "In order: name – fine – old – bye" }
       ]}
     ]}
   ]
@@ -656,35 +672,132 @@ function show(view) {
 }
 function newId() { return "u" + (state.uid++); }
 
+/* ================= QUẢN LÝ BÀI TẬP THEO KỲ HỌC ================= */
+const KY_LIST = [
+  { id: "hk1", label: "Semester I" },
+  { id: "gk1", label: "Midterm I" },
+  { id: "hk2", label: "Semester II" },
+  { id: "gk2", label: "Midterm II" }
+];
+/* Kỳ học tự chọn theo thời gian THỰC TẾ – chỉ dùng khi bé chưa tự bấm chọn kỳ nào.
+   Niên học VN: HK1 từ 1/8 (năm T-1) tới 31/1 (năm T); HK2 từ 1/2 tới 31/7 (năm T).
+   Trong mỗi học kỳ: tháng đầu → Giữa kỳ, giữa kỳ → Học kỳ, cuối kỳ → Giữa kỳ II (dự phòng). */
+function kyCurrentId(now) {
+  const d = now || new Date();
+  const m = d.getMonth() + 1, day = d.getDate(), y = d.getFullYear();
+  const ymd = y * 10000 + m * 100 + day;
+  const at = (yy, mm, dd) => yy * 10000 + mm * 100 + dd;
+  const schoolStart = m >= 8 ? y : y - 1;           // năm bắt đầu niên học
+  if (ymd >= at(schoolStart, 8, 1) && ymd < at(schoolStart + 1, 2, 1)) {
+    // Học kỳ I: 1/8 → 31/1
+    if (ymd < at(schoolStart, 11, 1)) return "gk1";  // tháng 8–10: ôn giữa kỳ I
+    return "hk1";
+  }
+  // Học kỳ II: 1/2 → 31/7
+  const s2 = ymd >= at(y, 2, 1) && ymd < at(y, 8, 1) ? y : schoolStart + 1;
+  if (ymd < at(s2, 5, 1)) return "gk2";              // tháng 2–4: ôn giữa kỳ II
+  return "hk2";
+}
+const KY_SUBJECT = "anh";
+const KY_STORE_KEY = "win-ky-hoc";
+let kyManageOpen = false;
+function kyReadAll() { try { return JSON.parse(localStorage.getItem(KY_STORE_KEY)) || {}; } catch (e) { return {}; } }
+function kyWriteAll(o) { try { localStorage.setItem(KY_STORE_KEY, JSON.stringify(o)); } catch (e) {} }
+function kyMapOf(defs) {
+  const all = kyReadAll();
+  const sub = all[KY_SUBJECT] || (all[KY_SUBJECT] = {});
+  let changed = false;
+  for (const k in defs) if (!sub[k]) { sub[k] = defs[k]; changed = true; }
+  if (changed) kyWriteAll(all);
+  return sub;
+}
+function kyLabel(id) { const p = KY_LIST.find(x => x.id === id); return p ? p.label : KY_LIST[0].label; }
+function kyFilterSet(v) { try { localStorage.setItem("win-ky-loc:" + KY_SUBJECT, v); } catch (e) {} }
+let kyUrlApplied = false;
+function kyFilterGet() {
+  if (!kyUrlApplied) {
+    kyUrlApplied = true; // chỉ áp ?ky= một lần lúc mở trang, để bấm chip khác đổi được lọc
+    try {
+      const q = new URLSearchParams(location.search).get("ky");
+      if (q && (q === "all" || KY_LIST.some(p => p.id === q))) { kyFilterSet(q); return q; }
+    } catch (e) {}
+  }
+  try { return localStorage.getItem("win-ky-loc:" + KY_SUBJECT) || kyCurrentId(); } catch (e) { return kyCurrentId(); }
+}
+function kyBarHtml(counts, filter) {
+  const chips = [{ id: "all", label: "All" }].concat(KY_LIST).map(p =>
+    `<button type="button" class="ky-chip${filter === p.id ? " on" : ""}" data-ky="${p.id}">${p.label} (${p.id === "all" ? counts.all : counts[p.id]})</button>`).join("");
+  return `<div class="ky-bar"><span class="ky-title">🗓️ Semester:</span>${chips}
+    <button type="button" class="ky-manage${kyManageOpen ? " on" : ""}" id="kyManageBtn">⚙️ ${kyManageOpen ? "Close" : "Manage"}</button></div>`;
+}
+function kyManageHtml(exams, sub) {
+  if (!kyManageOpen) return "";
+  const rows = exams.map(ex => `
+    <div class="ky-row"><span>${esc(ex.title)} – ${esc(ex.level)}</span>
+      <select data-ky-id="${ex.id}" aria-label="Semester of ${esc(ex.title)}">${KY_LIST.map(p =>
+        `<option value="${p.id}"${sub[ex.id] === p.id ? " selected" : ""}>${p.label}</option>`).join("")}</select>
+    </div>`).join("");
+  return `<div class="ky-box"><b>⚙️ Assign tests to a semester</b> – choose a semester for each test; saved automatically.${rows}
+    <button type="button" class="ky-done" id="kyDoneBtn">Done</button></div>`;
+}
+function kyBind(root, rerender) {
+  root.querySelectorAll(".ky-chip").forEach(b => b.addEventListener("click", () => { kyFilterSet(b.dataset.ky); rerender(); }));
+  const mb = root.querySelector("#kyManageBtn");
+  if (mb) mb.addEventListener("click", () => { kyManageOpen = !kyManageOpen; rerender(); });
+  const db = root.querySelector("#kyDoneBtn");
+  if (db) db.addEventListener("click", () => { kyManageOpen = false; rerender(); });
+  root.querySelectorAll("select[data-ky-id]").forEach(sel => sel.addEventListener("change", () => {
+    const all = kyReadAll();
+    const m = all[KY_SUBJECT] || (all[KY_SUBJECT] = {});
+    m[sel.dataset.kyId] = sel.value;
+    kyWriteAll(all);
+    rerender();
+  }));
+}
+
 /* ================= TRANG CHỌN ĐỀ ================= */
 function renderHome() {
   const best = loadBest();
-  const cards = EXAMS.map(ex => {
+  const defs = {};
+  EXAMS.forEach(ex => { defs[ex.id] = "hk1"; });
+  const sub = kyMapOf(defs);
+  const kyOf = ex => sub[ex.id] || "hk1";
+  const filter = kyFilterGet();
+  const counts = { all: EXAMS.length };
+  KY_LIST.forEach(p => { counts[p.id] = EXAMS.filter(ex => kyOf(ex) === p.id).length; });
+  const shown = EXAMS.filter(ex => filter === "all" || kyOf(ex) === filter);
+  const cards = shown.map(ex => {
     const b = best[ex.id];
     const bestHtml = b
-      ? `<div class="best">🏆 Điểm tốt nhất: <b>${b.correct}/${b.total}</b> (${b.pct}%)</div>`
-      : `<div class="best none">Chưa làm bài lần nào</div>`;
+      ? `<div class="best">🏆 Best score: <b>${b.correct}/${b.total}</b> (${b.pct}%)</div>`
+      : `<div class="best none">No attempts yet</div>`;
     return `
       <button class="exam-card" data-exam="${ex.id}">
         <div class="row1"><h2>${esc(ex.title)}</h2><span class="lvl" style="background:${ex.color}">${esc(ex.level)}</span></div>
+        <span class="ky-badge">🗓️ ${kyLabel(kyOf(ex))}</span>
         <p><b>${ex.subtitle}</b></p>
         <p>${esc(ex.desc)}</p>
         ${bestHtml}
       </button>`;
   }).join("");
+  const empty = shown.length ? "" :
+    `<div class="ky-empty">🗓️ No tests in this semester yet. Tap <b>⚙️ Manage</b> to assign a test to this semester!</div>`;
   $("#view-home").innerHTML = `
     <div class="hero">
-      <h1>📝 Làm bài kiểm tra Tiếng Anh lớp 1</h1>
-      <p>Ôn tập học kỳ I – Dành cho Khải Anh luyện tập trước kỳ kiểm tra</p>
+      <h1>📝 Grade 1 English Practice Test</h1>
+      <p>Midterm review – Made for Khải Anh to practise before the test</p>
     </div>
     <div class="howto">
-      <b>Cách làm:</b> Chọn một đề → làm bài trên màn hình → bấm <b>✅ Nộp bài</b> → xem điểm số ngay,
-      đối chiếu <b>đáp án đúng</b> và <b>giải thích</b> để nhớ bài. Làm lại bao nhiêu lần cũng được!
+      <b>How to do it:</b> Pick a test → answer on screen → tap <b>✅ Submit</b> → see your score right away,
+      check the <b>correct answers</b> and <b>explanations</b> to remember the lesson. You can do it again as many times as you like!
     </div>
-    <div class="exam-grid">${cards}</div>`;
+    ${kyBarHtml(counts, filter)}
+    ${kyManageHtml(EXAMS, sub)}
+    <div class="exam-grid">${cards}</div>${empty}`;
   $("#view-home").querySelectorAll(".exam-card").forEach(btn => {
     btn.addEventListener("click", () => startExam(Number(btn.dataset.exam)));
   });
+  kyBind($("#view-home"), renderHome);
 }
 
 /* ================= RENDER ĐỀ LÀM BÀI ================= */
@@ -714,7 +827,7 @@ function renderExam() {
     <form id="examForm" onsubmit="return false">${partsHtml}</form>
     <div class="submit-bar">
       <span class="remain" id="remainText"></span>
-      <button type="button" class="btn big" id="btnSubmit" style="background:${ex.color}">✅ Nộp bài</button>
+      <button type="button" class="btn big" id="btnSubmit" style="background:${ex.color}">✅ Submit</button>
     </div>`;
 
   $("#btnSubmit").addEventListener("click", submitExam);
@@ -725,7 +838,7 @@ function renderExam() {
 }
 
 function renderGroup(g, pi) {
-  const bank = g.bank ? `<div class="bank">Ô từ: ${esc(g.bank)}</div>` : "";
+  const bank = g.bank ? `<div class="bank">Word bank: ${esc(g.bank)}</div>` : "";
   let body = "";
   if (g.kind === "mc") body = renderMc(g, pi);
   else if (g.kind === "fill") body = renderFill(g, pi);
@@ -781,7 +894,7 @@ function renderMatch(g, pi) {
     const id = newId();
     state.units.push({ id, type: "match", correct: p.r, label: p.l, ex: p.ex, part: pi });
     return `<div class="mrow"><span class="mlabel">${esc(p.l)}</span><span class="dot"></span>
-      <select id="${id}" class="msel"><option value="">— Chọn —</option>${options}</select></div>`;
+      <select id="${id}" class="msel"><option value="">— Choose —</option>${options}</select></div>`;
   }).join("");
 }
 
@@ -809,7 +922,7 @@ function updateProgress() {
   pt.textContent = `${done}/${total}`;
   $("#progBar").style.width = (total ? (done / total) * 100 : 0) + "%";
   const remain = total - done;
-  $("#remainText").textContent = remain === 0 ? "🎉 Đã làm đủ tất cả câu!" : `Còn ${remain} câu chưa làm`;
+  $("#remainText").textContent = remain === 0 ? "🎉 You have answered everything!" : `${remain} question(s) left`;
 }
 
 /* ================= CHẤM ĐIỂM ================= */
@@ -839,7 +952,7 @@ function gradeUnit(u) {
   return false;
 }
 function optText(u, i) {
-  const isTF = u.opts.length === 2 && u.opts[0] === "Đ" && u.opts[1] === "S";
+  const isTF = u.opts.length === 2 && u.opts[0] === "T" && u.opts[1] === "F";
   return (isTF ? "" : String.fromCharCode(65 + i) + ". ") + u.opts[i];
 }
 function userAnswer(u) {
@@ -878,7 +991,7 @@ function correctAnswerHtml(u) {
 }
 function labelHtml(u) {
   if (u.type === "fill") {
-    if (u.multi) return `${u.prompt} <span class="slot">· Ô ${u.slot}/${u.total}</span>`;
+    if (u.multi) return `${u.prompt} <span class="slot">· Blank ${u.slot}/${u.total}</span>`;
     return esc(u.prompt);
   }
   if (u.type === "mc") return esc(u.label);
@@ -888,8 +1001,8 @@ function labelHtml(u) {
 }
 
 function askConfirm(msg, yesLabel, noLabel) {
-  yesLabel = yesLabel || "Nộp bài";
-  noLabel = noLabel || "Làm tiếp";
+  yesLabel = yesLabel || "Submit";
+  noLabel = noLabel || "Keep working";
   return new Promise(function (resolve) {
     var ov = document.createElement("div");
     ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;font-family:Arial,sans-serif";
@@ -920,7 +1033,7 @@ async function submitExam() {
   const total = state.units.length;
   const unanswered = state.units.filter(u => !isAnswered(u)).length;
   if (unanswered > 0) {
-    const ok = await askConfirm(`Còn ${unanswered} câu chưa làm. Bạn vẫn muốn nộp bài không?`);
+    const ok = await askConfirm(`You still have ${unanswered} unanswered question(s). Do you want to submit anyway?`);
     if (!ok) return;
   }
   const results = state.units.map(u => ({ u, ok: gradeUnit(u) }));
@@ -934,7 +1047,7 @@ async function submitExam() {
     best[state.exam.id] = { correct, total, pct, at: new Date().toISOString().slice(0, 10) };
     saveBest(best);
   }
-  logStudy({ app: "anh", testId: String(state.exam.id), title: "Tiếng Anh – " + state.exam.title + " (" + state.exam.level + ")", score: correct, max: total, correct, total, time: new Date().toISOString() });
+  logStudy({ app: "anh", testId: String(state.exam.id), title: "English – " + state.exam.title + " (" + state.exam.level + ")", score: correct, max: total, correct, total, time: new Date().toISOString() });
   WinCloud.schedule();
 
   renderResult(results, correct, total, pct);
@@ -944,10 +1057,10 @@ async function submitExam() {
 function renderResult(results, correct, total, pct) {
   const ex = state.exam;
   let color, emoji, msg;
-  if (pct >= 90) { color = "#2f855a"; emoji = "🌟"; msg = "Xuất sắc! Bạn đã nhớ bài rất tốt, sẵn sàng cho kỳ kiểm tra!"; }
-  else if (pct >= 75) { color = "#3182ce"; emoji = "👏"; msg = "Giỏi lắm! Xem lại vài câu bên dưới là hoàn hảo."; }
-  else if (pct >= 50) { color = "#d69e2e"; emoji = "💪"; msg = "Khá tốt! Hãy xem kỹ phần đáp án sai và làm lại nhé."; }
-  else { color = "#c05621"; emoji = "🌱"; msg = "Cố gắng lên! Đọc kỹ đáp án đúng bên dưới, rồi làm lại đề này."; }
+  if (pct >= 90) { color = "#2f855a"; emoji = "🌟"; msg = "Excellent! You remember the lesson very well – you are ready for the test!"; }
+  else if (pct >= 75) { color = "#3182ce"; emoji = "👏"; msg = "Great job! Review the few wrong answers below and you are perfect."; }
+  else if (pct >= 50) { color = "#d69e2e"; emoji = "💪"; msg = "Not bad! Look carefully at the wrong answers and try again."; }
+  else { color = "#c05621"; emoji = "🌱"; msg = "Keep trying! Read the correct answers below, then do this test again."; }
 
   const partStats = ex.parts.map((p, pi) => {
     const rs = results.filter(r => r.u.part === pi);
@@ -959,15 +1072,15 @@ function renderResult(results, correct, total, pct) {
     const u = r.u;
     const ua = userAnswer(u);
     const okHtml = r.ok === true
-      ? `<div>Bạn trả lời: <b class="c">${ua}</b></div>`
-      : `<div>Bạn trả lời: <b class="u">${ua}</b></div>
-         <div>Đáp án đúng: <b class="c">${correctAnswerHtml(u)}</b></div>`;
+      ? `<div>Your answer: <b class="c">${ua}</b></div>`
+      : `<div>Your answer: <b class="u">${ua}</b></div>
+         <div>Correct answer: <b class="c">${correctAnswerHtml(u)}</b></div>`;
     const exLine = u.ex
       ? `<div class="ex">💡 ${esc(u.ex)}</div>`
       : (u.groupEx && r.ok !== true ? `<div class="ex">💡 ${esc(u.groupEx)}</div>` : "");
     return `
       <div class="rev ${r.ok === true ? "ok" : "bad"}">
-        <div class="rev-head"><span class="mark">${r.ok === true ? "✅" : "❌"}</span><span class="lbl">Câu ${i + 1}: ${labelHtml(u)}</span></div>
+        <div class="rev-head"><span class="mark">${r.ok === true ? "✅" : "❌"}</span><span class="lbl">Question ${i + 1}: ${labelHtml(u)}</span></div>
         <div class="rev-answers">${okHtml}${exLine}</div>
       </div>`;
   }).join("");
@@ -976,17 +1089,17 @@ function renderResult(results, correct, total, pct) {
     <div class="score-card">
       <div class="score-circle" style="background:${color}; color:${color}">
         <span class="pct" style="color:#fff">${pct}%</span>
-        <span class="frac" style="color:#fff">${correct}/${total} câu đúng</span>
+        <span class="frac" style="color:#fff">${correct}/${total} correct</span>
       </div>
       <h2>${emoji} ${esc(ex.title)} – ${esc(ex.level)}</h2>
       <div class="msg">${msg}</div>
       <div class="part-stats">${partStats}</div>
       <div class="result-actions">
-        <button class="btn" style="background:${ex.color}" id="btnRetry">🔁 Làm lại đề này</button>
-        <button class="btn ghost" id="btnHome">🏠 Chọn đề khác</button>
+        <button class="btn" style="background:${ex.color}" id="btnRetry">🔁 Do this test again</button>
+        <button class="btn ghost" id="btnHome">🏠 Choose another test</button>
       </div>
     </div>
-    <h3 class="review-title">📖 Đáp án chi tiết – ôn lại để nắm bài</h3>
+    <h3 class="review-title">📖 Detailed answers – review them to remember</h3>
     ${review}`;
 
   $("#btnRetry").addEventListener("click", () => startExam(ex.id));
@@ -997,7 +1110,7 @@ function renderResult(results, correct, total, pct) {
 $("#btnNavHome").addEventListener("click", async () => {
   if (!$("#view-exam").hidden) {
     const unanswered = state.units.filter(u => !isAnswered(u)).length;
-    if (unanswered > 0 && !(await askConfirm("Bạn đang làm dở bài. Rời đi sẽ mất bài làm. Bạn có chắc không?", "Rời đi", "Ở lại làm bài"))) return;
+    if (unanswered > 0 && !(await askConfirm("You are in the middle of a test. If you leave, your answers will be lost. Are you sure?", "Leave", "Stay and finish"))) return;
   }
   renderHome();
   show("home");
