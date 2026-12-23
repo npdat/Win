@@ -86,6 +86,14 @@
   .empty { background: #fff; border: 2px dashed var(--line); border-radius: 16px; padding: 26px; text-align: center; color: var(--muted); }
   .empty b { color: var(--ink); }
 
+  .cloud-box { background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(0,0,0,.06); font-size: 15px; }
+  .cloud-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .cloud-code { font-family: ui-monospace, Menlo, Consolas, monospace; background: #f7fafc; border: 1.5px dashed var(--line); border-radius: 8px; padding: 4px 10px; font-weight: 700; letter-spacing: .5px; }
+  .cloud-input { flex: 1; min-width: 200px; padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; font-size: 15px; font-family: inherit; }
+  .cloud-status { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+  .cloud-status.ok { color: var(--green); }
+  .cloud-status.err { color: var(--red); }
+
   .tools { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
   .btn {
     font-family: inherit; font-size: 15px; cursor: pointer; border-radius: 999px;
@@ -126,6 +134,9 @@
 
   <h2 class="sec">🕒 Lịch sử làm bài gần đây</h2>
   <div id="history"></div>
+
+  <h2 class="sec">☁ Lưu trữ online (miễn phí, không cần tài khoản)</h2>
+  <div id="cloudBox" class="cloud-box"></div>
 
   <div class="tools">
     <button class="btn" id="btnExport">⬇ Tải dữ liệu học tập (.json)</button>
@@ -172,6 +183,160 @@ function storageAvailable() {
   try { localStorage.setItem("__probe__", "1"); localStorage.removeItem("__probe__"); return true; }
   catch (e) { return false; }
 }
+
+/* ===================== ☁ LƯU TRỮ ONLINE (textdb.online) =====================
+   textdb.online là dịch vụ lưu JSON miễn phí, không cần tài khoản.
+   Mọi máy nhập cùng MÃ LƯU TRỮ sẽ đọc/ghi chung một bản dữ liệu
+   (lịch sử làm bài + điểm tốt nhất của cả 3 môn). Dữ liệu vẫn lưu trên máy
+   trước; đồng bộ online chỉ GỘP (bỏ trùng, giữ điểm cao nhất), không ghi đè. */
+window.WinCloud = (function () {
+  const API = "https://textdb.online";
+  const CODE_KEY = "win-hoc-tap:ma-luu-tru";
+  const OLD_CODE_KEY = "khai-anh-doc-hieu-sync-ma";
+  const KEYS = ["win-hoc-tap:lich-su", "ot1-best", "khaiAnh.anh.best", "khai-anh-doc-hieu-diem", "khai-anh-doc-hieu-lich-su"];
+  const CAPS = { "win-hoc-tap:lich-su": 500, "khai-anh-doc-hieu-lich-su": 200 };
+  const LIMIT = 180000; // textdb.online chỉ nhận 200.000 ký tự mỗi bản ghi
+  let timer = null, busy = false, queued = null, st = { st: "off" }, watchers = [];
+
+  function code() {
+    try { return localStorage.getItem(CODE_KEY) || localStorage.getItem(OLD_CODE_KEY) || ""; }
+    catch (e) { return ""; }
+  }
+  function setCode(v) {
+    try {
+      localStorage.removeItem(OLD_CODE_KEY);
+      if (v) localStorage.setItem(CODE_KEY, v); else localStorage.removeItem(CODE_KEY);
+    } catch (e) {}
+    setSt({ st: code() ? "idle" : "off" });
+  }
+  function makeCode() { return "win-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+
+  function readLocal() {
+    const out = {};
+    KEYS.forEach(k => { try { const raw = localStorage.getItem(k); if (raw) out[k] = JSON.parse(raw); } catch (e) {} });
+    return out;
+  }
+  function applyLocal(doc) {
+    KEYS.forEach(k => {
+      if (!(k in doc) || doc[k] === undefined) return;
+      try { localStorage.setItem(k, JSON.stringify(doc[k])); } catch (e) {}
+    });
+  }
+  const isObj = v => v && typeof v === "object" && !Array.isArray(v);
+  function mergeArr(a, b) {
+    const seen = {}, out = [];
+    (a || []).concat(b || []).forEach(x => {
+      let k; try { k = JSON.stringify(x); } catch (e) { return; }
+      if (seen[k]) return;
+      seen[k] = 1; out.push(x);
+    });
+    out.sort((x, y) => new Date((y && y.time) || 0) - new Date((x && x.time) || 0));
+    return out;
+  }
+  function mergeVal(a, b) {
+    if (Array.isArray(a) || Array.isArray(b)) return mergeArr(Array.isArray(a) ? a : [], Array.isArray(b) ? b : []);
+    if (isObj(a) && isObj(b)) {
+      const out = {};
+      Object.keys(a).forEach(k => { out[k] = a[k]; });
+      Object.keys(b).forEach(k => { out[k] = (k in a) ? mergeVal(a[k], b[k]) : b[k]; });
+      return out;
+    }
+    if (typeof a === "number" && typeof b === "number") return Math.max(a, b);
+    return (a === undefined || a === null) ? b : a;
+  }
+  function mergeAll(remote, local, replace) {
+    const out = {}, ks = {};
+    [remote || {}, local || {}].forEach(o => Object.keys(o).forEach(k => { ks[k] = 1; }));
+    (replace || []).forEach(k => { ks[k] = 1; });
+    Object.keys(ks).forEach(k => {
+      let v;
+      if (replace && replace.indexOf(k) >= 0) {
+        v = (k in local) ? local[k] : (Array.isArray(remote[k]) ? [] : (isObj(remote[k]) ? {} : undefined));
+      } else if (k in remote && k in local) v = mergeVal(remote[k], local[k]);
+      else if (k in remote) v = remote[k];
+      else v = local[k];
+      if (v !== undefined) out[k] = v;
+    });
+    Object.keys(CAPS).forEach(k => { if (Array.isArray(out[k]) && out[k].length > CAPS[k]) out[k] = out[k].slice(0, CAPS[k]); });
+    return out;
+  }
+  function shrink(doc) { // bớt phần cũ nhất nếu vượt giới hạn ký tự của textdb.online
+    let s = JSON.stringify(doc);
+    const order = ["win-hoc-tap:lich-su", "khai-anh-doc-hieu-lich-su"];
+    while (s.length > LIMIT) {
+      let cut = false;
+      for (const k of order) {
+        if (Array.isArray(doc[k]) && doc[k].length > 30) { doc[k].pop(); cut = true; break; }
+      }
+      if (!cut) break;
+      s = JSON.stringify(doc);
+    }
+    return doc;
+  }
+  async function pull() {
+    const res = await fetch(API + "/" + encodeURIComponent(code()), { cache: "no-store" });
+    if (res.status === 404) return {};
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const text = (await res.text()).trim();
+    if (!text) return {};
+    let data; try { data = JSON.parse(text); } catch (e) { return {}; }
+    if (Array.isArray(data)) return { "khai-anh-doc-hieu-lich-su": data }; // dữ liệu cũ của trang Đọc hiểu
+    return isObj(data) ? data : {};
+  }
+  async function push(doc) {
+    const res = await fetch(API + "/update", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ key: code(), value: JSON.stringify(doc) }).toString(),
+      cache: "no-store"
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const json = await res.json().catch(() => null);
+    if (json && json.status === 0) throw new Error(json.error || "Máy chủ từ chối ghi dữ liệu");
+  }
+  function setSt(s) { st = s; watchers.forEach(f => { try { f(st); } catch (e) {} }); }
+  async function sync(opts) {
+    opts = opts || {};
+    if (!code()) { setSt({ st: "off" }); return st; }
+    if (busy) { queued = opts; return st; }
+    busy = true;
+    let job = opts;
+    try {
+      do {
+        queued = null;
+        setSt({ st: "syncing" });
+        try {
+          const merged = shrink(mergeAll(await pull(), readLocal(), job.replace));
+          applyLocal(merged);
+          await push(merged);
+          setSt({ st: "ok", at: Date.now() });
+        } catch (e) {
+          setSt({ st: "error", msg: String((e && e.message) || e), at: Date.now() });
+        }
+        job = queued;
+      } while (job);
+    } finally { busy = false; }
+    return st;
+  }
+  function schedule(ms) {
+    clearTimeout(timer);
+    timer = setTimeout(() => { sync(); }, ms || 1500);
+  }
+  function init() {
+    try {
+      if (!localStorage.getItem(CODE_KEY)) {
+        const old = localStorage.getItem(OLD_CODE_KEY);
+        if (old) localStorage.setItem(CODE_KEY, old);
+      }
+    } catch (e) {}
+    setSt({ st: code() ? "idle" : "off" });
+    if (code()) setTimeout(() => { sync(); }, 700);
+  }
+  function onChange(cb) { watchers.push(cb); }
+  function status() { return st; }
+  return { code, setCode, makeCode, sync, schedule, init, onChange, status };
+})();
+/* =================== HẾT LƯU TRỮ ONLINE =================== */
 
 /* ---------- Thu thập dữ liệu ---------- */
 function loadActivities() {
@@ -356,6 +521,7 @@ document.getElementById("fileInput").addEventListener("change", ev => {
       if (!keys.length) { alert("File không chứa dữ liệu học tập hợp lệ."); return; }
       if (!confirm("Nhập dữ liệu từ file sẽ GHI ĐÈ dữ liệu hiện tại của các mục có trong file. Tiếp tục?")) return;
       keys.forEach(k => localStorage.setItem(k, typeof data[k] === "string" ? data[k] : JSON.stringify(data[k])));
+      WinCloud.sync({ replace: keys });
       render();
       alert("Đã nhập dữ liệu ✓");
     } catch (e) { alert("File JSON không hợp lệ."); }
@@ -369,10 +535,85 @@ document.getElementById("btnClear").addEventListener("click", () => {
     localStorage.removeItem(KEYS.unified);
     localStorage.removeItem(KEYS.vietHistory);
   } catch (e) {}
+  WinCloud.sync({ replace: [KEYS.unified, KEYS.vietHistory] });
   render();
 });
 
+/* ---------- ☁ Lưu trữ online ---------- */
+function cloudStatusText(s) {
+  if (s.st === "syncing") return "☁ Đang đồng bộ…";
+  if (s.st === "ok") return "✔ Đã đồng bộ lúc " + new Date(s.at).toLocaleTimeString("vi-VN") +
+    " – mọi máy dùng chung mã đều thấy dữ liệu này.";
+  if (s.st === "error") return "⚠ Chưa đồng bộ được (" + (s.msg || "lỗi không rõ") +
+    "). Kiểm tra mạng rồi bấm “Đồng bộ ngay”.";
+  if (s.st === "idle") return "Sẵn sàng – tự đồng bộ sau mỗi lần bé nộp bài.";
+  return "Chưa bật – dữ liệu chỉ lưu trên máy này.";
+}
+function renderCloudBox() {
+  const box = document.getElementById("cloudBox");
+  const s = WinCloud.status();
+  const c = WinCloud.code();
+  const html = [];
+  if (!c) {
+    html.push('<div><b>🌐 Chưa bật:</b> dữ liệu hiện chỉ lưu trên máy này. Bật đồng bộ để máy khác cùng thấy lịch sử và điểm.</div>' +
+      '<div class="cloud-row"><button class="btn" id="cloudNew">🔗 Tạo mã lưu trữ mới</button></div>' +
+      '<div class="cloud-row"><input class="cloud-input" id="cloudInput" placeholder="Hoặc nhập mã lưu trữ từ máy khác…">' +
+      '<button class="btn" id="cloudUse">Dùng mã</button></div>');
+  } else {
+    html.push('<div><b>🌐 Đang bật:</b> nhập cùng mã này ở máy khác để đọc/ghi chung một bản lịch sử.</div>' +
+      '<div class="cloud-row"><span class="cloud-code">' + c + '</span>' +
+      '<button class="btn" id="cloudCopy">📋 Chép mã</button>' +
+      '<button class="btn" id="cloudSync">🔄 Đồng bộ ngay</button>' +
+      '<button class="btn danger" id="cloudOff">Tắt trên máy này</button></div>');
+  }
+  html.push('<div class="cloud-status' + (s.st === "ok" ? " ok" : s.st === "error" ? " err" : "") + '">' +
+    cloudStatusText(s) + '</div>');
+  box.innerHTML = html.join("");
+
+  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
+  on("cloudNew", async () => {
+    WinCloud.setCode(WinCloud.makeCode());
+    renderCloudBox();
+    await WinCloud.sync();
+  });
+  on("cloudUse", async () => {
+    const val = (document.getElementById("cloudInput").value || "").trim();
+    if (!/^[0-9a-zA-Z_-]{6,60}$/.test(val)) {
+      alert("Mã lưu trữ có 6–60 ký tự, chỉ gồm chữ, số, dấu - và _.");
+      return;
+    }
+    WinCloud.setCode(val);
+    renderCloudBox();
+    await WinCloud.sync();
+  });
+  on("cloudCopy", async () => {
+    const btn = document.getElementById("cloudCopy");
+    try { await navigator.clipboard.writeText(c); btn.textContent = "✔ Đã chép"; }
+    catch (e) { window.prompt("Chép mã này:", c); }
+    setTimeout(() => { btn.textContent = "📋 Chép mã"; }, 2000);
+  });
+  on("cloudSync", async () => {
+    const btn = document.getElementById("cloudSync");
+    btn.disabled = true; btn.textContent = "Đang đồng bộ…";
+    await WinCloud.sync();
+    renderCloudBox();
+  });
+  on("cloudOff", () => {
+    if (!confirm("Tắt đồng bộ trên máy này? Dữ liệu trên máy vẫn giữ nguyên, chỉ không còn đọc/ghi chung.")) return;
+    WinCloud.setCode("");
+    renderCloudBox();
+  });
+}
+WinCloud.onChange(s => {
+  const ae = document.activeElement;
+  const box = document.getElementById("cloudBox");
+  if (!(ae && ae.tagName === "INPUT" && box.contains(ae))) renderCloudBox();
+  if (s.st === "ok") render();
+});
+
 render();
+renderCloudBox();
+WinCloud.init();
 </script>
 </body>
 </html>

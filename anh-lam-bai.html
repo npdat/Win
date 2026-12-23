@@ -221,6 +221,159 @@
 
 <script>
 "use strict";
+/* ===================== ☁ LƯU TRỮ ONLINE (textdb.online) =====================
+   textdb.online là dịch vụ lưu JSON miễn phí, không cần tài khoản.
+   Mọi máy nhập cùng MÃ LƯU TRỮ sẽ đọc/ghi chung một bản dữ liệu
+   (lịch sử làm bài + điểm tốt nhất của cả 3 môn). Dữ liệu vẫn lưu trên máy
+   trước; đồng bộ online chỉ GỘP (bỏ trùng, giữ điểm cao nhất), không ghi đè. */
+window.WinCloud = (function () {
+  const API = "https://textdb.online";
+  const CODE_KEY = "win-hoc-tap:ma-luu-tru";
+  const OLD_CODE_KEY = "khai-anh-doc-hieu-sync-ma";
+  const KEYS = ["win-hoc-tap:lich-su", "ot1-best", "khaiAnh.anh.best", "khai-anh-doc-hieu-diem", "khai-anh-doc-hieu-lich-su"];
+  const CAPS = { "win-hoc-tap:lich-su": 500, "khai-anh-doc-hieu-lich-su": 200 };
+  const LIMIT = 180000; // textdb.online chỉ nhận 200.000 ký tự mỗi bản ghi
+  let timer = null, busy = false, queued = null, st = { st: "off" }, watchers = [];
+
+  function code() {
+    try { return localStorage.getItem(CODE_KEY) || localStorage.getItem(OLD_CODE_KEY) || ""; }
+    catch (e) { return ""; }
+  }
+  function setCode(v) {
+    try {
+      localStorage.removeItem(OLD_CODE_KEY);
+      if (v) localStorage.setItem(CODE_KEY, v); else localStorage.removeItem(CODE_KEY);
+    } catch (e) {}
+    setSt({ st: code() ? "idle" : "off" });
+  }
+  function makeCode() { return "win-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+
+  function readLocal() {
+    const out = {};
+    KEYS.forEach(k => { try { const raw = localStorage.getItem(k); if (raw) out[k] = JSON.parse(raw); } catch (e) {} });
+    return out;
+  }
+  function applyLocal(doc) {
+    KEYS.forEach(k => {
+      if (!(k in doc) || doc[k] === undefined) return;
+      try { localStorage.setItem(k, JSON.stringify(doc[k])); } catch (e) {}
+    });
+  }
+  const isObj = v => v && typeof v === "object" && !Array.isArray(v);
+  function mergeArr(a, b) {
+    const seen = {}, out = [];
+    (a || []).concat(b || []).forEach(x => {
+      let k; try { k = JSON.stringify(x); } catch (e) { return; }
+      if (seen[k]) return;
+      seen[k] = 1; out.push(x);
+    });
+    out.sort((x, y) => new Date((y && y.time) || 0) - new Date((x && x.time) || 0));
+    return out;
+  }
+  function mergeVal(a, b) {
+    if (Array.isArray(a) || Array.isArray(b)) return mergeArr(Array.isArray(a) ? a : [], Array.isArray(b) ? b : []);
+    if (isObj(a) && isObj(b)) {
+      const out = {};
+      Object.keys(a).forEach(k => { out[k] = a[k]; });
+      Object.keys(b).forEach(k => { out[k] = (k in a) ? mergeVal(a[k], b[k]) : b[k]; });
+      return out;
+    }
+    if (typeof a === "number" && typeof b === "number") return Math.max(a, b);
+    return (a === undefined || a === null) ? b : a;
+  }
+  function mergeAll(remote, local, replace) {
+    const out = {}, ks = {};
+    [remote || {}, local || {}].forEach(o => Object.keys(o).forEach(k => { ks[k] = 1; }));
+    (replace || []).forEach(k => { ks[k] = 1; });
+    Object.keys(ks).forEach(k => {
+      let v;
+      if (replace && replace.indexOf(k) >= 0) {
+        v = (k in local) ? local[k] : (Array.isArray(remote[k]) ? [] : (isObj(remote[k]) ? {} : undefined));
+      } else if (k in remote && k in local) v = mergeVal(remote[k], local[k]);
+      else if (k in remote) v = remote[k];
+      else v = local[k];
+      if (v !== undefined) out[k] = v;
+    });
+    Object.keys(CAPS).forEach(k => { if (Array.isArray(out[k]) && out[k].length > CAPS[k]) out[k] = out[k].slice(0, CAPS[k]); });
+    return out;
+  }
+  function shrink(doc) { // bớt phần cũ nhất nếu vượt giới hạn ký tự của textdb.online
+    let s = JSON.stringify(doc);
+    const order = ["win-hoc-tap:lich-su", "khai-anh-doc-hieu-lich-su"];
+    while (s.length > LIMIT) {
+      let cut = false;
+      for (const k of order) {
+        if (Array.isArray(doc[k]) && doc[k].length > 30) { doc[k].pop(); cut = true; break; }
+      }
+      if (!cut) break;
+      s = JSON.stringify(doc);
+    }
+    return doc;
+  }
+  async function pull() {
+    const res = await fetch(API + "/" + encodeURIComponent(code()), { cache: "no-store" });
+    if (res.status === 404) return {};
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const text = (await res.text()).trim();
+    if (!text) return {};
+    let data; try { data = JSON.parse(text); } catch (e) { return {}; }
+    if (Array.isArray(data)) return { "khai-anh-doc-hieu-lich-su": data }; // dữ liệu cũ của trang Đọc hiểu
+    return isObj(data) ? data : {};
+  }
+  async function push(doc) {
+    const res = await fetch(API + "/update", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ key: code(), value: JSON.stringify(doc) }).toString(),
+      cache: "no-store"
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const json = await res.json().catch(() => null);
+    if (json && json.status === 0) throw new Error(json.error || "Máy chủ từ chối ghi dữ liệu");
+  }
+  function setSt(s) { st = s; watchers.forEach(f => { try { f(st); } catch (e) {} }); }
+  async function sync(opts) {
+    opts = opts || {};
+    if (!code()) { setSt({ st: "off" }); return st; }
+    if (busy) { queued = opts; return st; }
+    busy = true;
+    let job = opts;
+    try {
+      do {
+        queued = null;
+        setSt({ st: "syncing" });
+        try {
+          const merged = shrink(mergeAll(await pull(), readLocal(), job.replace));
+          applyLocal(merged);
+          await push(merged);
+          setSt({ st: "ok", at: Date.now() });
+        } catch (e) {
+          setSt({ st: "error", msg: String((e && e.message) || e), at: Date.now() });
+        }
+        job = queued;
+      } while (job);
+    } finally { busy = false; }
+    return st;
+  }
+  function schedule(ms) {
+    clearTimeout(timer);
+    timer = setTimeout(() => { sync(); }, ms || 1500);
+  }
+  function init() {
+    try {
+      if (!localStorage.getItem(CODE_KEY)) {
+        const old = localStorage.getItem(OLD_CODE_KEY);
+        if (old) localStorage.setItem(CODE_KEY, old);
+      }
+    } catch (e) {}
+    setSt({ st: code() ? "idle" : "off" });
+    if (code()) setTimeout(() => { sync(); }, 700);
+  }
+  function onChange(cb) { watchers.push(cb); }
+  function status() { return st; }
+  return { code, setCode, makeCode, sync, schedule, init, onChange, status };
+})();
+/* =================== HẾT LƯU TRỮ ONLINE =================== */
 
 /* ================= DỮ LIỆU 4 ĐỀ TIẾNG ANH ================= */
 const EXAMS = [
@@ -768,6 +921,7 @@ async function submitExam() {
     saveBest(best);
   }
   logStudy({ app: "anh", testId: String(state.exam.id), title: "Tiếng Anh – " + state.exam.title + " (" + state.exam.level + ")", score: correct, max: total, correct, total, time: new Date().toISOString() });
+  WinCloud.schedule();
 
   renderResult(results, correct, total, pct);
   show("result");
@@ -836,6 +990,7 @@ $("#btnNavHome").addEventListener("click", async () => {
 });
 renderHome();
 show("home");
+WinCloud.init();
 </script>
 </body>
 </html>

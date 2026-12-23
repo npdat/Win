@@ -99,6 +99,159 @@
 
 <script>
 "use strict";
+/* ===================== ☁ LƯU TRỮ ONLINE (textdb.online) =====================
+   textdb.online là dịch vụ lưu JSON miễn phí, không cần tài khoản.
+   Mọi máy nhập cùng MÃ LƯU TRỮ sẽ đọc/ghi chung một bản dữ liệu
+   (lịch sử làm bài + điểm tốt nhất của cả 3 môn). Dữ liệu vẫn lưu trên máy
+   trước; đồng bộ online chỉ GỘP (bỏ trùng, giữ điểm cao nhất), không ghi đè. */
+window.WinCloud = (function () {
+  const API = "https://textdb.online";
+  const CODE_KEY = "win-hoc-tap:ma-luu-tru";
+  const OLD_CODE_KEY = "khai-anh-doc-hieu-sync-ma";
+  const KEYS = ["win-hoc-tap:lich-su", "ot1-best", "khaiAnh.anh.best", "khai-anh-doc-hieu-diem", "khai-anh-doc-hieu-lich-su"];
+  const CAPS = { "win-hoc-tap:lich-su": 500, "khai-anh-doc-hieu-lich-su": 200 };
+  const LIMIT = 180000; // textdb.online chỉ nhận 200.000 ký tự mỗi bản ghi
+  let timer = null, busy = false, queued = null, st = { st: "off" }, watchers = [];
+
+  function code() {
+    try { return localStorage.getItem(CODE_KEY) || localStorage.getItem(OLD_CODE_KEY) || ""; }
+    catch (e) { return ""; }
+  }
+  function setCode(v) {
+    try {
+      localStorage.removeItem(OLD_CODE_KEY);
+      if (v) localStorage.setItem(CODE_KEY, v); else localStorage.removeItem(CODE_KEY);
+    } catch (e) {}
+    setSt({ st: code() ? "idle" : "off" });
+  }
+  function makeCode() { return "win-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+
+  function readLocal() {
+    const out = {};
+    KEYS.forEach(k => { try { const raw = localStorage.getItem(k); if (raw) out[k] = JSON.parse(raw); } catch (e) {} });
+    return out;
+  }
+  function applyLocal(doc) {
+    KEYS.forEach(k => {
+      if (!(k in doc) || doc[k] === undefined) return;
+      try { localStorage.setItem(k, JSON.stringify(doc[k])); } catch (e) {}
+    });
+  }
+  const isObj = v => v && typeof v === "object" && !Array.isArray(v);
+  function mergeArr(a, b) {
+    const seen = {}, out = [];
+    (a || []).concat(b || []).forEach(x => {
+      let k; try { k = JSON.stringify(x); } catch (e) { return; }
+      if (seen[k]) return;
+      seen[k] = 1; out.push(x);
+    });
+    out.sort((x, y) => new Date((y && y.time) || 0) - new Date((x && x.time) || 0));
+    return out;
+  }
+  function mergeVal(a, b) {
+    if (Array.isArray(a) || Array.isArray(b)) return mergeArr(Array.isArray(a) ? a : [], Array.isArray(b) ? b : []);
+    if (isObj(a) && isObj(b)) {
+      const out = {};
+      Object.keys(a).forEach(k => { out[k] = a[k]; });
+      Object.keys(b).forEach(k => { out[k] = (k in a) ? mergeVal(a[k], b[k]) : b[k]; });
+      return out;
+    }
+    if (typeof a === "number" && typeof b === "number") return Math.max(a, b);
+    return (a === undefined || a === null) ? b : a;
+  }
+  function mergeAll(remote, local, replace) {
+    const out = {}, ks = {};
+    [remote || {}, local || {}].forEach(o => Object.keys(o).forEach(k => { ks[k] = 1; }));
+    (replace || []).forEach(k => { ks[k] = 1; });
+    Object.keys(ks).forEach(k => {
+      let v;
+      if (replace && replace.indexOf(k) >= 0) {
+        v = (k in local) ? local[k] : (Array.isArray(remote[k]) ? [] : (isObj(remote[k]) ? {} : undefined));
+      } else if (k in remote && k in local) v = mergeVal(remote[k], local[k]);
+      else if (k in remote) v = remote[k];
+      else v = local[k];
+      if (v !== undefined) out[k] = v;
+    });
+    Object.keys(CAPS).forEach(k => { if (Array.isArray(out[k]) && out[k].length > CAPS[k]) out[k] = out[k].slice(0, CAPS[k]); });
+    return out;
+  }
+  function shrink(doc) { // bớt phần cũ nhất nếu vượt giới hạn ký tự của textdb.online
+    let s = JSON.stringify(doc);
+    const order = ["win-hoc-tap:lich-su", "khai-anh-doc-hieu-lich-su"];
+    while (s.length > LIMIT) {
+      let cut = false;
+      for (const k of order) {
+        if (Array.isArray(doc[k]) && doc[k].length > 30) { doc[k].pop(); cut = true; break; }
+      }
+      if (!cut) break;
+      s = JSON.stringify(doc);
+    }
+    return doc;
+  }
+  async function pull() {
+    const res = await fetch(API + "/" + encodeURIComponent(code()), { cache: "no-store" });
+    if (res.status === 404) return {};
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const text = (await res.text()).trim();
+    if (!text) return {};
+    let data; try { data = JSON.parse(text); } catch (e) { return {}; }
+    if (Array.isArray(data)) return { "khai-anh-doc-hieu-lich-su": data }; // dữ liệu cũ của trang Đọc hiểu
+    return isObj(data) ? data : {};
+  }
+  async function push(doc) {
+    const res = await fetch(API + "/update", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ key: code(), value: JSON.stringify(doc) }).toString(),
+      cache: "no-store"
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const json = await res.json().catch(() => null);
+    if (json && json.status === 0) throw new Error(json.error || "Máy chủ từ chối ghi dữ liệu");
+  }
+  function setSt(s) { st = s; watchers.forEach(f => { try { f(st); } catch (e) {} }); }
+  async function sync(opts) {
+    opts = opts || {};
+    if (!code()) { setSt({ st: "off" }); return st; }
+    if (busy) { queued = opts; return st; }
+    busy = true;
+    let job = opts;
+    try {
+      do {
+        queued = null;
+        setSt({ st: "syncing" });
+        try {
+          const merged = shrink(mergeAll(await pull(), readLocal(), job.replace));
+          applyLocal(merged);
+          await push(merged);
+          setSt({ st: "ok", at: Date.now() });
+        } catch (e) {
+          setSt({ st: "error", msg: String((e && e.message) || e), at: Date.now() });
+        }
+        job = queued;
+      } while (job);
+    } finally { busy = false; }
+    return st;
+  }
+  function schedule(ms) {
+    clearTimeout(timer);
+    timer = setTimeout(() => { sync(); }, ms || 1500);
+  }
+  function init() {
+    try {
+      if (!localStorage.getItem(CODE_KEY)) {
+        const old = localStorage.getItem(OLD_CODE_KEY);
+        if (old) localStorage.setItem(CODE_KEY, old);
+      }
+    } catch (e) {}
+    setSt({ st: code() ? "idle" : "off" });
+    if (code()) setTimeout(() => { sync(); }, 700);
+  }
+  function onChange(cb) { watchers.push(cb); }
+  function status() { return st; }
+  return { code, setCode, makeCode, sync, schedule, init, onChange, status };
+})();
+/* =================== HẾT LƯU TRỮ ONLINE =================== */
 /* ================= DỮ LIỆU 4 ĐỀ (đã đối chiếu đáp án) ================= */
 const SVG_D1 = `<svg width="440" height="95" viewBox="0 0 440 95"><g stroke="#222" stroke-width="2"><rect x="10" y="30" width="45" height="45" fill="#bee3f8"/><polygon points="95,30 72,75 118,75" fill="#fefcbf"/><rect x="140" y="38" width="65" height="40" fill="#c6f6d5"/><rect x="225" y="30" width="45" height="45" fill="#bee3f8"/><rect x="290" y="38" width="65" height="40" fill="#c6f6d5"/><polygon points="400,30 377,75 423,75" fill="#fefcbf"/></g></svg>`;
 const SVG_D3 = `<svg width="540" height="210" viewBox="0 0 540 210"><g stroke="#222" stroke-width="2"><rect x="45" y="110" width="90" height="90" fill="#bee3f8"/><polygon points="90,58 38,110 142,110" fill="#fefcbf"/><rect x="100" y="125" width="26" height="26" fill="#c6f6d5"/><rect x="60" y="150" width="30" height="50" fill="#fbd38d"/><polygon points="227,58 175,150 279,150" fill="#c6f6d5"/><rect x="215" y="150" width="24" height="50" fill="#d69e2e"/><rect x="300" y="160" width="42" height="42" fill="#e9d8fd"/><g fill="#e2e8f0" stroke="#4a5568" stroke-width="1.5"><g transform="translate(370,110)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(396,110)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(422,110)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(448,110)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(474,110)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(370,86)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g><g transform="translate(396,86)"><polygon points="0,6 8,0 32,0 24,6" fill="#edf2f7"/><rect x="0" y="6" width="24" height="24" fill="#cbd5e0"/><polygon points="24,6 32,0 32,24 24,30" fill="#a0aec0"/></g></g></g></svg>`;
@@ -941,6 +1094,9 @@ function renderHome() {
     <div class="cards" id="cards1"></div>
     <h2 class="sec">📗 Bộ 2 – 4 đề (bám đúng cấu trúc đề cương ôn tập trong hình)</h2>
     <div class="cards" id="cards2"></div>
+    <h2 class="sec">📙 Bộ 3 – 4 đề "chính thức tham khảo" (tổng hợp đề cương &amp; đề thi thật các năm trước)</h2>
+    <div class="cards" id="cards3"></div>
+    <div class="tip">🏛️ Bộ 3 tổng hợp dạng bài từ <b>đề cương ôn tập học kỳ I môn Toán lớp 1</b> và các đề kiểm tra thật của năm học trước (theo chương trình Giáo dục phổ thông 2018 của Bộ GD&amp;ĐT – nội dung học kỳ I: các số 0–10, so sánh, cộng trừ trong phạm vi 10, hình phẳng &amp; hình khối, vị trí trái/phải – trên/dưới – trước/sau).</div>
     <div class="tip">💡 Làm bài trên máy tính/tính bảng: bấm chọn đáp án hoặc gõ số vào ô trống. Tiến độ chỉ tính khi con bấm Nộp bài, nên cứ bình tĩnh làm từ đầu đến cuối nhé!</div>`;
   const addCards = (elId, from, to) => {
     const box = document.getElementById(elId);
@@ -957,6 +1113,7 @@ function renderHome() {
   };
   addCards("cards1", 0, 4);
   addCards("cards2", 4, 8);
+  addCards("cards3", 8, 12);
 }
 
 /* ---------- Trang làm bài ---------- */
@@ -1095,6 +1252,7 @@ function doSubmit() {
   const tid = TESTS[curTest].id;
   if (!best[tid] || Number(diem) > Number(best[tid])) { best[tid] = diem; localStorage.setItem("ot1-best", JSON.stringify(best)); }
   logStudy({ app: "toan", testId: String(tid), title: "Toán – " + TESTS[curTest].title, score: Number(diem), max: 10, correct, total, time: new Date().toISOString() });
+  WinCloud.schedule();
 
   app.innerHTML = `
     <div class="scorecard">
@@ -1152,6 +1310,7 @@ function doSubmit() {
 }
 
 renderHome();
+WinCloud.init();
 </script>
 </body>
 </html>
