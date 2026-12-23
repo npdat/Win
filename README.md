@@ -1,6 +1,6 @@
 # Web ôn tập học kỳ I – Lớp 1 (Khải Anh)
 
-Bộ đề ôn tập trực tuyến: **Toán (12 đề,3 bộ) + Tiếng Anh (4 đề) + Đọc hiểu + Bài toán Olympic mỗi ngày**, làm bài trực tiếp trên máy, tự chấm điểm, hiện đáp án đúng kèm lời giải thích để bé sửa bài.
+Bộ đề ôn tập trực tuyến: **Toán (8 đề, 2 bộ) + Tiếng Anh (4 đề) + Đọc hiểu + Bài toán Olympic mỗi ngày**, làm bài trực tiếp trên máy, tự chấm điểm, hiện đáp án đúng kèm lời giải thích để bé sửa bài.
 
 ## Truy cập
 
@@ -64,7 +64,7 @@ Toàn bộ **lịch sử làm bài + điểm tốt nhất của 4 mục (Toán, 
 |---|---|
 | `index.html` | Trang chủ + dashboard: tổng hợp tiến độ 4 mục, biểu đồ 14 ngày, xuất/nhập dữ liệu |
 | `dashboard.html` | Chỉ còn chuyển hướng sang trang chủ (`index.html`) |
-| `lam-bai.html` | Toán – làm bài online (12 đề,3 bộ: đa dạng, bám cương, chính thức tham khảo) |
+| `lam-bai.html` | Toán – làm bài online (8 đề, 2 bộ: đa dạng, bám cương) |
 | `doc-hieu.html` | Tiếng Việt – Đọc hiểu (làm bài online) |
 | `anh-lam-bai.html` | Tiếng Anh – làm bài online (4 đề) |
 | `olympic.html` | 🧠 Bài toán Olympic mỗi ngày (5 câu, 3 mức, có lời giải) |

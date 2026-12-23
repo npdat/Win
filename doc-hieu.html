@@ -270,6 +270,9 @@ window.WinCloud = (function () {
     } catch (e) {}
     setSt({ st: code() ? "idle" : "off" });
   }
+  // Mã lưu trữ mặc định CỐ ĐỊNH cho cả gia đình: mọi máy mở trang đều tự dùng
+  // chung một mã, không cần nhập tay ở lần đầu. Vẫn có thể nhập mã khác để tách riêng.
+  const DEFAULT_CODE = "win-khaianh-hoc-tap-2026";
   function makeCode() { return "win-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
 
   function readLocal() {
@@ -389,8 +392,8 @@ window.WinCloud = (function () {
         const old = localStorage.getItem(OLD_CODE_KEY);
         if (old) localStorage.setItem(CODE_KEY, old);
       }
-      // Tự tạo mã ngay lần đầu mở: không cần bấm hay nhập tay gì
-      if (!localStorage.getItem(CODE_KEY)) localStorage.setItem(CODE_KEY, makeCode());
+      // Lần đầu mở: tự dùng mã chung của gia đình – không cần bấm hay nhập tay gì
+      if (!localStorage.getItem(CODE_KEY)) localStorage.setItem(CODE_KEY, DEFAULT_CODE);
     } catch (e) {}
     setSt({ st: code() ? "idle" : "off" });
     if (code()) setTimeout(() => { sync(); }, 700);
