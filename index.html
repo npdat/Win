@@ -205,9 +205,16 @@ const KEYS = {
   vietBest: "khai-anh-doc-hieu-diem",
   vietHistory: "khai-anh-doc-hieu-lich-su",
   olympicBest: "win-olympic:best",
-  olympicHistory: "win-olympic:lich-su"
+  olympicHistory: "win-olympic:lich-su",
+  xoa: "win-hoc-tap:xoa-lich-su"
 };
 const OLY_LEVELS = { 1: "Dễ", 2: "Vừa", 3: "Nâng cao" };
+// Bỏ các lần làm bài đã bị xoá (dấu vết thời gian trong win-hoc-tap:xoa-lich-su),
+// để dữ liệu cũ không hiển thị lại dù đồng bộ GỘP kéo về từ máy khác.
+function xoaSach(key, arr) {
+  const t = Number((read(KEYS.xoa, {}) || {})[key]) || 0;
+  return t && Array.isArray(arr) ? arr.filter(e => !(e && e.time) || Date.parse(e.time) > t) : arr;
+}
 
 let storageOK = true;
 function read(key, fallback) {
@@ -235,7 +242,7 @@ window.WinCloud = (function () {
   const CODE_KEY = "win-hoc-tap:ma-luu-tru";
   const OLD_CODE_KEY = "khai-anh-doc-hieu-sync-ma";
   const KEYS = ["win-hoc-tap:lich-su", "ot1-best", "khaiAnh.anh.best", "khai-anh-doc-hieu-diem", "khai-anh-doc-hieu-lich-su",
-    "win-olympic:lich-su", "win-olympic:best"];
+    "win-olympic:lich-su", "win-olympic:best", "win-hoc-tap:xoa-lich-su"];
   const CAPS = { "win-hoc-tap:lich-su": 500, "khai-anh-doc-hieu-lich-su": 200, "win-olympic:lich-su": 500 };
   const LIMIT = 180000; // textdb.online chỉ nhận 200.000 ký tự mỗi bản ghi
   let timer = null, busy = false, queued = null, st = { st: "off" }, watchers = [];
@@ -301,6 +308,13 @@ window.WinCloud = (function () {
       else if (k in remote) v = remote[k];
       else v = local[k];
       if (v !== undefined) out[k] = v;
+    });
+    // Dấu vết "xoá lịch sử": bỏ lần làm bài cũ hơn thời điểm đã xoá,
+    // để dữ liệu cũ không tự quay lại từ máy khác hay tab đang đồng bộ dở.
+    const xoa = out["win-hoc-tap:xoa-lich-su"];
+    if (xoa && typeof xoa === "object") Object.keys(CAPS).forEach(k => {
+      const t = Number(xoa[k]) || 0;
+      if (t && Array.isArray(out[k])) out[k] = out[k].filter(e => !(e && e.time) || Date.parse(e.time) > t);
     });
     Object.keys(CAPS).forEach(k => { if (Array.isArray(out[k]) && out[k].length > CAPS[k]) out[k] = out[k].slice(0, CAPS[k]); });
     return out;
@@ -396,9 +410,9 @@ function loadActivities() {
     seen.add(k);
     list.push(a);
   };
-  (read(KEYS.unified, []) || []).forEach(push);
+  (xoaSach(KEYS.unified, read(KEYS.unified, []) || [])).forEach(push);
   // Lịch sử gốc của trang Đọc hiểu (các lần làm trước khi có dashboard)
-  (read(KEYS.vietHistory, []) || []).forEach(h => {
+  (xoaSach(KEYS.vietHistory, read(KEYS.vietHistory, []) || [])).forEach(h => {
     push({
       app: "viet", testId: String(h.deIdx), time: h.time,
       title: "Đọc hiểu – Đề " + (Number(h.deIdx) + 1),
@@ -442,7 +456,7 @@ function pctOf(a) {
 function renderOlympicToday() {
   const box = document.getElementById("olympicToday");
   if (!box) return;
-  const hist = read(KEYS.olympicHistory, []) || [];
+  const hist = xoaSach(KEYS.olympicHistory, read(KEYS.olympicHistory, []) || []);
   const days = new Set(hist.map(h => h.date));
   const today = dayKey(new Date());
   const todays = hist.filter(h => h.date === today);
@@ -675,11 +689,20 @@ document.getElementById("fileInput").addEventListener("change", ev => {
 document.getElementById("btnClear").addEventListener("click", () => {
   if (!confirm("Xoá toàn bộ lịch sử làm bài (điểm tốt nhất của các đề vẫn được giữ)?\nLưu ý: thao tác này không thể hoàn tác.")) return;
   try {
+    // Ghi dấu vết thời gian xoá TRƯỚC khi xoá, để máy khác cũng tự loại dữ liệu cũ khi đồng bộ
+    const now = Date.now();
+    const xoa = read(KEYS.xoa, {}) || {};
+    xoa[KEYS.unified] = now;
+    xoa[KEYS.vietHistory] = now;
+    xoa[KEYS.olympicHistory] = now;
+    write(KEYS.xoa, xoa);
     localStorage.removeItem(KEYS.unified);
     localStorage.removeItem(KEYS.vietHistory);
     localStorage.removeItem(KEYS.olympicHistory);
   } catch (e) {}
   WinCloud.sync({ replace: [KEYS.unified, KEYS.vietHistory, KEYS.olympicHistory] });
+  // Đồng bộ lại sau 3s phòng trường hợp tab khác đang sync đẩy dữ liệu cũ đè lại
+  setTimeout(() => WinCloud.sync(), 3000);
   render();
 });
 
@@ -730,6 +753,10 @@ WinCloud.onChange(s => {
 render();
 renderCloudBox();
 WinCloud.init();
+// Tab khác (hoặc trang làm bài) thay đổi dữ liệu → tự vẽ lại để không hiển thị stale
+window.addEventListener("storage", (e) => {
+  if (!e.key || Object.values(KEYS).includes(e.key)) render();
+});
 </script>
 </body>
 </html>

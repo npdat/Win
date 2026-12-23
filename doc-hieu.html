@@ -270,7 +270,7 @@ window.WinCloud = (function () {
   const CODE_KEY = "win-hoc-tap:ma-luu-tru";
   const OLD_CODE_KEY = "khai-anh-doc-hieu-sync-ma";
   const KEYS = ["win-hoc-tap:lich-su", "ot1-best", "khaiAnh.anh.best", "khai-anh-doc-hieu-diem", "khai-anh-doc-hieu-lich-su",
-    "win-olympic:lich-su", "win-olympic:best"];
+    "win-olympic:lich-su", "win-olympic:best", "win-hoc-tap:xoa-lich-su"];
   const CAPS = { "win-hoc-tap:lich-su": 500, "khai-anh-doc-hieu-lich-su": 200, "win-olympic:lich-su": 500 };
   const LIMIT = 180000; // textdb.online chỉ nhận 200.000 ký tự mỗi bản ghi
   let timer = null, busy = false, queued = null, st = { st: "off" }, watchers = [];
@@ -336,6 +336,13 @@ window.WinCloud = (function () {
       else if (k in remote) v = remote[k];
       else v = local[k];
       if (v !== undefined) out[k] = v;
+    });
+    // Dấu vết "xoá lịch sử": bỏ lần làm bài cũ hơn thời điểm đã xoá,
+    // để dữ liệu cũ không tự quay lại từ máy khác hay tab đang đồng bộ dở.
+    const xoa = out["win-hoc-tap:xoa-lich-su"];
+    if (xoa && typeof xoa === "object") Object.keys(CAPS).forEach(k => {
+      const t = Number(xoa[k]) || 0;
+      if (t && Array.isArray(out[k])) out[k] = out[k].filter(e => !(e && e.time) || Date.parse(e.time) > t);
     });
     Object.keys(CAPS).forEach(k => { if (Array.isArray(out[k]) && out[k].length > CAPS[k]) out[k] = out[k].slice(0, CAPS[k]); });
     return out;
@@ -1058,7 +1065,12 @@ function saveScore(deIdx, points) {
 
 /* ---------------- Lịch sử làm bài ---------------- */
 function loadHistory() {
-  try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; }
+  try {
+    const h = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+    // Loại lần làm bài đã bị xoá (dấu vết thời gian) nếu dữ liệu cũ bị đồng bộ kéo về
+    const t = Number((JSON.parse(localStorage.getItem("win-hoc-tap:xoa-lich-su") || "{}"))[HISTORY_KEY]) || 0;
+    return t ? h.filter(e => !(e && e.time) || Date.parse(e.time) > t) : h;
+  }
   catch (e) { return []; }
 }
 function saveHistory(entries) {
@@ -1309,8 +1321,15 @@ function renderHistory() {
   del.addEventListener("click", async () => {
     const ok = await askConfirm("Xóa toàn bộ lịch sử làm bài? Điểm cao nhất cũng sẽ bị xóa.");
     if (!ok) return;
-    try { localStorage.removeItem(HISTORY_KEY); localStorage.removeItem(STORE_KEY); } catch (e) {}
+    try {
+      // Dấu vết thời gian xoá để máy khác cũng tự loại dữ liệu cũ khi đồng bộ
+      const xoa = JSON.parse(localStorage.getItem("win-hoc-tap:xoa-lich-su") || "{}");
+      xoa[HISTORY_KEY] = Date.now();
+      localStorage.setItem("win-hoc-tap:xoa-lich-su", JSON.stringify(xoa));
+      localStorage.removeItem(HISTORY_KEY); localStorage.removeItem(STORE_KEY);
+    } catch (e) {}
     WinCloud.sync({ replace: [HISTORY_KEY, STORE_KEY] });
+    setTimeout(() => WinCloud.sync(), 3000);
     renderHome();
   });
   tools.appendChild(del);
