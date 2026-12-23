@@ -1,0 +1,121 @@
+/* ============================================================
+   theme-ipad.css – Giao diện thân thiện cho bé, tối ưu iPad
+   Tự động áp dụng cho mọi trang có gắn <link rel="stylesheet" href="theme-ipad.css">
+   ============================================================ */
+
+/* ---------- 1. Font & màu cơ bản ---------- */
+:root {
+  --kid-font: "Baloo 2", "Nunito", "Varela Round", "Comic Sans MS", "Chalkboard SE", "Segoe UI", Arial, sans-serif;
+  --kid-sky: #eaf6ff;
+  --kid-lemon: #fffbe8;
+  --kid-mint: #effff5;
+  --kid-pink: #fff0f6;
+  --kid-ink: #243b53;
+  --touch: 48px; /* chiều cao chạm tối thiểu trên iPad */
+}
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--kid-font) !important;
+  color: var(--kid-ink);
+  /* Chấm bi mềm làm nền cho vui mắt */
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(255, 182, 193, .18) 0 90px, transparent 91px),
+    radial-gradient(circle at 88% 12%, rgba(255, 224, 130, .22) 0 110px, transparent 111px),
+    radial-gradient(circle at 6% 62%, rgba(167, 243, 208, .20) 0 130px, transparent 131px),
+    radial-gradient(circle at 94% 74%, rgba(186, 230, 253, .25) 0 120px, transparent 121px),
+    radial-gradient(circle at 50% 100%, rgba(221, 214, 254, .20) 0 140px, transparent 141px) !important;
+  background-attachment: fixed;
+}
+
+/* ---------- 2. Nút chạm to cho ngón tay bé ---------- */
+button, .btn, .opt, .pick, .chip, select, input[type="text"], input[type="number"], .exam-card, .card, .topbar a {
+  touch-action: manipulation;
+  min-height: var(--touch);
+}
+button, .btn {
+  border-radius: 16px !important;
+}
+.opt, .pick, .chip {
+  border-radius: 16px !important;
+  font-size: max(17px, 1em);
+}
+/* Hiệu ứng bấm "nảy" */
+button:active, .btn:active, .opt:active, .pick:active, .chip:active, .exam-card:active, .card:active {
+  transform: scale(.97);
+  transition: transform .06s;
+}
+
+/* ---------- 3. Tiêu đề & thẻ nội dung ---------- */
+h1 { letter-spacing: .3px; }
+h1, h2.sec, .part-head, .bo-title { text-wrap: balance; }
+.exam-card, .card, .qcard, .item, .subj, .stat, .chart-box, .cloud-box, .passage, .rev, .rev-item {
+  border-radius: 20px !important;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .06), 0 6px 18px rgba(36, 59, 83, .07) !important;
+}
+
+/* ---------- 4. Input lớn, dễ gõ trên bàn phím ảo ---------- */
+input.num, input.fill-in, .fill-in, .msel, .obox input, .quizbar input {
+  font-size: max(19px, 1em) !important;
+  min-height: var(--touch);
+  border-radius: 14px !important;
+}
+input:focus, select:focus {
+  outline: 3px solid #90cdf4 !important;
+  outline-offset: 1px;
+}
+
+/* ---------- 5. Thanh tiến trình đẹp hơn ---------- */
+.bar, .progress-outer { height: 16px !important; border-radius: 999px; }
+.bar i, .progress-inner { border-radius: 999px; transition: width .3s ease; }
+
+/* ---------- 6. Emoji/icon to hơn cho hình minh hoạ ---------- */
+.picbox .emo, .pic { font-size: max(32px, 1.25em) !important; }
+
+/* ---------- 7. Màn hình cảm ứng không có hover: giữ phản hồi rõ ---------- */
+@media (hover: none) {
+  .opt:hover, .card:hover, .exam-card:hover { transform: none; }
+  .opt.sel, .pick.sel { outline: 3px solid #68d391; outline-offset: -3px; }
+}
+
+/* ---------- 8. iPad dọc 768px và ngang 1024–1366px ---------- */
+@media (min-width: 700px) and (max-width: 1400px) {
+  body { font-size: 18.5px; }
+  .wrap, main { max-width: 1000px; }
+  .opts { gap: 14px; }
+  .opt { padding: 14px 20px; }
+  .exam-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .subj-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .btn.big { padding: 16px 40px; font-size: 22px; }
+}
+
+/* ---------- 9. Chế độ in: bỏ hiệu ứng trang trí ---------- */
+@media print {
+  body { background-image: none !important; }
+  button:active, .btn:active { transform: none; }
+}
+
+/* ---------- 10. Chuyển động vui mắt ---------- */
+@keyframes kid-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+@keyframes kid-wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-4deg); }
+  75% { transform: rotate(4deg); }
+}
+@keyframes kid-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.opt.sel, .pick.sel, .chip:has(input:checked) { animation: kid-pop .22s ease; }
+.scorecard .stars, .stars { display: inline-block; animation: kid-wiggle 1.6s ease-in-out infinite; }
+.exam-card:hover .lvl, .card:hover .tag { animation: kid-wiggle .5s ease; }
+.stat .num { animation: kid-float 3s ease-in-out infinite; }
+h1 .emoji, header .emoji { display: inline-block; animation: kid-float 2.6s ease-in-out infinite; }
+/* Tôn trọng cài đặt giảm chuyển động của iPad */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

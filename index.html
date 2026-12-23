@@ -2,7 +2,10 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eaf6ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Ôn tập học kỳ I – Lớp 1 · Dashboard học tập của Win</title>
 <style>
   * { box-sizing: border-box; }
@@ -103,6 +106,7 @@
   .btn.danger:hover { border-color: #e53e3e; background: #fff5f5; color: #c53030; }
   .note { background: #fffaf0; border: 1.5px dashed #ed8936; border-radius: 12px; padding: 12px 16px; font-size: 14px; color: #744210; margin-top: 22px; }
 </style>
+<link rel="stylesheet" href="theme-ipad.css">
 </head>
 <body>
 <div class="wrap">
@@ -327,6 +331,8 @@ window.WinCloud = (function () {
         const old = localStorage.getItem(OLD_CODE_KEY);
         if (old) localStorage.setItem(CODE_KEY, old);
       }
+      // Tự tạo mã ngay lần đầu mở: không cần bấm hay nhập tay gì
+      if (!localStorage.getItem(CODE_KEY)) localStorage.setItem(CODE_KEY, makeCode());
     } catch (e) {}
     setSt({ st: code() ? "idle" : "off" });
     if (code()) setTimeout(() => { sync(); }, 700);
@@ -552,39 +558,18 @@ function renderCloudBox() {
   const box = document.getElementById("cloudBox");
   const s = WinCloud.status();
   const c = WinCloud.code();
-  const html = [];
-  if (!c) {
-    html.push('<div><b>🌐 Chưa bật:</b> dữ liệu hiện chỉ lưu trên máy này. Bật đồng bộ để máy khác cùng thấy lịch sử và điểm.</div>' +
-      '<div class="cloud-row"><button class="btn" id="cloudNew">🔗 Tạo mã lưu trữ mới</button></div>' +
-      '<div class="cloud-row"><input class="cloud-input" id="cloudInput" placeholder="Hoặc nhập mã lưu trữ từ máy khác…">' +
-      '<button class="btn" id="cloudUse">Dùng mã</button></div>');
-  } else {
-    html.push('<div><b>🌐 Đang bật:</b> nhập cùng mã này ở máy khác để đọc/ghi chung một bản lịch sử.</div>' +
-      '<div class="cloud-row"><span class="cloud-code">' + c + '</span>' +
+  box.innerHTML =
+    '<div><b>🌐 Lưu trữ online:</b> tự động bật – mã <span class="cloud-code">' + c + '</span></div>' +
+    '<div class="cloud-row">' +
       '<button class="btn" id="cloudCopy">📋 Chép mã</button>' +
       '<button class="btn" id="cloudSync">🔄 Đồng bộ ngay</button>' +
-      '<button class="btn danger" id="cloudOff">Tắt trên máy này</button></div>');
-  }
-  html.push('<div class="cloud-status' + (s.st === "ok" ? " ok" : s.st === "error" ? " err" : "") + '">' +
-    cloudStatusText(s) + '</div>');
-  box.innerHTML = html.join("");
+      '<input class="cloud-input" id="cloudInput" placeholder="Dán mã từ máy khác để xem chung…">' +
+      '<button class="btn" id="cloudUse">Dùng mã</button>' +
+    '</div>' +
+    '<div class="cloud-status' + (s.st === "ok" ? " ok" : s.st === "error" ? " err" : "") + '">' +
+      cloudStatusText(s) + '</div>';
 
   const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
-  on("cloudNew", async () => {
-    WinCloud.setCode(WinCloud.makeCode());
-    renderCloudBox();
-    await WinCloud.sync();
-  });
-  on("cloudUse", async () => {
-    const val = (document.getElementById("cloudInput").value || "").trim();
-    if (!/^[0-9a-zA-Z_-]{6,60}$/.test(val)) {
-      alert("Mã lưu trữ có 6–60 ký tự, chỉ gồm chữ, số, dấu - và _.");
-      return;
-    }
-    WinCloud.setCode(val);
-    renderCloudBox();
-    await WinCloud.sync();
-  });
   on("cloudCopy", async () => {
     const btn = document.getElementById("cloudCopy");
     try { await navigator.clipboard.writeText(c); btn.textContent = "✔ Đã chép"; }
@@ -597,10 +582,15 @@ function renderCloudBox() {
     await WinCloud.sync();
     renderCloudBox();
   });
-  on("cloudOff", () => {
-    if (!confirm("Tắt đồng bộ trên máy này? Dữ liệu trên máy vẫn giữ nguyên, chỉ không còn đọc/ghi chung.")) return;
-    WinCloud.setCode("");
+  on("cloudUse", async () => {
+    const val = (document.getElementById("cloudInput").value || "").trim();
+    if (!/^[0-9a-zA-Z_-]{6,60}$/.test(val)) {
+      alert("Mã lưu trữ có 6–60 ký tự, chỉ gồm chữ, số, dấu - và _.");
+      return;
+    }
+    WinCloud.setCode(val);
     renderCloudBox();
+    await WinCloud.sync();
   });
 }
 WinCloud.onChange(s => {

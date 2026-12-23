@@ -2,7 +2,10 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eaf6ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Đọc hiểu – Tiếng Việt lớp 1 · Ôn tập học kỳ I (Khải Anh)</title>
 <style>
   * { box-sizing: border-box; }
@@ -170,6 +173,7 @@
     .card { flex-direction: row; padding: 14px 16px; }
   }
 </style>
+<link rel="stylesheet" href="theme-ipad.css">
 </head>
 <body>
 
@@ -188,10 +192,9 @@
     <h2 class="bo-title">🗂️ Lịch sử làm bài của Khải Anh</h2>
     <div id="sync-box"></div>
     <div id="history-box"></div>
-    <input type="file" id="import-file" accept=".json,application/json" hidden>
 
     <div class="note">
-      <b>Cách dùng cho bố mẹ:</b> Chọn một đề cho bé đọc đoạn văn và làm bài trực tiếp trên máy. Bấm <b>Nộp bài</b> để hệ thống tự chấm điểm, rồi kéo xuống để xem <b>từng câu: đáp án bé đã chọn, đáp án đúng và lời giải thích</b> giúp bé nắm bài. Bé có thể làm lại đề bất cứ lúc nào; điểm cao nhất và toàn bộ lịch sử làm bài (đáp án bé đã chọn ở từng lần) được lưu lại tự động trên máy tính này, trong trình duyệt đang dùng. Muốn xem kết quả trên máy khác: bấm <b>🔗 Bật đồng bộ online</b>, chép mã lưu trữ rồi nhập mã đó ở máy kia – cả hai máy sẽ thấy chung lịch sử làm bài.
+      <b>Cách dùng cho bố mẹ:</b> Chọn một đề cho bé đọc đoạn văn và làm bài trực tiếp trên máy. Bấm <b>Nộp bài</b> để hệ thống tự chấm điểm, rồi kéo xuống để xem <b>từng câu: đáp án bé đã chọn, đáp án đúng và lời giải thích</b> giúp bé nắm bài. Bé có thể làm lại đề bất cứ lúc nào; điểm cao nhất và toàn bộ lịch sử làm bài (đáp án bé đã chọn ở từng lần) được <b>tự động lưu online</b> – không cần bật hay nhập mã. Muốn máy khác xem chung kết quả: chép mã lưu trữ hiện ở mục Lịch sử rồi dán vào ô “Nhập mã” của trang đó một lần.
     </div>
     <footer>Ôn tập học kỳ I – Lớp 1 · Tiếng Việt đọc hiểu</footer>
   </div>
@@ -382,6 +385,8 @@ window.WinCloud = (function () {
         const old = localStorage.getItem(OLD_CODE_KEY);
         if (old) localStorage.setItem(CODE_KEY, old);
       }
+      // Tự tạo mã ngay lần đầu mở: không cần bấm hay nhập tay gì
+      if (!localStorage.getItem(CODE_KEY)) localStorage.setItem(CODE_KEY, makeCode());
     } catch (e) {}
     setSt({ st: code() ? "idle" : "off" });
     if (code()) setTimeout(() => { sync(); }, 700);
@@ -1111,102 +1116,39 @@ function renderHome() {
 /* ---------------- Đồng bộ online (giao diện) ---------------- */
 function renderSyncBox() {
   const box = $("sync-box");
-  box.innerHTML = "";
-  const wrap = document.createElement("div");
-  wrap.className = "sync-box";
   const code = getSyncCode();
+  const st = WinCloud.status();
+  let status;
+  if (st.st === "syncing") status = "☁ Đang đồng bộ…";
+  else if (st.st === "ok") status = "✔ Đã đồng bộ lúc " + new Date(st.at).toLocaleTimeString("vi-VN");
+  else if (st.st === "error") status = "⚠ Chưa đồng bộ được (" + (st.msg || "lỗi") + ") – sẽ tự thử lại khi nộp bài.";
+  else status = "Sẵn sàng – tự đồng bộ sau mỗi lần nộp bài.";
 
-  if (!code) {
-    wrap.innerHTML =
-      '<div class="sync-row"><b>🌐 Lưu trữ online:</b>' +
-      '<span style="flex:1;min-width:200px">Bật đồng bộ để máy khác (cùng mã) thấy được kết quả.</span>' +
-      '</div>';
-    const row = document.createElement("div");
-    row.className = "sync-row";
-    row.style.marginTop = "8px";
-    const btn = document.createElement("button");
-    btn.className = "btn green sm";
-    btn.textContent = "🔗 Bật đồng bộ online";
-    btn.addEventListener("click", async () => {
-      setSyncCode(makeSyncCode());
-      renderHome();
-      await syncNow(false);
-      renderHome();
-    });
-    row.appendChild(btn);
+  box.innerHTML =
+    '<div class="sync-box">' +
+      '<div class="sync-row"><b>🌐 Lưu trữ online:</b> tự động bật' +
+      (code ? ' – mã <span class="sync-code" id="sync-code-text">' + code + '</span>' : '') + '</div>' +
+      '<div class="sync-row" style="margin-top:8px">' +
+        '<button class="btn ghost sm" id="sync-copy">📋 Chép mã</button>' +
+        '<button class="btn sm" id="sync-now">🔄 Đồng bộ ngay</button>' +
+      '</div>' +
+      '<div class="sync-status' + (st.st === "ok" ? " ok" : st.st === "error" ? " err" : "") + '" id="sync-status">' +
+        status + ' · Máy khác muốn xem chung kết quả thì dán mã này một lần ở ô “Nhập mã” của trang đó.</div>' +
+    '</div>';
 
-    const input = document.createElement("input");
-    input.type = "text";
-    input.placeholder = "Hoặc nhập mã lưu trữ từ máy khác…";
-    input.style.cssText = "flex:1;min-width:180px;padding:7px 10px;border:2px solid #cbd5e0;border-radius:10px;font-size:15px";
-    row.appendChild(input);
-
-    const use = document.createElement("button");
-    use.className = "btn ghost sm";
-    use.textContent = "Dùng mã";
-    use.addEventListener("click", async () => {
-      const val = input.value.trim();
-      if (!/^[0-9a-zA-Z_-]{6,60}$/.test(val)) {
-        alert("Mã lưu trữ có 6–60 ký tự, chỉ gồm chữ, số, dấu - và _.");
-        return;
-      }
-      setSyncCode(val);
-      renderHome();
-      await syncNow(false);
-      renderHome();
-    });
-    row.appendChild(use);
-    wrap.appendChild(row);
-    wrap.insertAdjacentHTML("beforeend",
-      '<div class="sync-status">Lịch sử vẫn được lưu trên máy này; đồng bộ online là thêm, không thay thế.</div>');
-  } else {
-    wrap.innerHTML =
-      '<div class="sync-row"><b>🌐 Lưu trữ online:</b> đang bật – nhập cùng mã này ở máy khác để xem chung kết quả.' +
-      '<div class="sync-code" id="sync-code-text">' + code + '</div></div>';
-    const row = document.createElement("div");
-    row.className = "sync-row";
-    row.style.marginTop = "8px";
-
-    const copy = document.createElement("button");
-    copy.className = "btn ghost sm";
-    copy.textContent = "📋 Chép mã";
-    copy.addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(code); copy.textContent = "✔ Đã chép"; }
-      catch (e) { window.prompt("Chép mã này:", code); }
-      setTimeout(() => { copy.textContent = "📋 Chép mã"; }, 2000);
-    });
-    row.appendChild(copy);
-
-    const now = document.createElement("button");
-    now.className = "btn sm";
-    now.textContent = "🔄 Đồng bộ ngay";
-    now.addEventListener("click", async () => {
-      now.disabled = true;
-      now.textContent = "Đang đồng bộ…";
-      const ok = await syncNow(false);
-      renderHome();
-      if (ok) flashSyncStatus("Đã đồng bộ xong.", "ok");
-    });
-    row.appendChild(now);
-
-    const off = document.createElement("button");
-    off.className = "btn ghost sm";
-    off.textContent = "Tắt đồng bộ trên máy này";
-    off.addEventListener("click", () => {
-      setSyncCode("");
-      renderHome();
-    });
-    row.appendChild(off);
-    wrap.appendChild(row);
-    wrap.insertAdjacentHTML("beforeend", '<div class="sync-status" id="sync-status">Đồng bộ tự động mỗi lần nộp bài.</div>');
-  }
-  box.appendChild(wrap);
-}
-function flashSyncStatus(text, cls) {
-  const el = $("sync-status");
-  if (!el) return;
-  el.textContent = text;
-  el.className = "sync-status " + (cls || "");
+  const copy = $("sync-copy");
+  if (copy) copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(code); copy.textContent = "✔ Đã chép"; }
+    catch (e) { window.prompt("Chép mã này:", code); }
+    setTimeout(() => { copy.textContent = "📋 Chép mã"; }, 2000);
+  });
+  const now = $("sync-now");
+  if (now) now.addEventListener("click", async () => {
+    now.disabled = true;
+    now.textContent = "Đang đồng bộ…";
+    await syncNow(false);
+    renderSyncBox();
+  });
 }
 
 function renderHistory() {
@@ -1215,15 +1157,7 @@ function renderHistory() {
   const hist = loadHistory();
 
   if (!hist.length) {
-    box.innerHTML = '<div class="banner try">Chưa có lần làm bài nào được lưu. Khi bé bấm <b>Nộp bài</b>, kết quả và đáp án bé chọn sẽ được lưu ở đây. Có file lịch sử từ máy khác? Bấm <b>⬆ Nhập lịch sử</b> bên dưới.</div>';
-    const toolsEmpty = document.createElement("div");
-    toolsEmpty.className = "hist-tools";
-    const im = document.createElement("button");
-    im.className = "btn ghost";
-    im.textContent = "⬆ Nhập lịch sử";
-    im.addEventListener("click", () => $("import-file").click());
-    toolsEmpty.appendChild(im);
-    box.appendChild(toolsEmpty);
+    box.innerHTML = '<div class="banner try">Chưa có lần làm bài nào được lưu. Khi bé bấm <b>Nộp bài</b>, kết quả và đáp án bé chọn sẽ được lưu ở đây và tự đồng bộ online.</div>';
     return;
   }
 
@@ -1246,18 +1180,6 @@ function renderHistory() {
   const tools = document.createElement("div");
   tools.className = "hist-tools";
 
-  const dl = document.createElement("button");
-  dl.className = "btn ghost";
-  dl.textContent = "⬇ Tải lịch sử (.json)";
-  dl.addEventListener("click", downloadHistory);
-  tools.appendChild(dl);
-
-  const im = document.createElement("button");
-  im.className = "btn ghost";
-  im.textContent = "⬆ Nhập lịch sử";
-  im.addEventListener("click", () => $("import-file").click());
-  tools.appendChild(im);
-
   const del = document.createElement("button");
   del.className = "btn ghost";
   del.textContent = "🗑 Xóa lịch sử";
@@ -1270,54 +1192,6 @@ function renderHistory() {
   });
   tools.appendChild(del);
   box.appendChild(tools);
-}
-
-function downloadHistory() {
-  const text = JSON.stringify(loadHistory(), null, 2);
-  const a = document.createElement("a");
-  a.href = "data:application/json;charset=utf-8," + encodeURIComponent(text);
-  a.download = "lich-su-lam-bai-khai-anh.json";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-}
-
-/* Nhập lịch sử từ file .json đã tải ở máy khác:
-   gộp các lần làm bài (bỏ lần trùng), cập nhật lại điểm cao nhất */
-async function importHistory(file) {
-  let entries;
-  try { entries = JSON.parse(await file.text()); }
-  catch (e) { alert("File không đọc được. Hãy chọn file .json tải từ web này."); return; }
-  if (!Array.isArray(entries) || !entries.every(e =>
-      e && typeof e.deIdx === "number" && e.deIdx >= 0 && e.deIdx < DE.length &&
-      typeof e.points === "number" && e.points >= 0 && e.points <= 10 &&
-      typeof e.correct === "number" && typeof e.total === "number" &&
-      e.answers && typeof e.answers === "object")) {
-    alert("File không đúng định dạng lịch sử của web này.");
-    return;
-  }
-
-  const key = e => e.deIdx + "|" + e.time + "|" + e.points;
-  const merged = loadHistory().concat(entries);
-  const seen = new Set();
-  const unique = merged.filter(e => {
-    const k = key(e);
-    if (seen.has(k)) return false;
-    seen.add(k);
-    return true;
-  }).sort((a, b) => String(b.time).localeCompare(String(a.time)));
-
-  saveHistory(unique.slice(0, HISTORY_MAX));
-
-  const scores = loadScores();
-  unique.forEach(e => {
-    if (scores[e.deIdx] === undefined || e.points > scores[e.deIdx]) scores[e.deIdx] = e.points;
-  });
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(scores)); } catch (err) {}
-
-  alert("Đã nhập " + entries.length + " lần làm bài từ file.");
-  WinCloud.schedule();
-  renderHome();
 }
 
 function openHistoryEntry(idx) {
@@ -1521,15 +1395,12 @@ $("btn-submit").addEventListener("click", submitQuiz);
 $("btn-back").addEventListener("click", () => { renderHome(); show("home"); });
 $("btn-home").addEventListener("click", () => { renderHome(); show("home"); });
 $("btn-retry").addEventListener("click", () => startDe(currentDe));
-$("import-file").addEventListener("change", e => {
-  const file = e.target.files && e.target.files[0];
-  if (file) importHistory(file);
-  e.target.value = "";
-});
 
 renderHome();
 show("home");
 WinCloud.init();
+WinCloud.onChange(() => renderSyncBox());
+renderSyncBox();
 </script>
 </body>
 </html>

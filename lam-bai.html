@@ -2,7 +2,10 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eaf6ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Làm bài ôn tập – Toán lớp 1, phạm vi 10</title>
 <style>
   * { box-sizing: border-box; }
@@ -88,6 +91,7 @@
   .tip { background: #ebf8ff; border: 1.5px solid #90cdf4; border-radius: 12px; padding: 12px 16px; font-size: 15.5px; color: #2a4365; margin-top: 16px; }
   @media print { .quizbar, .actions { display: none; } }
 </style>
+<link rel="stylesheet" href="theme-ipad.css">
 </head>
 <body>
 <header class="top">
@@ -243,6 +247,8 @@ window.WinCloud = (function () {
         const old = localStorage.getItem(OLD_CODE_KEY);
         if (old) localStorage.setItem(CODE_KEY, old);
       }
+      // Tự tạo mã ngay lần đầu mở: không cần bấm hay nhập tay gì
+      if (!localStorage.getItem(CODE_KEY)) localStorage.setItem(CODE_KEY, makeCode());
     } catch (e) {}
     setSt({ st: code() ? "idle" : "off" });
     if (code()) setTimeout(() => { sync(); }, 700);
