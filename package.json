@@ -1,0 +1,21 @@
+{
+  "name": "on-tap-lop1",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:report": "playwright show-report"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/npdat/Win.git"
+  },
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/npdat/Win/issues"
+  },
+  "homepage": "https://github.com/npdat/Win#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
