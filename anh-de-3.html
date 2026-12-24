@@ -32,6 +32,12 @@
   .order .box { display: inline-block; width: 34px; height: 34px; border: 2px solid #333; border-radius: 8px; text-align: center; line-height: 32px; font-weight: bold; flex-shrink: 0; }
   .bank { background: #fef3c7; border: 2px dashed #d69e2e; border-radius: 10px; padding: 10px 14px; font-size: 18px; text-align: center; font-weight: bold; margin-top: 8px; }
   .word { background: #eef6ff; border-left: 5px solid #3182ce; padding: 10px 14px; border-radius: 0 8px 8px 0; margin-top: 10px; font-size: 17px; }
+  .match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 60px; margin-top: 8px; }
+  .match .col { display: flex; flex-direction: column; gap: 10px; }
+  .match .row { display: flex; align-items: center; justify-content: space-between; background: #f3f8ff; border: 1.5px solid #90b4e0; border-radius: 10px; padding: 8px 12px; font-size: 18px; }
+  .dot { width: 12px; height: 12px; background: #2b6cb0; border-radius: 50%; flex-shrink: 0; }
+  .choice { background: #eef6ff; border: 1.5px solid #90b4e0; border-radius: 10px; padding: 10px 14px; margin-top: 10px; font-size: 17px; }
+  .choice b.opt2 { border: 1.5px solid #333; border-radius: 6px; padding: 0 8px; font-weight: normal; }
   .answers { page-break-before: always; }
   .answers h2 { text-align: center; font-size: 20px; border: 2px solid #c05621; padding: 8px; border-radius: 8px; }
   .printnote { text-align: center; color: #888; font-size: 13px; margin-top: 18px; }
@@ -41,7 +47,7 @@
 <body>
 
 <h1>GRADE 1 ENGLISH – MIDTERM REVIEW TEST I</h1>
-<div class="subtitle">Spelling, dialogue &amp; reading – comprehension &nbsp;·&nbsp; <span class="badge">TEST 3 – HARD</span></div>
+<div class="subtitle">Sounds &amp; words from Units 5–6 (/ɪ/, /e/) &nbsp;·&nbsp; <span class="badge">TEST 3 – HARD</span></div>
 
 <div class="info">
   <span>Name: ........................................</span>
@@ -51,90 +57,89 @@
 
 <div class="part">Part I: Multiple choice <span class="hint">– Circle the letter of the correct answer</span></div>
 <ol class="q">
-  <li>“What colour is the banana?” – “_____”
-    <div class="opts"><span class="opt">A. It’s yellow. <span class="circle"></span></span><span class="opt">B. It’s a banana. <span class="circle"></span></span><span class="opt">C. It’s three. <span class="circle"></span></span><span class="opt">D. I’m fine. <span class="circle"></span></span></div>
+  <li>Which word starts with the sound /ɪ/ (i)?
+    <div class="opts"><span class="opt">A. fish 🐟 <span class="circle"></span></span><span class="opt">B. bell 🔔 <span class="circle"></span></span><span class="opt">C. red 🔴 <span class="circle"></span></span><span class="opt">D. pen <span class="circle"></span></span></div>
   </li>
-  <li>“Is it a cat?” – “Yes, _____”
-    <div class="opts"><span class="opt">A. it is <span class="circle"></span></span><span class="opt">B. I am <span class="circle"></span></span><span class="opt">C. it’s <span class="circle"></span></span><span class="opt">D. is it <span class="circle"></span></span></div>
+  <li>Which word starts with the sound /e/?
+    <div class="opts"><span class="opt">A. milk <span class="circle"></span></span><span class="opt">B. chips <span class="circle"></span></span><span class="opt">C. pen 🖊️ <span class="circle"></span></span><span class="opt">D. chicken <span class="circle"></span></span></div>
   </li>
-  <li>Which sentence is correct?
-    <div class="opts"><span class="opt">A. I’m seven. <span class="circle"></span></span><span class="opt">B. I seven. <span class="circle"></span></span><span class="opt">C. My seven. <span class="circle"></span></span><span class="opt">D. Am seven. <span class="circle"></span></span></div>
+  <li>“I like _____” 🐟
+    <div class="opts"><span class="opt">A. fish <span class="circle"></span></span><span class="opt">B. bell <span class="circle"></span></span><span class="opt">C. pen <span class="circle"></span></span><span class="opt">D. red <span class="circle"></span></span></div>
   </li>
-  <li>Put the letters k – i – t – e in order and you get:
-    <div class="opts"><span class="opt">A. teik <span class="circle"></span></span><span class="opt">B. kite <span class="circle"></span></span><span class="opt">C. tiek <span class="circle"></span></span><span class="opt">D. keit <span class="circle"></span></span></div>
+  <li>“It’s a _____ bell.” 🔴
+    <div class="opts"><span class="opt">A. red <span class="circle"></span></span><span class="opt">B. fish <span class="circle"></span></span><span class="opt">C. milk <span class="circle"></span></span><span class="opt">D. chips <span class="circle"></span></span></div>
   </li>
-  <li>We use the word “Please” when:
-    <div class="opts"><span class="opt">A. Asking someone politely <span class="circle"></span></span><span class="opt">B. Saying goodbye <span class="circle"></span></span><span class="opt">C. Saying thank you <span class="circle"></span></span><span class="opt">D. Counting numbers <span class="circle"></span></span></div>
+  <li>Which one do we drink? 🥛
+    <div class="opts"><span class="opt">A. chips <span class="circle"></span></span><span class="opt">B. milk <span class="circle"></span></span><span class="opt">C. chicken <span class="circle"></span></span><span class="opt">D. bell <span class="circle"></span></span></div>
   </li>
-  <li>Which one is NOT a school thing?
-    <div class="opts"><span class="opt">A. pencil ✏️ <span class="circle"></span></span><span class="opt">B. ruler 📏 <span class="circle"></span></span><span class="opt">C. cat 🐱 <span class="circle"></span></span><span class="opt">D. bag 🎒 <span class="circle"></span></span></div>
+  <li>Which one do we ring? 🔔
+    <div class="opts"><span class="opt">A. bell <span class="circle"></span></span><span class="opt">B. fish <span class="circle"></span></span><span class="opt">C. pen <span class="circle"></span></span><span class="opt">D. milk <span class="circle"></span></span></div>
   </li>
-  <li>“Show me your pencil.” means:
-    <div class="opts"><span class="opt">A. Show your pencil to the teacher <span class="circle"></span></span><span class="opt">B. Write with a pencil <span class="circle"></span></span><span class="opt">C. Read your lesson <span class="circle"></span></span><span class="opt">D. Draw <span class="circle"></span></span></div>
+  <li>Which one do we write with? ✏️
+    <div class="opts"><span class="opt">A. pencil <span class="circle"></span></span><span class="opt">B. chips <span class="circle"></span></span><span class="opt">C. chicken <span class="circle"></span></span><span class="opt">D. red <span class="circle"></span></span></div>
   </li>
-  <li>Two plus three. The sum is:
-    <div class="opts"><span class="opt">A. four <span class="circle"></span></span><span class="opt">B. five <span class="circle"></span></span><span class="opt">C. six <span class="circle"></span></span><span class="opt">D. seven <span class="circle"></span></span></div>
+  <li>The letter i in “fish” has the sound:
+    <div class="opts"><span class="opt">A. /ɪ/ <span class="circle"></span></span><span class="opt">B. /e/ <span class="circle"></span></span><span class="opt">C. /d/ <span class="circle"></span></span><span class="opt">D. /g/ <span class="circle"></span></span></div>
   </li>
-  <li>The word “brother” means:
-    <div class="opts"><span class="opt">A. Sister <span class="circle"></span></span><span class="opt">B. Brother <span class="circle"></span></span><span class="opt">C. Mother <span class="circle"></span></span><span class="opt">D. Father <span class="circle"></span></span></div>
+  <li>The letter e in “red” has the sound:
+    <div class="opts"><span class="opt">A. /ɪ/ <span class="circle"></span></span><span class="opt">B. /e/ <span class="circle"></span></span><span class="opt">C. /b/ <span class="circle"></span></span><span class="opt">D. /k/ <span class="circle"></span></span></div>
   </li>
-  <li>Which spelling is correct?
-    <div class="opts"><span class="opt">A. ruller <span class="circle"></span></span><span class="opt">B. ruler <span class="circle"></span></span><span class="opt">C. rueller <span class="circle"></span></span><span class="opt">D. rulerr <span class="circle"></span></span></div>
+  <li>Which word goes with 🐔?
+    <div class="opts"><span class="opt">A. chicken <span class="circle"></span></span><span class="opt">B. chips <span class="circle"></span></span><span class="opt">C. bell <span class="circle"></span></span><span class="opt">D. pen <span class="circle"></span></span></div>
   </li>
 </ol>
 
 <div class="part">Part II: Written exercises</div>
 
-<div class="ex">Exercise 1. Put the letters in the right order to make the correct word.</div>
+<div class="ex">Exercise 1. Fill in the missing letter to make the correct word. (i or e)</div>
 <div class="grid">
-  <div class="item">t – a – c<br>→ <span class="blank-lg">&nbsp;</span></div>
-  <div class="item">d – o – g<br>→ <span class="blank-lg">&nbsp;</span></div>
-  <div class="item">r – e – d<br>→ <span class="blank-lg">&nbsp;</span></div>
-  <div class="item">b – o – o – k<br>→ <span class="blank-lg">&nbsp;</span></div>
-  <div class="item">f – i – v – e<br>→ <span class="blank-lg">&nbsp;</span></div>
-  <div class="item">s – i – x<br>→ <span class="blank-lg">&nbsp;</span></div>
+  <div class="item">f <span class="blank-sm">&nbsp;</span> sh 🐟</div>
+  <div class="item">p <span class="blank-sm">&nbsp;</span> n 🖊️</div>
+  <div class="item">m <span class="blank-sm">&nbsp;</span> lk 🥛</div>
+  <div class="item">b <span class="blank-sm">&nbsp;</span> ll 🔔</div>
+  <div class="item">ch <span class="blank-sm">&nbsp;</span> cken 🐔</div>
+  <div class="item">r <span class="blank-sm">&nbsp;</span> d 🔴</div>
 </div>
 
-<div class="ex">Exercise 2. Choose words from the box to complete the sentences.</div>
-<div class="bank">blue &nbsp;·&nbsp; father &nbsp;·&nbsp; pen &nbsp;·&nbsp; nine &nbsp;·&nbsp; birds</div>
-<div class="word">
-  a) This is my <span class="blank-lg">&nbsp;</span>. &nbsp;👨<br>
-  b) What colour is it? It’s <span class="blank-lg">&nbsp;</span>. &nbsp;🔵<br>
-  c) I have a <span class="blank-lg">&nbsp;</span>. &nbsp;🖊️<br>
-  d) How old are you? I’m <span class="blank-lg">&nbsp;</span>.<br>
-  e) I see five <span class="blank-lg">&nbsp;</span>. &nbsp;🐦 🐦 🐦 🐦 🐦
-</div>
-
-<div class="ex">Exercise 3. Read and number the sentences of the dialogue in order (1 → 4).</div>
-<div class="order"><span class="box"></span> I’m seven.</div>
-<div class="order"><span class="box"></span> Hello! What’s your name?</div>
-<div class="order"><span class="box"></span> How old are you?</div>
-<div class="order"><span class="box"></span> I’m Nam.</div>
-
-<div class="ex">Exercise 4. Write T for True, F for False (look at the picture).</div>
-<table class="tf">
-  <tr>
-    <td>a. It’s a cat. &nbsp;🐱 <span class="box"></span></td>
-    <td>d. This is my mother. &nbsp;👨 <span class="box"></span></td>
-  </tr>
-  <tr>
-    <td>b. It’s blue. &nbsp;🔴 <span class="box"></span></td>
-    <td>e. It’s yellow. &nbsp;🟡 <span class="box"></span></td>
-  </tr>
-  <tr>
-    <td>c. It’s a dog. &nbsp;🐕 <span class="box"></span></td>
-    <td>f. It’s green. &nbsp;🟡 <span class="box"></span></td>
-  </tr>
-</table>
-
-<div class="ex">Exercise 5. Look at the picture and write the colour in English (first letter given).</div>
+<div class="ex">Exercise 2. Look and write the word (first letter given).</div>
 <div class="grid">
-  <div class="item">🍎 r<span class="blank-lg">&nbsp;</span></div>
-  <div class="item">🍌 y<span class="blank-lg">&nbsp;</span></div>
-  <div class="item">🫐 b<span class="blank-lg">&nbsp;</span></div>
-  <div class="item">🥕 o<span class="blank-lg">&nbsp;</span></div>
-  <div class="item">🍏 g<span class="blank-lg">&nbsp;</span></div>
+  <div class="item">🍟 ch<span class="blank-lg">&nbsp;</span></div>
+  <div class="item">✏️ p<span class="blank-lg">&nbsp;</span></div>
+  <div class="item">🥛 m<span class="blank-lg">&nbsp;</span></div>
+  <div class="item">🔴 r<span class="blank-lg">&nbsp;</span></div>
 </div>
+
+<div class="ex">Exercise 3. Match each letter with its sound.</div>
+<div class="match">
+  <div class="col">
+    <div class="row"><span>i</span><span class="dot"></span></div>
+    <div class="row"><span>e</span><span class="dot"></span></div>
+  </div>
+  <div class="col">
+    <div class="row"><span class="dot"></span><span>/e/</span></div>
+    <div class="row"><span class="dot"></span><span>/ɪ/</span></div>
+  </div>
+</div>
+
+<div class="ex">Exercise 4. Match each sentence with its picture.</div>
+<div class="match">
+  <div class="col">
+    <div class="row"><span>I like fish.</span><span class="dot"></span></div>
+    <div class="row"><span>I like milk.</span><span class="dot"></span></div>
+    <div class="row"><span>It’s a red pen.</span><span class="dot"></span></div>
+    <div class="row"><span>It’s a bell.</span><span class="dot"></span></div>
+  </div>
+  <div class="col">
+    <div class="row"><span class="dot"></span><span>🔔</span></div>
+    <div class="row"><span class="dot"></span><span>🖊️</span></div>
+    <div class="row"><span class="dot"></span><span>🥛</span></div>
+    <div class="row"><span class="dot"></span><span>🐟</span></div>
+  </div>
+</div>
+
+<div class="ex">Exercise 5. Choose the correct word.</div>
+<div class="choice">I like ___. 🍟 &nbsp; <b class="opt2">chips</b> / <b class="opt2">milk</b></div>
+<div class="choice">It’s a ___ pencil. ✏️ &nbsp; <b class="opt2">red</b> / <b class="opt2">fish</b></div>
 
 <div class="printnote">Print this page for your child to do the test · The last page is the answer key (for parents)</div>
 
@@ -142,24 +147,24 @@
   <h2>ANSWER KEY – TEST 3 – HARD (for parents)</h2>
   <p><b>Part I (10 points):</b></p>
   <ol>
-    <li>A (the banana is yellow – It’s yellow.)</li>
-    <li>A (Yes, it is.)</li>
-    <li>A (I’m seven.)</li>
-    <li>B (kite)</li>
-    <li>A (Please – polite request)</li>
-    <li>C (cat is an animal, not a school thing)</li>
-    <li>A (Show me your pencil – show your pencil)</li>
-    <li>B (2 + 3 = 5 – five)</li>
-    <li>B (brother)</li>
-    <li>B (ruler)</li>
+    <li>A (fish (/ɪ/))</li>
+    <li>C (pen (/e/))</li>
+    <li>A (I like fish.)</li>
+    <li>A (It’s a red bell.)</li>
+    <li>B (milk)</li>
+    <li>A (bell)</li>
+    <li>A (pencil)</li>
+    <li>A (i in fish = /ɪ/)</li>
+    <li>B (e in red = /e/)</li>
+    <li>A (🐔 chicken)</li>
   </ol>
   <p><b>Part II:</b></p>
   <ol>
-    <li>Exercise 1: cat ; dog ; red ; book ; five ; six</li>
-    <li>Exercise 2: a) father &nbsp; b) blue &nbsp; c) pen &nbsp; d) nine &nbsp; e) birds</li>
-    <li>Exercise 3: “I’m seven.” = 4 ; “Hello! What’s your name?” = 1 ; “How old are you?” = 3 ; “I’m Nam.” = 2</li>
-    <li>Exercise 4: a. T &nbsp; b. F (🔴 is red) &nbsp; c. T &nbsp; d. F (👨 is father) &nbsp; e. T &nbsp; f. F (🟡 is yellow)</li>
-    <li>Exercise 5: red ; yellow ; blue ; orange ; green</li>
+    <li>Exercise 1: i ; e ; i ; e ; i ; e (fish, pen, milk, bell, chicken, red)</li>
+    <li>Exercise 2: chips ; pencil ; milk ; red</li>
+    <li>Exercise 3: i – /ɪ/ ; e – /e/</li>
+    <li>Exercise 4: I like fish. – 🐟 ; I like milk. – 🥛 ; It’s a red pen. – 🖊️ ; It’s a bell. – 🔔</li>
+    <li>Exercise 5: chips ; red</li>
   </ol>
 </div>
 

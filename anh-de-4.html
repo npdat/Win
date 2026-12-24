@@ -33,6 +33,12 @@
   .order .box { display: inline-block; width: 34px; height: 34px; border: 2px solid #333; border-radius: 8px; text-align: center; line-height: 32px; font-weight: bold; flex-shrink: 0; }
   .bank { background: #fef3c7; border: 2px dashed #d69e2e; border-radius: 10px; padding: 10px 14px; font-size: 18px; text-align: center; font-weight: bold; margin-top: 8px; }
   .word { background: #eef6ff; border-left: 5px solid #3182ce; padding: 10px 14px; border-radius: 0 8px 8px 0; margin-top: 10px; font-size: 17px; }
+  .match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 60px; margin-top: 8px; }
+  .match .col { display: flex; flex-direction: column; gap: 10px; }
+  .match .row { display: flex; align-items: center; justify-content: space-between; background: #f3f8ff; border: 1.5px solid #90b4e0; border-radius: 10px; padding: 8px 12px; font-size: 18px; }
+  .dot { width: 12px; height: 12px; background: #2b6cb0; border-radius: 50%; flex-shrink: 0; }
+  .choice { background: #eef6ff; border: 1.5px solid #90b4e0; border-radius: 10px; padding: 10px 14px; margin-top: 10px; font-size: 17px; }
+  .choice b.opt2 { border: 1.5px solid #333; border-radius: 6px; padding: 0 8px; font-weight: normal; }
   .card { background: #f0fff4; border: 2px solid #38a169; border-radius: 12px; padding: 12px 18px; margin-top: 8px; font-size: 18px; text-align: center; font-weight: bold; }
   .answers { page-break-before: always; }
   .answers h2 { text-align: center; font-size: 20px; border: 2px solid #6b46c1; padding: 8px; border-radius: 8px; }
@@ -43,7 +49,7 @@
 <body>
 
 <h1>GRADE 1 ENGLISH – MIDTERM REVIEW TEST I</h1>
-<div class="subtitle">Dialogue, reading – comprehension &amp; sentence writing &nbsp;·&nbsp; <span class="badge">TEST 4 – ADVANCED</span></div>
+<div class="subtitle">Sounds &amp; words from Units 7–8 (/g/, /h/) &nbsp;·&nbsp; <span class="badge">TEST 4 – ADVANCED</span></div>
 
 <div class="info">
   <span>Name: ........................................</span>
@@ -53,84 +59,89 @@
 
 <div class="part">Part I: Multiple choice <span class="hint">– Circle the letter of the correct answer</span></div>
 <ol class="q">
-  <li>Which sentence is said FIRST in a dialogue?
-    <div class="opts"><span class="opt">A. I’m Nam. <span class="circle"></span></span><span class="opt">B. Hello! <span class="circle"></span></span><span class="opt">C. Goodbye! <span class="circle"></span></span><span class="opt">D. Thank you! <span class="circle"></span></span></div>
+  <li>Which word starts with the sound /g/?
+    <div class="opts"><span class="opt">A. hair <span class="circle"></span></span><span class="opt">B. head <span class="circle"></span></span><span class="opt">C. goat 🐐 <span class="circle"></span></span><span class="opt">D. hand <span class="circle"></span></span></div>
   </li>
-  <li>After “What’s your name?” – “I’m Mai.”, what do we ask next?
-    <div class="opts"><span class="opt">A. How old are you? <span class="circle"></span></span><span class="opt">B. What colour is it? <span class="circle"></span></span><span class="opt">C. How many? <span class="circle"></span></span><span class="opt">D. Is it a cat? <span class="circle"></span></span></div>
+  <li>Which word starts with the sound /h/?
+    <div class="opts"><span class="opt">A. garden <span class="circle"></span></span><span class="opt">B. gate <span class="circle"></span></span><span class="opt">C. girl <span class="circle"></span></span><span class="opt">D. horse 🐴 <span class="circle"></span></span></div>
   </li>
-  <li>Which word is NOT spelled correctly?
-    <div class="opts"><span class="opt">A. six <span class="circle"></span></span><span class="opt">B. sevn <span class="circle"></span></span><span class="opt">C. seven <span class="circle"></span></span><span class="opt">D. eight <span class="circle"></span></span></div>
+  <li>“There’s a _____” 🌿
+    <div class="opts"><span class="opt">A. garden <span class="circle"></span></span><span class="opt">B. hand <span class="circle"></span></span><span class="opt">C. head <span class="circle"></span></span><span class="opt">D. hair <span class="circle"></span></span></div>
   </li>
-  <li>Which question asks about COLOUR?
-    <div class="opts"><span class="opt">A. How many? <span class="circle"></span></span><span class="opt">B. What colour is it? <span class="circle"></span></span><span class="opt">C. What’s your name? <span class="circle"></span></span><span class="opt">D. How old are you? <span class="circle"></span></span></div>
+  <li>“Touch your _____” 👃
+    <div class="opts"><span class="opt">A. head <span class="circle"></span></span><span class="opt">B. gate <span class="circle"></span></span><span class="opt">C. goat <span class="circle"></span></span><span class="opt">D. girl <span class="circle"></span></span></div>
   </li>
-  <li>“How many pencils?” (✏️ ✏️ ✏️ ✏️) – “_____”
-    <div class="opts"><span class="opt">A. four pencils <span class="circle"></span></span><span class="opt">B. four pen <span class="circle"></span></span><span class="opt">C. four books <span class="circle"></span></span><span class="opt">D. three pencils <span class="circle"></span></span></div>
+  <li>Which one is a place to play outside? 🌳
+    <div class="opts"><span class="opt">A. garden <span class="circle"></span></span><span class="opt">B. hair <span class="circle"></span></span><span class="opt">C. hand <span class="circle"></span></span><span class="opt">D. head <span class="circle"></span></span></div>
   </li>
-  <li>The sentence “It’s orange.” is the answer to which question?
-    <div class="opts"><span class="opt">A. What’s this? <span class="circle"></span></span><span class="opt">B. What colour is it? <span class="circle"></span></span><span class="opt">C. How many? <span class="circle"></span></span><span class="opt">D. How old are you? <span class="circle"></span></span></div>
+  <li>Which one do you open? 🚪
+    <div class="opts"><span class="opt">A. gate <span class="circle"></span></span><span class="opt">B. goat <span class="circle"></span></span><span class="opt">C. girl <span class="circle"></span></span><span class="opt">D. hair <span class="circle"></span></span></div>
   </li>
-  <li>Which sentence is correct?
-    <div class="opts"><span class="opt">A. It’s a bird. <span class="circle"></span></span><span class="opt">B. It a bird. <span class="circle"></span></span><span class="opt">C. Is bird. <span class="circle"></span></span><span class="opt">D. A bird it’s. <span class="circle"></span></span></div>
+  <li>Which one is on your head? 💇
+    <div class="opts"><span class="opt">A. hair <span class="circle"></span></span><span class="opt">B. hand <span class="circle"></span></span><span class="opt">C. gate <span class="circle"></span></span><span class="opt">D. goat <span class="circle"></span></span></div>
   </li>
-  <li>“Sit down!” is the opposite of which command?
-    <div class="opts"><span class="opt">A. stand up <span class="circle"></span></span><span class="opt">B. open <span class="circle"></span></span><span class="opt">C. close <span class="circle"></span></span><span class="opt">D. look <span class="circle"></span></span></div>
+  <li>The letter g in “girl” has the sound:
+    <div class="opts"><span class="opt">A. /g/ <span class="circle"></span></span><span class="opt">B. /h/ <span class="circle"></span></span><span class="opt">C. /d/ <span class="circle"></span></span><span class="opt">D. /e/ <span class="circle"></span></span></div>
   </li>
-  <li>The words “my sister” mean:
-    <div class="opts"><span class="opt">A. My mother <span class="circle"></span></span><span class="opt">B. My sister <span class="circle"></span></span><span class="opt">C. My father <span class="circle"></span></span><span class="opt">D. My grandfather <span class="circle"></span></span></div>
+  <li>The letter h in “hand” has the sound:
+    <div class="opts"><span class="opt">A. /g/ <span class="circle"></span></span><span class="opt">B. /h/ <span class="circle"></span></span><span class="opt">C. /b/ <span class="circle"></span></span><span class="opt">D. /ɪ/ <span class="circle"></span></span></div>
   </li>
-  <li>Which word does NOT belong with the others?
-    <div class="opts"><span class="opt">A. cat <span class="circle"></span></span><span class="opt">B. dog <span class="circle"></span></span><span class="opt">C. red <span class="circle"></span></span><span class="opt">D. fish <span class="circle"></span></span></div>
+  <li>Which word goes with 🐐?
+    <div class="opts"><span class="opt">A. goat <span class="circle"></span></span><span class="opt">B. horse <span class="circle"></span></span><span class="opt">C. girl <span class="circle"></span></span><span class="opt">D. head <span class="circle"></span></span></div>
   </li>
 </ol>
 
 <div class="part">Part II: Written exercises</div>
 
-<div class="ex">Exercise 1. Number the sentences of the dialogue 1 → 4 (in the correct order).</div>
-<div class="order"><span class="box"></span> I’m seven.</div>
-<div class="order"><span class="box"></span> Hello! What’s your name?</div>
-<div class="order"><span class="box"></span> How old are you?</div>
-<div class="order"><span class="box"></span> I’m Nam.</div>
-
-<div class="ex">Exercise 2. Put the words in order to make correct sentences.</div>
-<div class="grid" style="grid-template-columns: 1fr">
-  <div class="item">is / This / my / father → <span class="blank-xl">&nbsp;</span></div>
-  <div class="item">name / your / What’s → <span class="blank-xl">&nbsp;</span></div>
-  <div class="item">old / are / you / How → <span class="blank-xl">&nbsp;</span></div>
-  <div class="item">colour / it / is / What → <span class="blank-xl">&nbsp;</span></div>
-</div>
-
-<div class="ex">Exercise 3. Read the information card. Write T for True, F for False.</div>
-<div class="card">Name: Nam &nbsp;&nbsp;·&nbsp;&nbsp; Age: 7</div>
-<table class="tf">
-  <tr>
-    <td>a. His name is Nam. <span class="box"></span></td>
-    <td>c. He is seven. <span class="box"></span></td>
-  </tr>
-  <tr>
-    <td>b. He is six. <span class="box"></span></td>
-    <td>d. His name is Mai. <span class="box"></span></td>
-  </tr>
-</table>
-
-<div class="ex">Exercise 4. Look at the picture and write the word (first letter given).</div>
+<div class="ex">Exercise 1. Look and write the first letter (g or h).</div>
 <div class="grid">
-  <div class="item">👀 e<span class="blank-lg">&nbsp;</span></div>
-  <div class="item">👃 n<span class="blank-lg">&nbsp;</span></div>
-  <div class="item">🦆 d<span class="blank-lg">&nbsp;</span></div>
-  <div class="item">🐵 m<span class="blank-lg">&nbsp;</span></div>
-  <div class="item">🐘 e<span class="blank-lg">&nbsp;</span></div>
+  <div class="item"><span class="blank-sm">&nbsp;</span> arden 🌳</div>
+  <div class="item"><span class="blank-sm">&nbsp;</span> air 💇</div>
+  <div class="item"><span class="blank-sm">&nbsp;</span> oat 🐐</div>
+  <div class="item"><span class="blank-sm">&nbsp;</span> and ✋</div>
+  <div class="item"><span class="blank-sm">&nbsp;</span> ate 🚪</div>
+  <div class="item"><span class="blank-sm">&nbsp;</span> orse 🐴</div>
 </div>
 
-<div class="ex">Exercise 5. Choose words from the box to complete the dialogue.</div>
-<div class="bank">name &nbsp;·&nbsp; fine &nbsp;·&nbsp; old &nbsp;·&nbsp; bye</div>
-<div class="word">
-  A: Hi! What’s your <span class="blank-sm">&nbsp;</span>? &nbsp; B: I’m Mai.<br>
-  A: How are you? &nbsp; B: I’m <span class="blank-sm">&nbsp;</span>.<br>
-  A: How <span class="blank-sm">&nbsp;</span> are you? &nbsp; B: I’m seven.<br>
-  A: Goodbye! &nbsp; B: <span class="blank-sm">&nbsp;</span>!
+<div class="ex">Exercise 2. Look and write the word (first letter given).</div>
+<div class="grid">
+  <div class="item">🐐 g<span class="blank-lg">&nbsp;</span></div>
+  <div class="item">👧 g<span class="blank-lg">&nbsp;</span></div>
+  <div class="item">✋ h<span class="blank-lg">&nbsp;</span></div>
+  <div class="item">🐴 h<span class="blank-lg">&nbsp;</span></div>
 </div>
+
+<div class="ex">Exercise 3. Match each letter with its sound.</div>
+<div class="match">
+  <div class="col">
+    <div class="row"><span>g</span><span class="dot"></span></div>
+    <div class="row"><span>h</span><span class="dot"></span></div>
+  </div>
+  <div class="col">
+    <div class="row"><span class="dot"></span><span>/h/</span></div>
+    <div class="row"><span class="dot"></span><span>/g/</span></div>
+  </div>
+</div>
+
+<div class="ex">Exercise 4. Match each sentence with its picture.</div>
+<div class="match">
+  <div class="col">
+    <div class="row"><span>There’s a garden.</span><span class="dot"></span></div>
+    <div class="row"><span>Touch your head.</span><span class="dot"></span></div>
+    <div class="row"><span>It’s a goat.</span><span class="dot"></span></div>
+    <div class="row"><span>It’s a horse.</span><span class="dot"></span></div>
+  </div>
+  <div class="col">
+    <div class="row"><span class="dot"></span><span>🐴</span></div>
+    <div class="row"><span class="dot"></span><span>🐐</span></div>
+    <div class="row"><span class="dot"></span><span>🙂</span></div>
+    <div class="row"><span class="dot"></span><span>🌳</span></div>
+  </div>
+</div>
+
+<div class="ex">Exercise 5. Choose the correct word.</div>
+<div class="choice">There’s a ___. 🌳 &nbsp; <b class="opt2">garden</b> / <b class="opt2">head</b></div>
+<div class="choice">Touch your ___. ✋ &nbsp; <b class="opt2">hand</b> / <b class="opt2">goat</b></div>
 
 <div class="printnote">Print this page for your child to do the test · The last page is the answer key (for parents)</div>
 
@@ -138,24 +149,24 @@
   <h2>ANSWER KEY – TEST 4 – ADVANCED (for parents)</h2>
   <p><b>Part I (10 points):</b></p>
   <ol>
-    <li>B (Hello! starts a dialogue)</li>
-    <li>A (we ask about age next – How old are you?)</li>
-    <li>B (sevn is wrong; the correct spelling is seven)</li>
-    <li>B (What colour is it? asks about colour)</li>
-    <li>A (4 pencils – four pencils)</li>
-    <li>B (It’s orange. answers What colour is it?)</li>
-    <li>A (It’s a bird.)</li>
-    <li>A (Sit down! – opposite of stand up!)</li>
-    <li>B (my sister)</li>
-    <li>C (red is a colour; cat, dog, fish are animals)</li>
+    <li>C (goat (/g/))</li>
+    <li>D (horse (/h/))</li>
+    <li>A (There’s a garden.)</li>
+    <li>A (Touch your head.)</li>
+    <li>A (garden)</li>
+    <li>A (gate)</li>
+    <li>A (hair)</li>
+    <li>A (g in girl = /g/)</li>
+    <li>B (h in hand = /h/)</li>
+    <li>A (🐐 goat)</li>
   </ol>
   <p><b>Part II:</b></p>
   <ol>
-    <li>Exercise 1: “I’m seven.” = 4 ; “Hello! What’s your name?” = 1 ; “How old are you?” = 3 ; “I’m Nam.” = 2</li>
-    <li>Exercise 2: This is my father. ; What’s your name? ; How old are you? ; What colour is it?</li>
-    <li>Exercise 3: a. T &nbsp; b. F &nbsp; c. T &nbsp; d. F</li>
-    <li>Exercise 4: eyes ; nose ; duck ; monkey ; elephant</li>
-    <li>Exercise 5: name ; fine ; old ; bye</li>
+    <li>Exercise 1: g ; h ; g ; h ; g ; h (garden, hair, goat, hand, gate, horse)</li>
+    <li>Exercise 2: goat ; girl ; hand ; horse</li>
+    <li>Exercise 3: g – /g/ ; h – /h/</li>
+    <li>Exercise 4: There’s a garden. – 🌳 ; Touch your head. – 🙂 ; It’s a goat. – 🐐 ; It’s a horse. – 🐴</li>
+    <li>Exercise 5: garden ; hand</li>
   </ol>
 </div>
 
