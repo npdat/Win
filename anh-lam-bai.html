@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-build="__BUILD__">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -226,6 +226,51 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;700;800&display=swap">
 <link rel="stylesheet" href="theme-ipad.css">
+<!-- Tự kiểm tra bản mới: Safari còn giữ trang cũ trong cache sau khi web được cập nhật,
+     nên trang tự đối chiếu version.txt (mã do CI ghi lúc deploy) và tự tải lại khi có bản mới. -->
+<script>
+window.WinCapNhat = (function () {
+  var KEY = "win-build-da-thay", busy = false;
+  function mine() { try { return document.documentElement.getAttribute("data-build") || ""; } catch (e) { return ""; } }
+  function seen(v) { try { return sessionStorage.getItem(KEY) === v; } catch (e) { return true; } } // sessionStorage bị chặn → coi như đã thấy, đừng reload lặp
+  function mark(v) { try { sessionStorage.setItem(KEY, v); return true; } catch (e) { return false; } }
+  function banner() {
+    try {
+      if (document.getElementById("win-banner-capnhat")) return;
+      if (!document.body) { document.addEventListener("DOMContentLoaded", banner); return; }
+      var b = document.createElement("div");
+      b.id = "win-banner-capnhat";
+      b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:9999;" +
+        "background:#1a4d8f;color:#fff;padding:10px 16px;border-radius:24px;" +
+        "font:600 15px/1.3 -apple-system,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer";
+      b.textContent = "🆕 Có bản mới – bấm để tải lại";
+      b.addEventListener("click", function () { location.reload(); });
+      document.body.appendChild(b);
+    } catch (e) {}
+  }
+  // mode "load": vừa mở trang → tải lại ngay (chưa làm gì nên không mất gì).
+  // mode "live": trang đang làm dở → chỉ hiện nút, người dùng tự bấm (không tự reload).
+  function check(mode) {
+    if (busy || !/^https?:$/.test(location.protocol)) return;
+    var m = mine();
+    if (!m || m.charAt(0) === "_") return; // bản dev/CI chưa trộn mã build
+    busy = true;
+    fetch("version.txt?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (t) {
+        busy = false;
+        t = (t || "").trim();
+        if (!t || t === m) return;
+        if (seen(t)) { banner(); return; } // đã thử rồi mà bản cũ vẫn được trả → đừng lặp
+        if (!mark(t)) return; // không ghi được phiên bản → đừng reload (tránh lặp vô hạn)
+        if (mode === "live") banner(); else location.reload();
+      })
+      .catch(function () { busy = false; });
+  }
+  return { check: check };
+})();
+WinCapNhat.check("load");
+</script>
 </head>
 <body>
 
@@ -290,12 +335,22 @@ window.WinCloud = (function () {
     });
   }
   const isObj = v => v && typeof v === "object" && !Array.isArray(v);
+  // Khóa nhận dạng một lần làm bài: trùng app|testId|time = cùng một lần.
+  // Dùng thay cho JSON đầy đủ, để bản còn chi tiết bài làm (detail) không bị
+  // coi là bản ghi "mới" khi máy khác giữ bản đã cắt chi tiết để tiết kiệm dung lượng.
+  function entryKey(x) {
+    if (x && typeof x === "object" && x.time && x.app !== undefined && x.testId !== undefined) {
+      return "e|" + x.app + "|" + x.testId + "|" + x.time;
+    }
+    return "j|" + JSON.stringify(x);
+  }
   function mergeArr(a, b) {
-    const seen = {}, out = [];
+    const at = {}, out = [];
     (a || []).concat(b || []).forEach(x => {
-      let k; try { k = JSON.stringify(x); } catch (e) { return; }
-      if (seen[k]) return;
-      seen[k] = 1; out.push(x);
+      let k; try { k = entryKey(x); } catch (e) { return; }
+      const i = at[k];
+      if (i === undefined) { at[k] = out.length; out.push(x); return; }
+      if (x && x.detail && !(out[i] && out[i].detail)) out[i] = x; // giữ bản còn chi tiết
     });
     out.sort((x, y) => new Date((y && y.time) || 0) - new Date((x && x.time) || 0));
     return out;
@@ -331,15 +386,49 @@ window.WinCloud = (function () {
       const t = Number(xoa[k]) || 0;
       if (t && Array.isArray(out[k])) out[k] = out[k].filter(e => !(e && e.time) || Date.parse(e.time) > t);
     });
-    Object.keys(CAPS).forEach(k => { if (Array.isArray(out[k]) && out[k].length > CAPS[k]) out[k] = out[k].slice(0, CAPS[k]); });
+    Object.keys(CAPS).forEach(k => {
+      if (!Array.isArray(out[k])) return;
+      trimDetail(out[k]);
+      if (out[k].length > CAPS[k]) out[k] = out[k].slice(0, CAPS[k]);
+    });
     return out;
+  }
+  // Chi tiết bài làm (từng câu con trả lời + đáp án) giúp trang chủ xem lại bài.
+  // Chỉ giữ cho các lần làm GẦN ĐÂY (tính theo tổng ký tự) để dữ liệu không vượt
+  // giới hạn của textdb.online; điểm và số lần làm bài vẫn giữ đủ.
+  const DETAIL_BUDGET = 90000;
+  function trimDetail(list) {
+    if (!Array.isArray(list)) return list;
+    const rows = [];
+    list.forEach((e, i) => { if (e && Array.isArray(e.detail) && e.detail.length) rows.push([Date.parse(e.time) || 0, i]); });
+    if (rows.length < 2) return list;
+    rows.sort((p, q) => q[0] - p[0] || q[1] - p[1]); // mới nhất trước
+    let used = 0;
+    for (const [, i] of rows) {
+      used += JSON.stringify(list[i].detail).length;
+      if (used > DETAIL_BUDGET) delete list[i].detail;
+    }
+    return list;
   }
   function shrink(doc) { // bớt phần cũ nhất nếu vượt giới hạn ký tự của textdb.online
     let s = JSON.stringify(doc);
     const order = ["win-hoc-tap:lich-su", "khai-anh-doc-hieu-lich-su", "win-olympic:lich-su"];
     while (s.length > LIMIT) {
       let cut = false;
-      for (const k of order) {
+      // 1) bỏ chi tiết bài làm của lần CŨ nhất trước – vẫn giữ điểm & số lần làm bài
+      let old = null;
+      order.forEach(k => {
+        const arr = doc[k];
+        if (!Array.isArray(arr)) return;
+        arr.forEach(e => {
+          if (!e || !e.detail) return;
+          const t = Date.parse(e.time) || 0;
+          if (!old || t < old.t) old = { e, t };
+        });
+      });
+      if (old) { delete old.e.detail; cut = true; }
+      // 2) hết chi tiết thì mới bỏ luôn lần làm bài cũ nhất (như trước đây)
+      if (!cut) for (const k of order) {
         if (Array.isArray(doc[k]) && doc[k].length > 30) { doc[k].pop(); cut = true; break; }
       }
       if (!cut) break;
@@ -348,14 +437,20 @@ window.WinCloud = (function () {
     return doc;
   }
   async function pull() {
-    const res = await fetch(API + "/" + encodeURIComponent(code()), { cache: "no-store" });
-    if (res.status === 404) return {};
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const text = (await res.text()).trim();
-    if (!text) return {};
-    let data; try { data = JSON.parse(text); } catch (e) { return {}; }
-    if (Array.isArray(data)) return { "khai-anh-doc-hieu-lich-su": data }; // dữ liệu cũ của trang Đọc hiểu
-    return isObj(data) ? data : {};
+    let lastErr = null;
+    for (let i = 0; i < 3; i++) { // đọc lại vài lần: textdb/Cloudflare có thể trả bản cũ ngay sau khi ghi
+      if (i) await new Promise(r => setTimeout(r, 1200 * i));
+      const res = await fetch(API + "/" + encodeURIComponent(code()) + "?t=" + Date.now(), { cache: "no-store" });
+      if (res.status === 404) return {};
+      if (!res.ok) { lastErr = new Error("HTTP " + res.status); continue; }
+      const text = (await res.text()).trim();
+      if (!text) return {}; // key chưa có dữ liệu
+      let data; try { data = JSON.parse(text); } catch (e) { lastErr = new Error("Invalid data from server"); continue; }
+      if (Array.isArray(data)) return { "khai-anh-doc-hieu-lich-su": data }; // dữ liệu cũ của trang Đọc hiểu
+      if (isObj(data)) return data;
+      lastErr = new Error("Invalid data from server");
+    }
+    throw lastErr || new Error("Cannot read data from server");
   }
   async function push(doc) {
     const res = await fetch(API + "/update", {
@@ -366,7 +461,22 @@ window.WinCloud = (function () {
     });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const json = await res.json().catch(() => null);
-    if (json && json.status === 0) throw new Error(json.error || "The server refused to save the data");
+    if (!json || json.status !== 1) throw new Error((json && json.error) || "The server refused to save the data");
+  }
+  // check "bao trùm" merged: máy khác có thể vừa ghi thêm nên không so sánh tuyệt đối
+  function covers(remote, local) {
+    if (local === undefined) return true;
+    if (Array.isArray(local)) {
+      if (!Array.isArray(remote)) return false;
+      const set = new Set(remote.map(x => JSON.stringify(x)));
+      return local.every(x => set.has(JSON.stringify(x)));
+    }
+    if (isObj(local)) {
+      if (!isObj(remote)) return false;
+      return Object.keys(local).every(k => covers(remote[k], local[k]));
+    }
+    if (typeof local === "number") return typeof remote === "number" && remote >= local;
+    return JSON.stringify(remote) === JSON.stringify(local);
   }
   function setSt(s) { st = s; watchers.forEach(f => { try { f(st); } catch (e) {} }); }
   async function sync(opts) {
@@ -380,9 +490,22 @@ window.WinCloud = (function () {
         queued = null;
         setSt({ st: "syncing" });
         try {
-          const merged = shrink(mergeAll(await pull(), readLocal(), job.replace));
+          const remote = await pull();
+          const merged = shrink(mergeAll(remote, readLocal(), job.replace));
           applyLocal(merged);
+          // Không có gì để lưu: không ghi đè (tránh xoá dữ liệu trên server khi đọc tạm lỗi)
+          if (!job.replace && Object.keys(merged).length === 0) { setSt({ st: "ok", at: Date.now() }); job = queued; continue; }
+          // Server đã có đủ dữ liệu này → không ghi nữa (textdb.online chỉ cho 500 lần ghi/ngày)
+          if (!job.replace && covers(remote, merged)) { setSt({ st: "ok", at: Date.now() }); job = queued; continue; }
           await push(merged);
+          // Đọc lại để chắc dữ liệu thật sự tới được server – không báo “Đã đồng bộ” giả
+          let check = null;
+          for (let i = 0; i < 6; i++) {
+            if (i) await new Promise(r => setTimeout(r, 1500 * i));
+            check = await pull();
+            if (covers(check, merged)) break;
+          }
+          if (!covers(check, merged)) throw new Error("Server did not save the data (read-back is empty or old)");
           setSt({ st: "ok", at: Date.now() });
         } catch (e) {
           setSt({ st: "error", msg: String((e && e.message) || e), at: Date.now() });
@@ -390,6 +513,23 @@ window.WinCloud = (function () {
         job = queued;
       } while (job);
     } finally { busy = false; }
+    return st;
+  }
+  // Chỉ ĐỌC bản mới từ máy khác rồi GỘP vào máy này, không đẩy gì lên:
+  // textdb.online cho đọc không giới hạn nhưng chỉ 500 lần ghi mỗi ngày.
+  async function refresh() {
+    if (!code() || busy) return st;
+    busy = true;
+    try {
+      const before = JSON.stringify(readLocal());
+      applyLocal(mergeAll(await pull(), readLocal()));
+      // Có dữ liệu mới → báo trang vẽ lại; không đổi trạng thái "đã đồng bộ"
+      // (vì chưa đẩy gì lên, máy khác có thể chưa thấy dữ liệu mới của máy này)
+      if (JSON.stringify(readLocal()) !== before && (st.st === "ok" || st.st === "idle")) {
+        setSt({ st: st.st, at: st.at, tick: Date.now() });
+      }
+    } catch (e) { /* mạng yếu: giữ nguyên trạng thái, thử lại ở lần quay lại sau */ }
+    finally { busy = false; }
     return st;
   }
   function schedule(ms) {
@@ -407,10 +547,23 @@ window.WinCloud = (function () {
     } catch (e) {}
     setSt({ st: code() ? "idle" : "off" });
     if (code()) setTimeout(() => { sync(); }, 700);
+    // Safari "đóng băng" tab ở nền: hẹn giờ bị gác nên đồng bộ bị bỏ lỡ, và trang đang mở
+    // không thấy dữ liệu mới từ máy khác. Quay lại trang → đọc bản mới ngay.
+    function pullNew(retry) {
+      if (document.visibilityState !== "visible" || !code()) return;
+      try { if (window.WinCapNhat) WinCapNhat.check("live"); } catch (e) {}
+      if (st.st === "error") { if (retry) sync(); return; } // lần trước đẩy lỗi → thử đẩy lại khi người dùng quay về
+      refresh();
+    }
+    document.addEventListener("visibilitychange", () => pullNew(true));
+    window.addEventListener("pageshow", e => { if (e.persisted) pullNew(true); });
+    window.addEventListener("online", () => { if (code()) sync(); });
+    // Trang đang mở (thường là trang chủ) tự đọc bản mới định kỳ để thấy dữ liệu máy khác
+    setInterval(() => pullNew(false), 90000);
   }
   function onChange(cb) { watchers.push(cb); }
   function status() { return st; }
-  return { code, setCode, makeCode, sync, schedule, init, onChange, status };
+  return { code, setCode, makeCode, sync, refresh, schedule, init, onChange, status, trimDetail };
 })();
 /* =================== HẾT LƯU TRỮ ONLINE =================== */
 
@@ -418,220 +571,204 @@ window.WinCloud = (function () {
 const EXAMS = [
 {
   id: 1, title: "Test 1", level: "Easy", color: "#2f855a",
-  subtitle: "Basic vocabulary &amp; sentence patterns",
-  desc: "Animals, school things, colours, numbers, greetings – counting and writing numbers.",
+  subtitle: "Sounds &amp; words from Units 1–2 (/b/, /k/)",
+  desc: "Focus on Global Success Units 1–2: sounds /b/ and /k/, words ball, bike, book, Bill, cake, car, cat, cup, and the sentences Hi, I’m… / I have a….",
   parts: [
     { name: "Part I: Multiple choice", hint: "Choose 1 correct answer", groups: [
       { kind: "mc", items: [
-        { q: "Which word means “cat”?", opts: ["dog 🐕", "cat 🐱", "bird 🐦", "fish 🐟"], a: 1, ex: "cat = a cat 🐱" },
-        { q: "“Hello” in English is:", opts: ["Goodbye", "Hello", "Thank you", "Sorry"], a: 1, ex: "Hello! = greeting when you meet someone" },
-        { q: "Which number is “five”?", opts: ["four", "six", "five", "two"], a: 2, ex: "five = 5" },
-        { q: "Which fruit is yellow?", opts: ["🔴", "🔵", "🍌", "🍎"], a: 2, ex: "🍌 the banana is yellow" },
-        { q: "When do we say “Goodbye”?", opts: ["When meeting a friend", "When going home", "When saying thank you", "When saying sorry"], a: 1, ex: "Goodbye! = bye when we leave or go home" },
-        { q: "Which thing do we use at school?", opts: ["dog 🐕", "book 📖", "ball ⚽", "cake 🎂"], a: 1, ex: "book – we use it at school" },
-        { q: "How many cats are there? 🐱 🐱 🐱", opts: ["two", "three", "four", "five"], a: 1, ex: "3 cats = three" },
-        { q: "“I’m six.” is the answer to which question?", opts: ["What’s your name?", "How old are you?", "What colour is it?", "How many?"], a: 1, ex: "How old are you? asks about age" },
-        { q: "Which word is a colour?", opts: ["pen", "red", "cat", "book"], a: 1, ex: "red – the colour of blood" },
-        { q: "The number “seven” is:", opts: ["5", "6", "7", "8"], a: 2, ex: "seven = 7" }
+        { q: "Which word starts with the sound /b/?", opts: ["cat 🐱", "ball ⚽", "cake 🎂", "cup 🥤"], a: 1, ex: "ball starts with /b/ – the sound of the letter b (Unit 1)." },
+        { q: "Which word starts with the sound /k/?", opts: ["book 📖", "bike 🚲", "cup 🥤", "Bill 👦"], a: 2, ex: "cup starts with /k/ – the sound of the letter c (Unit 2)." },
+        { q: "“Hi, I’m _____” (the boy in Unit 1 is called…)", opts: ["Bill", "Mai", "Nam", "Lucy"], a: 0, ex: "Unit 1: Hi, I’m Bill." },
+        { q: "“I have a _____” 🎂", opts: ["ball", "cake", "book", "bike"], a: 1, ex: "Unit 2 sentence: I have a cake." },
+        { q: "Which word is a thing you read?", opts: ["ball", "bike", "book 📖", "car"], a: 2, ex: "book – we read a book (Unit 1)." },
+        { q: "Which one can you ride?", opts: ["bike 🚲", "cake", "cat", "cup"], a: 0, ex: "bike – a bike (Unit 1)." },
+        { q: "The letter c in “cat” has the sound:", opts: ["/b/", "/k/", "/d/", "/h/"], a: 1, ex: "c in cat = /k/ (Unit 2)." },
+        { q: "The letter b in “ball” has the sound:", opts: ["/k/", "/b/", "/g/", "/e/"], a: 1, ex: "b in ball = /b/ (Unit 1)." },
+        { q: "Which word goes with 🐱?", opts: ["cat", "car", "cup", "cake"], a: 0, ex: "🐱 = cat (Unit 2)." },
+        { q: "Which word goes with 🚗?", opts: ["cat", "car", "cake", "cup"], a: 1, ex: "🚗 = car (Unit 2)." }
       ]}
     ]},
-    { name: "Part II: Written exercises", hint: "Look at the picture and answer", groups: [
-      { title: "Exercise 1. Fill in the missing letter to make the correct word. (Fill in 1 letter)", kind: "fill", items: [
-        { prompt: "c ___ t", a: "a", accept: ["cat"], ex: "cat – a cat" },
-        { prompt: "d ___ g", a: "o", accept: ["dog"], ex: "dog – a dog" },
-        { prompt: "p ___ n", a: "e", accept: ["pen"], ex: "pen – a pen" },
-        { prompt: "f ___ sh", a: "i", accept: ["fish"], ex: "fish – a fish" },
-        { prompt: "s ___ x", a: "i", accept: ["six"], ex: "six = 6" },
-        { prompt: "t ___ n", a: "e", accept: ["ten"], ex: "ten = 10" }
+    { name: "Part II: Written exercises", hint: "Trace, write and match", groups: [
+      { title: "Exercise 1. Look and write the first letter (b or c).", kind: "fill", items: [
+        { prompt: "___ all ⚽", a: "b", accept: ["ball"], ex: "ball → b" },
+        { prompt: "___ at 🐱", a: "c", accept: ["cat"], ex: "cat → c" },
+        { prompt: "___ ook 📖", a: "b", accept: ["book"], ex: "book → b" },
+        { prompt: "___ up 🥤", a: "c", accept: ["cup"], ex: "cup → c" },
+        { prompt: "___ ike 🚲", a: "b", accept: ["bike"], ex: "bike → b" },
+        { prompt: "___ ake 🎂", a: "c", accept: ["cake"], ex: "cake → c" }
       ]},
-      { title: "Exercise 2. Count and write the number in the box.", kind: "fill", items: [
-        { prompt: "🐱 🐱 → ___", a: "2", accept: ["two"] },
-        { prompt: "🐟 🐟 🐟 → ___", a: "3", accept: ["three"] },
-        { prompt: "✏️ ✏️ ✏️ ✏️ → ___", a: "4", accept: ["four"] },
-        { prompt: "🍎 🍎 🍎 🍎 🍎 → ___", a: "5", accept: ["five"] }
+      { title: "Exercise 2. Look and write the word (first letter given).", kind: "fill", items: [
+        { prompt: "⚽ b___", a: "all", accept: ["ball"], ex: "ball" },
+        { prompt: "📖 b___", a: "ook", accept: ["book"], ex: "book" },
+        { prompt: "🐱 c___", a: "at", accept: ["cat"], ex: "cat" },
+        { prompt: "🚗 c___", a: "ar", accept: ["car"], ex: "car" }
       ]},
-      { title: "Exercise 3. Match each number word with its number.", kind: "match", items: [
-        { l: "three", r: "3" }, { l: "seven", r: "7" }, { l: "ten", r: "10" }
+      { title: "Exercise 3. Match each letter with its sound.", kind: "match", items: [
+        { l: "b", r: "/b/", ex: "b → /b/ (ball, bike, book)" },
+        { l: "c", r: "/k/", ex: "c → /k/ (cake, car, cat, cup)" }
       ]},
-      { title: "Exercise 4. Look at the picture and write the colour in English (first letter given).", kind: "fill", items: [
-        { prompt: "🔴 r___", a: "ed", accept: ["red"], ex: "red" },
-        { prompt: "🟢 g___", a: "reen", accept: ["green"], ex: "green" },
-        { prompt: "🟡 y___", a: "ellow", accept: ["yellow"], ex: "yellow" },
-        { prompt: "⚫ b___", a: "lack", accept: ["black"], ex: "black" }
+      { title: "Exercise 4. Match each word with its picture.", kind: "match", items: [
+        { l: "ball", r: "⚽", ex: "⚽ ball" },
+        { l: "book", r: "📖", ex: "📖 book" },
+        { l: "cat", r: "🐱", ex: "🐱 cat" },
+        { l: "cup", r: "🥤", ex: "🥤 cup" }
       ]},
-      { title: "Exercise 5. Match each greeting with the correct reply.", kind: "match", items: [
-        { l: "Hello!", r: "Hi!", ex: "Hello! → Hi!" },
-        { l: "Goodbye!", r: "Bye!", ex: "Goodbye! → Bye!" },
-        { l: "Thank you!", r: "You’re welcome!", ex: "Thank you! → You’re welcome!" },
-        { l: "Sorry.", r: "That’s OK.", ex: "Sorry. → That’s OK." }
+      { title: "Exercise 5. Choose the correct word.", kind: "mc", items: [
+        { q: "Hi, I’m ___. 👦", opts: ["Bill", "cat"], a: 0, ex: "Hi, I’m Bill." },
+        { q: "I have a ___. 🎂", opts: ["cake", "bike"], a: 0, ex: "I have a cake." }
       ]}
     ]}
   ]
 },
 {
   id: 2, title: "Test 2", level: "Medium", color: "#2b6cb0",
-  subtitle: "Questions – answers &amp; school things",
-  desc: "Name / age / colour / how many, classroom commands, filling in a dialogue.",
+  subtitle: "Sounds &amp; words from Units 3–4 (/æ/, /d/)",
+  desc: "Focus on Global Success Units 3–4: sounds /æ/ (a) and /d/, words apple, bag, can, hat, desk, dog, door, duck, and This is my… / This is a….",
   parts: [
     { name: "Part I: Multiple choice", hint: "Choose 1 correct answer", groups: [
       { kind: "mc", items: [
-        { q: "“What’s your name?” – “_____”", opts: ["I’m fine.", "I’m Nam.", "It’s red.", "I’m six."], a: 1, ex: "Ask the name → answer with the name: I’m Nam." },
-        { q: "“How old are you?” – “_____”", opts: ["I’m seven.", "I’m Nam.", "It’s a cat.", "Thank you."], a: 0, ex: "Ask the age → answer with the age: I’m seven." },
-        { q: "“What’s this?” – “_____”", opts: ["It’s blue.", "I’m Mai.", "It’s a dog.", "I’m five."], a: 2, ex: "Ask “what is it?” → It’s a dog." },
-        { q: "Which one is an animal?", opts: ["ruler 📏", "duck 🦆", "cake 🎂", "chair 🪑"], a: 1, ex: "duck – a duck is an animal" },
-        { q: "How many birds are there? 🐦 🐦 🐦 🐦", opts: ["three", "four", "five", "two"], a: 1, ex: "4 birds = four" },
-        { q: "Which word is a colour?", opts: ["pen", "orange", "cat", "book"], a: 1, ex: "orange – a colour" },
-        { q: "“Stand up, please!” means:", opts: ["Sit down", "Stand up", "Open your book", "Close your book"], a: 1, ex: "Stand up – get on your feet" },
-        { q: "The question “How many?” asks about:", opts: ["Name", "Age", "Colour", "Quantity"], a: 3, ex: "How many? asks about quantity" },
-        { q: "Which spelling is correct?", opts: ["pincel", "pencel", "pencil", "pensil"], a: 2, ex: "The correct spelling is pencil" },
-        { q: "(👨) “This is my _____”", opts: ["brother", "sister", "father", "mother"], a: 2, ex: "father – dad" }
+        { q: "Which word starts with the sound /d/?", opts: ["apple 🍎", "dog 🐕", "hat 🎩", "bag 🎒"], a: 1, ex: "dog starts with /d/ (Unit 4)." },
+        { q: "Which word starts with the sound /æ/ (a)?", opts: ["desk", "door", "apple 🍎", "duck"], a: 2, ex: "apple starts with /æ/ – the sound of a (Unit 3)." },
+        { q: "“This is my _____” 🎒", opts: ["bag", "desk", "door", "dog"], a: 0, ex: "Unit 3: This is my bag." },
+        { q: "“This is a _____” 🦆", opts: ["apple", "duck", "hat", "can"], a: 1, ex: "Unit 4: This is a duck." },
+        { q: "Which one is in the bedroom? 🛏️", opts: ["desk", "apple", "hat", "can"], a: 0, ex: "Unit 4 – In the bedroom: desk." },
+        { q: "Which one do you open? 🚪", opts: ["door", "duck", "dog", "desk"], a: 0, ex: "door – we open the door (Unit 4)." },
+        { q: "Which one do you wear on your head? 🎩", opts: ["bag", "can", "hat", "apple"], a: 2, ex: "hat – a hat (Unit 3)." },
+        { q: "The letter d in “desk” has the sound:", opts: ["/d/", "/b/", "/k/", "/h/"], a: 0, ex: "d in desk = /d/ (Unit 4)." },
+        { q: "Which word goes with 🍎?", opts: ["apple", "bag", "dog", "door"], a: 0, ex: "🍎 = apple (Unit 3)." },
+        { q: "Which word goes with 🐕?", opts: ["duck", "dog", "desk", "door"], a: 1, ex: "🐕 = dog (Unit 4)." }
       ]}
     ]},
-    { name: "Part II: Written exercises", hint: "Fill in words and match sentences", groups: [
-      { title: "Exercise 1. Choose words from the box to complete the dialogue.", kind: "fill", wide: true,
-        bank: "name · old · seven · fine", items: [
-        { prompt: "A: Hello! What’s your ___? &nbsp; B: I’m Mai.<br>A: How ___ are you? &nbsp; B: I’m ___.<br>A: How are you? &nbsp; B: I’m ___.",
-          a: "name", answers: ["name", "old", "seven", "fine"], ex: "In order: name – old – seven – fine" }
+    { name: "Part II: Written exercises", hint: "Write letters, words and match", groups: [
+      { title: "Exercise 1. Look and write the first letter (a or d).", kind: "fill", items: [
+        { prompt: "___ pple 🍎", a: "a", accept: ["apple"], ex: "apple → a" },
+        { prompt: "___ og 🐕", a: "d", accept: ["dog"], ex: "dog → d" },
+        { prompt: "___ ag 🎒", a: "b", accept: ["bag"], ex: "bag → b" },
+        { prompt: "___ oor 🚪", a: "d", accept: ["door"], ex: "door → d" },
+        { prompt: "___ at 🎩", a: "h", accept: ["hat"], ex: "hat → h" },
+        { prompt: "___ esk 🪑", a: "d", accept: ["desk"], ex: "desk → d" }
       ]},
-      { title: "Exercise 2. Match each question with the correct answer.", kind: "match", items: [
-        { l: "What’s your name?", r: "I’m Mai.", ex: "Ask the name → I’m Mai." },
-        { l: "How old are you?", r: "I’m six.", ex: "Ask the age → I’m six." },
-        { l: "What colour is it?", r: "It’s red.", ex: "Ask the colour → It’s red." },
-        { l: "How many?", r: "Four.", ex: "Ask how many → Four." }
-      ]},
-      { title: "Exercise 3. Look at the picture and write the word (first letter given).", kind: "fill", items: [
-        { prompt: "🐱 c___", a: "at", accept: ["cat"], ex: "cat" },
-        { prompt: "📏 r___", a: "uler", accept: ["ruler"], ex: "ruler" },
+      { title: "Exercise 2. Look and write the word (first letter given).", kind: "fill", items: [
+        { prompt: "🍎 a___", a: "pple", accept: ["apple"], ex: "apple" },
         { prompt: "🎒 b___", a: "ag", accept: ["bag"], ex: "bag" },
-        { prompt: "🚗 c___", a: "ar", accept: ["car"], ex: "car" }
+        { prompt: "🦆 d___", a: "uck", accept: ["duck"], ex: "duck" },
+        { prompt: "🎩 h___", a: "at", accept: ["hat"], ex: "hat" }
       ]},
-      { title: "Exercise 4. Count and write the number word (not the digit).", kind: "fill", items: [
-        { prompt: "🐟 🐟 🐟 → ___", a: "three", accept: ["3"] },
-        { prompt: "🍎 🍎 → ___", a: "two", accept: ["2"] },
-        { prompt: "🐱 🐱 🐱 🐱 🐱 → ___", a: "five", accept: ["5"] },
-        { prompt: "🐦 🐦 🐦 🐦 → ___", a: "four", accept: ["4"] }
+      { title: "Exercise 3. Match each letter with its sound.", kind: "match", items: [
+        { l: "a", r: "/æ/", ex: "a → /æ/ (apple, bag, hat)" },
+        { l: "d", r: "/d/", ex: "d → /d/ (desk, dog, door, duck)" }
       ]},
-      { title: "Exercise 5. Circle the correct word in brackets.", kind: "mc", items: [
-        { q: "a. This is a cat / dog  🐕", opts: ["cat", "dog"], a: 1, ex: "🐕 is a dog" },
-        { q: "b. It is red / blue  🔵", opts: ["red", "blue"], a: 1, ex: "🔵 is blue" },
-        { q: "c. I have a pen / ruler  📏", opts: ["pen", "ruler"], a: 1, ex: "📏 is a ruler" },
-        { q: "d. Stand up / Sit down, please.  🪑", opts: ["Stand up", "Sit down"], a: 1, ex: "🪑 sit down" }
+      { title: "Exercise 4. Match each sentence with its picture.", kind: "match", items: [
+        { l: "This is my bag.", r: "🎒", ex: "This is my bag." },
+        { l: "This is a duck.", r: "🦆", ex: "This is a duck." },
+        { l: "This is a hat.", r: "🎩", ex: "This is a hat." },
+        { l: "This is a dog.", r: "🐕", ex: "This is a dog." }
       ]},
-      { title: "Exercise 6. Match each classroom command with its picture.", kind: "match", items: [
-        { l: "Stand up!", r: "🧍", ex: "Stand up! → 🧍" },
-        { l: "Sit down!", r: "🪑", ex: "Sit down! → 🪑" },
-        { l: "Open your book!", r: "📖", ex: "Open your book! → 📖" },
-        { l: "Close your book!", r: "📕", ex: "Close your book! → 📕" }
+      { title: "Exercise 5. Choose the correct word.", kind: "mc", items: [
+        { q: "This is my ___. 🎒", opts: ["bag", "apple"], a: 0, ex: "This is my bag." },
+        { q: "This is a ___. 🚪", opts: ["door", "duck"], a: 0, ex: "This is a door." }
       ]}
     ]}
   ]
 },
 {
   id: 3, title: "Test 3", level: "Hard", color: "#c05621",
-  subtitle: "Spelling, dialogue &amp; reading – comprehension",
-  desc: "Making words from letters, ordering a dialogue, true/false, writing colours.",
+  subtitle: "Sounds &amp; words from Units 5–6 (/ɪ/, /e/)",
+  desc: "Focus on Global Success Units 5–6: sounds /ɪ/ (i) and /e/ (e), words chicken, chips, fish, milk, bell, pen, pencil, red, and I like… / It’s a red….",
   parts: [
     { name: "Part I: Multiple choice", hint: "Choose 1 correct answer", groups: [
       { kind: "mc", items: [
-        { q: "“What colour is the banana?” – “_____”", opts: ["It’s yellow.", "It’s a banana.", "It’s three.", "I’m fine."], a: 0, ex: "The banana is yellow → It’s yellow." },
-        { q: "“Is it a cat?” – “Yes, _____”", opts: ["it is", "I am", "it’s", "is it"], a: 0, ex: "Correct: Yes, it is." },
-        { q: "Which sentence is correct?", opts: ["I’m seven.", "I seven.", "My seven.", "Am seven."], a: 0, ex: "Correct: I’m seven." },
-        { q: "Put the letters k – i – t – e in order and you get:", opts: ["teik", "kite", "tiek", "keit"], a: 1, ex: "kite – a kite" },
-        { q: "We use the word “Please” when:", opts: ["Asking someone politely", "Saying goodbye", "Saying thank you", "Counting numbers"], a: 0, ex: "Please – a polite request" },
-        { q: "Which one is NOT a school thing?", opts: ["pencil ✏️", "ruler 📏", "cat 🐱", "bag 🎒"], a: 2, ex: "a cat is an animal, not a school thing" },
-        { q: "“Show me your pencil.” means:", opts: ["Show your pencil to the teacher", "Write with a pencil", "Read your lesson", "Draw"], a: 0, ex: "Show me – let me see" },
-        { q: "Two plus three. The sum is:", opts: ["four", "five", "six", "seven"], a: 1, ex: "2 + 3 = 5 = five" },
-        { q: "The word “brother” means:", opts: ["Sister", "Brother", "Mother", "Father"], a: 1, ex: "brother" },
-        { q: "Which spelling is correct?", opts: ["ruller", "ruler", "rueller", "rulerr"], a: 1, ex: "The correct spelling is ruler" }
+        { q: "Which word starts with the sound /ɪ/ (i)?", opts: ["fish 🐟", "bell 🔔", "red 🔴", "pen"], a: 0, ex: "fish starts with /ɪ/ – the sound of i (Unit 5)." },
+        { q: "Which word starts with the sound /e/?", opts: ["milk", "chips", "pen 🖊️", "chicken"], a: 2, ex: "pen starts with /e/ – the sound of e (Unit 6)." },
+        { q: "“I like _____” 🐟", opts: ["fish", "bell", "pen", "red"], a: 0, ex: "Unit 5: I like fish." },
+        { q: "“It’s a _____ bell.” 🔴", opts: ["red", "fish", "milk", "chips"], a: 0, ex: "Unit 6: It’s a red bell." },
+        { q: "Which one do we drink? 🥛", opts: ["chips", "milk", "chicken", "bell"], a: 1, ex: "milk – we drink milk (Unit 5)." },
+        { q: "Which one do we ring? 🔔", opts: ["bell", "fish", "pen", "milk"], a: 0, ex: "bell – we ring the bell (Unit 6)." },
+        { q: "Which one do we write with? ✏️", opts: ["pencil", "chips", "chicken", "red"], a: 0, ex: "pencil – we write with a pencil (Unit 6)." },
+        { q: "The letter i in “fish” has the sound:", opts: ["/ɪ/", "/e/", "/d/", "/g/"], a: 0, ex: "i in fish = /ɪ/ (Unit 5)." },
+        { q: "The letter e in “red” has the sound:", opts: ["/ɪ/", "/e/", "/b/", "/k/"], a: 1, ex: "e in red = /e/ (Unit 6)." },
+        { q: "Which word goes with 🐔?", opts: ["chicken", "chips", "bell", "pen"], a: 0, ex: "🐔 = chicken (Unit 5)." }
       ]}
     ]},
-    { name: "Part II: Written exercises", hint: "Ordering letters, filling in words, reading – comprehension", groups: [
-      { title: "Exercise 1. Put the letters in the right order to make the correct word.", kind: "fill", items: [
-        { prompt: "t – a – c → ___", a: "cat", ex: "cat" },
-        { prompt: "d – o – g → ___", a: "dog", ex: "dog" },
-        { prompt: "r – e – d → ___", a: "red", ex: "red" },
-        { prompt: "b – o – o – k → ___", a: "book", ex: "book" },
-        { prompt: "f – i – v – e → ___", a: "five", ex: "five = 5" },
-        { prompt: "s – i – x → ___", a: "six", ex: "six = 6" }
+    { name: "Part II: Written exercises", hint: "Fill letters, match and complete sentences", groups: [
+      { title: "Exercise 1. Fill in the missing letter to make the correct word. (i or e)", kind: "fill", items: [
+        { prompt: "f ___ sh 🐟", a: "i", accept: ["fish"], ex: "fish" },
+        { prompt: "p ___ n 🖊️", a: "e", accept: ["pen"], ex: "pen" },
+        { prompt: "m ___ lk 🥛", a: "i", accept: ["milk"], ex: "milk" },
+        { prompt: "b ___ ll 🔔", a: "e", accept: ["bell"], ex: "bell" },
+        { prompt: "ch ___ cken 🐔", a: "i", accept: ["chicken"], ex: "chicken" },
+        { prompt: "r ___ d 🔴", a: "e", accept: ["red"], ex: "red" }
       ]},
-      { title: "Exercise 2. Choose words from the box to complete the sentences.", kind: "fill", wide: true,
-        bank: "blue · father · pen · nine · birds", items: [
-        { prompt: "a) This is my ___. 👨<br>b) What colour is it? It’s ___. 🔵<br>c) I have a ___. 🖊️<br>d) How old are you? I’m ___.<br>e) I see five ___. 🐦 🐦 🐦 🐦 🐦",
-          a: "father", answers: ["father", "blue", "pen", "nine", "birds"], ex: "In order: father – blue – pen – nine – birds" }
+      { title: "Exercise 2. Look and write the word (first letter given).", kind: "fill", items: [
+        { prompt: "🍟 ch___", a: "ips", accept: ["chips"], ex: "chips" },
+        { prompt: "✏️ p___", a: "encil", accept: ["pencil"], ex: "pencil" },
+        { prompt: "🥛 m___", a: "ilk", accept: ["milk"], ex: "milk" },
+        { prompt: "🔴 r___", a: "ed", accept: ["red"], ex: "red" }
       ]},
-      { title: "Exercise 3. Read and number the sentences of the dialogue in order (1 → 4).", kind: "order", items: [
-        { t: "I’m seven.", n: 4 },
-        { t: "Hello! What’s your name?", n: 1 },
-        { t: "How old are you?", n: 3 },
-        { t: "I’m Nam.", n: 2 }
+      { title: "Exercise 3. Match each letter with its sound.", kind: "match", items: [
+        { l: "i", r: "/ɪ/", ex: "i → /ɪ/ (fish, chips, milk)" },
+        { l: "e", r: "/e/", ex: "e → /e/ (bell, pen, red)" }
       ]},
-      { title: "Exercise 4. Write T for True, F for False (look at the picture).", kind: "mc", items: [
-        { q: "a. It’s a cat.  🐱", opts: ["T", "F"], a: 0, ex: "True – the picture is a cat" },
-        { q: "b. It’s blue.  🔴", opts: ["T", "F"], a: 1, ex: "False – 🔴 is red" },
-        { q: "c. It’s a dog.  🐕", opts: ["T", "F"], a: 0, ex: "True – the picture is a dog" },
-        { q: "d. This is my mother.  👨", opts: ["T", "F"], a: 1, ex: "False – 👨 is father" },
-        { q: "e. It’s yellow.  🟡", opts: ["T", "F"], a: 0, ex: "True – 🟡 is yellow" },
-        { q: "f. It’s green.  🟡", opts: ["T", "F"], a: 1, ex: "False – 🟡 is yellow" }
+      { title: "Exercise 4. Match each sentence with its picture.", kind: "match", items: [
+        { l: "I like fish.", r: "🐟", ex: "I like fish." },
+        { l: "I like milk.", r: "🥛", ex: "I like milk." },
+        { l: "It’s a red pen.", r: "🖊️", ex: "It’s a red pen." },
+        { l: "It’s a bell.", r: "🔔", ex: "It’s a bell." }
       ]},
-      { title: "Exercise 5. Look at the picture and write the colour in English (first letter given).", kind: "fill", items: [
-        { prompt: "🍎 r___", a: "ed", accept: ["red"], ex: "red" },
-        { prompt: "🍌 y___", a: "ellow", accept: ["yellow"], ex: "yellow" },
-        { prompt: "🫐 b___", a: "lue", accept: ["blue"], ex: "blue" },
-        { prompt: "🥕 o___", a: "ange", accept: ["orange"], ex: "orange" },
-        { prompt: "🍏 g___", a: "reen", accept: ["green"], ex: "green" }
+      { title: "Exercise 5. Choose the correct word.", kind: "mc", items: [
+        { q: "I like ___. 🍟", opts: ["chips", "milk"], a: 0, ex: "I like chips." },
+        { q: "It’s a ___ pencil. ✏️", opts: ["red", "fish"], a: 0, ex: "It’s a red pencil." }
       ]}
     ]}
   ]
 },
 {
   id: 4, title: "Test 4", level: "Advanced", color: "#6b46c1",
-  subtitle: "Dialogue, reading – comprehension &amp; sentence writing",
-  desc: "Ordering a dialogue, writing sentences from key words, reading an info card, wider vocabulary.",
+  subtitle: "Sounds &amp; words from Units 7–8 (/g/, /h/)",
+  desc: "Focus on Global Success Units 7–8: sounds /g/ and /h/, words garden, gate, girl, goat, hair, hand, head, horse, and There’s a… / Touch your….",
   parts: [
     { name: "Part I: Multiple choice", hint: "Choose 1 correct answer", groups: [
       { kind: "mc", items: [
-        { q: "Which sentence is said FIRST in a dialogue?", opts: ["I’m Nam.", "Hello!", "Goodbye!", "Thank you!"], a: 1, ex: "Hello! starts a dialogue" },
-        { q: "After “What’s your name?” – “I’m Mai.”, what do we ask next?", opts: ["How old are you?", "What colour is it?", "How many?", "Is it a cat?"], a: 0, ex: "Next we ask about age: How old are you?" },
-        { q: "Which word is NOT spelled correctly?", opts: ["six", "sevn", "seven", "eight"], a: 1, ex: "sevn is wrong – the correct spelling is seven" },
-        { q: "Which question asks about COLOUR?", opts: ["How many?", "What colour is it?", "What’s your name?", "How old are you?"], a: 1, ex: "What colour is it? asks about colour" },
-        { q: "“How many pencils?” (✏️ ✏️ ✏️ ✏️) – “_____”", opts: ["four pencils", "four pen", "four books", "three pencils"], a: 0, ex: "4 pencils = four pencils" },
-        { q: "The sentence “It’s orange.” is the answer to which question?", opts: ["What’s this?", "What colour is it?", "How many?", "How old are you?"], a: 1, ex: "It’s orange. answers What colour is it?" },
-        { q: "Which sentence is correct?", opts: ["It’s a bird.", "It a bird.", "Is bird.", "A bird it’s."], a: 0, ex: "Correct: It’s a bird." },
-        { q: "“Sit down!” is the opposite of which command?", opts: ["stand up", "open", "close", "look"], a: 0, ex: "Sit down ↔ stand up" },
-        { q: "The words “my sister” mean:", opts: ["My mother", "My sister", "My father", "My grandfather"], a: 1, ex: "sister" },
-        { q: "Which word does NOT belong with the others?", opts: ["cat", "dog", "red", "fish"], a: 2, ex: "red is a colour; cat, dog, fish are animals" }
+        { q: "Which word starts with the sound /g/?", opts: ["hair", "head", "goat 🐐", "hand"], a: 2, ex: "goat starts with /g/ (Unit 7)." },
+        { q: "Which word starts with the sound /h/?", opts: ["garden", "gate", "girl", "horse 🐴"], a: 3, ex: "horse starts with /h/ (Unit 8)." },
+        { q: "“There’s a _____” 🌿", opts: ["garden", "hand", "head", "hair"], a: 0, ex: "Unit 7: There’s a garden." },
+        { q: "“Touch your _____” 👃", opts: ["head", "gate", "goat", "girl"], a: 0, ex: "Unit 8: Touch your head." },
+        { q: "Which one is a place to play outside? 🌳", opts: ["garden", "hair", "hand", "head"], a: 0, ex: "garden – a garden (Unit 7)." },
+        { q: "Which one do you open? 🚪🏡", opts: ["gate", "goat", "girl", "hair"], a: 0, ex: "gate – the gate (Unit 7)." },
+        { q: "Which one is on your head? 💇", opts: ["hair", "hand", "gate", "goat"], a: 0, ex: "hair – on your head (Unit 8)." },
+        { q: "The letter g in “girl” has the sound:", opts: ["/g/", "/h/", "/d/", "/e/"], a: 0, ex: "g in girl = /g/ (Unit 7)." },
+        { q: "The letter h in “hand” has the sound:", opts: ["/g/", "/h/", "/b/", "/ɪ/"], a: 1, ex: "h in hand = /h/ (Unit 8)." },
+        { q: "Which word goes with 🐐?", opts: ["goat", "horse", "girl", "head"], a: 0, ex: "🐐 = goat (Unit 7)." }
       ]}
     ]},
-    { name: "Part II: Written exercises", hint: "Ordering a dialogue, writing sentences, reading – comprehension", groups: [
-      { title: "Exercise 1. Number the sentences of the dialogue 1 → 4 (in the correct order).", kind: "order", items: [
-        { t: "I’m seven.", n: 4 },
-        { t: "Hello! What’s your name?", n: 1 },
-        { t: "How old are you?", n: 3 },
-        { t: "I’m Nam.", n: 2 }
+    { name: "Part II: Written exercises", hint: "Fill letters, match and complete sentences", groups: [
+      { title: "Exercise 1. Look and write the first letter (g or h).", kind: "fill", items: [
+        { prompt: "___ arden 🌳", a: "g", accept: ["garden"], ex: "garden → g" },
+        { prompt: "___ air 💇", a: "h", accept: ["hair"], ex: "hair → h" },
+        { prompt: "___ oat 🐐", a: "g", accept: ["goat"], ex: "goat → g" },
+        { prompt: "___ and ✋", a: "h", accept: ["hand"], ex: "hand → h" },
+        { prompt: "___ ate 🚪", a: "g", accept: ["gate"], ex: "gate → g" },
+        { prompt: "___ orse 🐴", a: "h", accept: ["horse"], ex: "horse → h" }
       ]},
-      { title: "Exercise 2. Put the words in order to make correct sentences.", kind: "fill", items: [
-        { prompt: "is / This / my / father → ___", a: "This is my father", ex: "This is my father." },
-        { prompt: "name / your / What’s → ___", a: "What’s your name", ex: "What’s your name?" },
-        { prompt: "old / are / you / How → ___", a: "How old are you", ex: "How old are you?" },
-        { prompt: "colour / it / is / What → ___", a: "What colour is it", ex: "What colour is it?" }
+      { title: "Exercise 2. Look and write the word (first letter given).", kind: "fill", items: [
+        { prompt: "🐐 g___", a: "oat", accept: ["goat"], ex: "goat" },
+        { prompt: "👧 g___", a: "irl", accept: ["girl"], ex: "girl" },
+        { prompt: "✋ h___", a: "and", accept: ["hand"], ex: "hand" },
+        { prompt: "🐴 h___", a: "orse", accept: ["horse"], ex: "horse" }
       ]},
-      { title: "Exercise 3. Read the information card. Write T for True, F for False.", kind: "mc", wide: true, bank: "Name: Nam · Age: 7", items: [
-        { q: "a. His name is Nam.", opts: ["T", "F"], a: 0, ex: "The card says Name: Nam → true" },
-        { q: "b. He is six.", opts: ["T", "F"], a: 1, ex: "The card says Age: 7 → false" },
-        { q: "c. He is seven.", opts: ["T", "F"], a: 0, ex: "The card says Age: 7 → true" },
-        { q: "d. His name is Mai.", opts: ["T", "F"], a: 1, ex: "The card says Name: Nam → false" }
+      { title: "Exercise 3. Match each letter with its sound.", kind: "match", items: [
+        { l: "g", r: "/g/", ex: "g → /g/ (garden, goat, girl)" },
+        { l: "h", r: "/h/", ex: "h → /h/ (hair, hand, head, horse)" }
       ]},
-      { title: "Exercise 4. Look at the picture and write the word (first letter given).", kind: "fill", items: [
-        { prompt: "👀 e___", a: "yes", accept: ["eyes"], ex: "eyes" },
-        { prompt: "👃 n___", a: "ose", accept: ["nose"], ex: "nose" },
-        { prompt: "🦆 d___", a: "uck", accept: ["duck"], ex: "duck" },
-        { prompt: "🐵 m___", a: "onkey", accept: ["monkey"], ex: "monkey" },
-        { prompt: "🐘 e___", a: "lephant", accept: ["elephant"], ex: "elephant" }
+      { title: "Exercise 4. Match each sentence with its picture.", kind: "match", items: [
+        { l: "There’s a garden.", r: "🌳", ex: "There’s a garden." },
+        { l: "Touch your head.", r: "🙂", ex: "Touch your head." },
+        { l: "It’s a goat.", r: "🐐", ex: "It’s a goat." },
+        { l: "It’s a horse.", r: "🐴", ex: "It’s a horse." }
       ]},
-      { title: "Exercise 5. Choose words from the box to complete the dialogue.", kind: "fill", wide: true,
-        bank: "name · fine · old · bye", items: [
-        { prompt: "A: Hi! What’s your ___? &nbsp; B: I’m Mai.<br>A: How are you? &nbsp; B: I’m ___.<br>A: How ___ are you? &nbsp; B: I’m seven.<br>A: Goodbye! &nbsp; B: ___!",
-          a: "name", answers: ["name", "fine", "old", "bye"], ex: "In order: name – fine – old – bye" }
+      { title: "Exercise 5. Choose the correct word.", kind: "mc", items: [
+        { q: "There’s a ___. 🌳", opts: ["garden", "head"], a: 0, ex: "There’s a garden." },
+        { q: "Touch your ___. ✋", opts: ["hand", "goat"], a: 0, ex: "Touch your hand." }
       ]}
     ]}
   ]
@@ -677,6 +814,7 @@ function logStudy(entry) {
     const KEY = "win-hoc-tap:lich-su";
     const h = JSON.parse(localStorage.getItem(KEY) || "[]");
     h.unshift(entry);
+    WinCloud.trimDetail(h); // chỉ giữ chi tiết bài làm của các lần gần đây
     localStorage.setItem(KEY, JSON.stringify(h.slice(0, 500)));
   } catch (e) {}
 }
@@ -1014,6 +1152,22 @@ function labelHtml(u) {
   return esc(u.label || "");
 }
 
+/* Chi tiết bài làm (lưu vào lịch sử để trang chủ xem lại từng câu kèm chấm) */
+function plainText(s) { return String(s == null ? "" : s).replace(/<br\s*\/?>/gi, " "); }
+function plainLabel(u) {
+  if (u.type === "fill") return plainText(u.prompt) + (u.multi ? " (chỗ trống " + u.slot + "/" + u.total + ")" : "");
+  return plainText(u.label || "");
+}
+function plainCorrect(u) {
+  if (u.type === "mc") return optText(u, u.correct);
+  if (u.type === "fill") {
+    if (u.multi) return u.accept[0];
+    const ans = u.accept[0];
+    return u.prompt.includes("___") ? plainText(u.prompt).replace("___", ans) : ans;
+  }
+  return String(u.correct);
+}
+
 function askConfirm(msg, yesLabel, noLabel) {
   yesLabel = yesLabel || "Submit";
   noLabel = noLabel || "Keep working";
@@ -1061,7 +1215,19 @@ async function submitExam() {
     best[state.exam.id] = { correct, total, pct, at: new Date().toISOString().slice(0, 10) };
     saveBest(best);
   }
-  logStudy({ app: "anh", testId: String(state.exam.id), title: "English – " + state.exam.title + " (" + state.exam.level + ")", score: correct, max: total, correct, total, time: new Date().toISOString() });
+  // Chi tiết từng câu: lưu vào lịch sử để trang chủ xem lại bài kèm chấm
+  const detail = results.map(r => {
+    const ok = r.ok === true;
+    const ua = userAnswer(r.u);
+    const d = { q: plainLabel(r.u), a: ua === "—" ? "Chưa làm" : ua, ok };
+    if (!ok) {
+      d.d = plainCorrect(r.u);
+      const why = r.u.ex || r.u.groupEx;
+      if (why) d.why = why;
+    }
+    return d;
+  });
+  logStudy({ app: "anh", testId: String(state.exam.id), title: "English – " + state.exam.title + " (" + state.exam.level + ")", score: correct, max: total, correct, total, time: new Date().toISOString(), detail });
   WinCloud.schedule();
 
   renderResult(results, correct, total, pct);

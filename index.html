@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-build="__BUILD__">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -103,6 +103,46 @@
   .empty { background: #fff; border: 2px dashed var(--line); border-radius: 16px; padding: 26px; text-align: center; color: var(--muted); }
   .empty b { color: var(--ink); }
 
+  /* 📋 Xem lại bài làm từ lịch sử */
+  .hist-hint { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+  .btn-mini {
+    font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; border-radius: 999px;
+    padding: 4px 12px; border: 1.5px solid var(--purple); background: #f5f3ff; color: #553c9a; white-space: nowrap;
+  }
+  .btn-mini:hover { background: #e9d8fd; }
+  .rev-na { color: #a0aec0; font-size: 13px; }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, .55); z-index: 1000;
+    display: flex; align-items: flex-start; justify-content: center; padding: 28px 14px; overflow-y: auto;
+  }
+  .overlay[hidden] { display: none; }
+  .rev-modal {
+    background: #fff; border-radius: 18px; max-width: 780px; width: 100%;
+    padding: 20px 22px 26px; box-shadow: 0 18px 50px rgba(0, 0, 0, .3);
+  }
+  .rev-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .rev-top h3 { margin: 0; font-size: 19px; }
+  .rev-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 4px; font-size: 14.5px; color: var(--muted); }
+  .rev-note {
+    background: #fffaf0; border: 1.5px dashed #ed8936; border-radius: 12px;
+    padding: 10px 14px; font-size: 14.5px; color: #744210; margin: 10px 0;
+  }
+  .rev-filter { display: flex; align-items: center; gap: 8px; font-size: 14.5px; margin: 10px 0 14px; cursor: pointer; user-select: none; }
+  .ri { border: 1.5px solid var(--line); border-left-width: 5px; border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; background: #fff; }
+  .ri.ok { border-left-color: var(--green); background: #f7fff9; }
+  .ri.bad { border-left-color: var(--red); background: #fff7f7; }
+  .ri-head { font-weight: 700; font-size: 14.5px; }
+  .ri-q { margin-top: 4px; font-size: 15.5px; }
+  .ri-line { font-size: 14.5px; margin-top: 5px; }
+  .ri-line .v-good { color: var(--green); font-weight: 700; }
+  .ri-line .v-bad { color: var(--red); font-weight: 700; }
+  .ri-why {
+    margin-top: 7px; font-size: 14px; background: #fffbeb; border: 1px dashed #d69e2e;
+    border-radius: 8px; padding: 6px 10px; color: #744210;
+  }
+  #revList.only .ri.ok { display: none; }
+
   .cloud-box { background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(0,0,0,.06); font-size: 15px; }
   .cloud-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
   .cloud-code { font-family: ui-monospace, Menlo, Consolas, monospace; background: #f7fafc; border: 1.5px dashed var(--line); border-radius: 8px; padding: 4px 10px; font-weight: 700; letter-spacing: .5px; }
@@ -134,6 +174,51 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;700;800&display=swap">
 <link rel="stylesheet" href="theme-ipad.css">
+<!-- Tự kiểm tra bản mới: Safari còn giữ trang cũ trong cache sau khi web được cập nhật,
+     nên trang tự đối chiếu version.txt (mã do CI ghi lúc deploy) và tự tải lại khi có bản mới. -->
+<script>
+window.WinCapNhat = (function () {
+  var KEY = "win-build-da-thay", busy = false;
+  function mine() { try { return document.documentElement.getAttribute("data-build") || ""; } catch (e) { return ""; } }
+  function seen(v) { try { return sessionStorage.getItem(KEY) === v; } catch (e) { return true; } } // sessionStorage bị chặn → coi như đã thấy, đừng reload lặp
+  function mark(v) { try { sessionStorage.setItem(KEY, v); return true; } catch (e) { return false; } }
+  function banner() {
+    try {
+      if (document.getElementById("win-banner-capnhat")) return;
+      if (!document.body) { document.addEventListener("DOMContentLoaded", banner); return; }
+      var b = document.createElement("div");
+      b.id = "win-banner-capnhat";
+      b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:9999;" +
+        "background:#1a4d8f;color:#fff;padding:10px 16px;border-radius:24px;" +
+        "font:600 15px/1.3 -apple-system,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer";
+      b.textContent = "🆕 Có bản mới – bấm để tải lại";
+      b.addEventListener("click", function () { location.reload(); });
+      document.body.appendChild(b);
+    } catch (e) {}
+  }
+  // mode "load": vừa mở trang → tải lại ngay (chưa làm gì nên không mất gì).
+  // mode "live": trang đang làm dở → chỉ hiện nút, người dùng tự bấm (không tự reload).
+  function check(mode) {
+    if (busy || !/^https?:$/.test(location.protocol)) return;
+    var m = mine();
+    if (!m || m.charAt(0) === "_") return; // bản dev/CI chưa trộn mã build
+    busy = true;
+    fetch("version.txt?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (t) {
+        busy = false;
+        t = (t || "").trim();
+        if (!t || t === m) return;
+        if (seen(t)) { banner(); return; } // đã thử rồi mà bản cũ vẫn được trả → đừng lặp
+        if (!mark(t)) return; // không ghi được phiên bản → đừng reload (tránh lặp vô hạn)
+        if (mode === "live") banner(); else location.reload();
+      })
+      .catch(function () { busy = false; });
+  }
+  return { check: check };
+})();
+WinCapNhat.check("load");
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -150,7 +235,9 @@
 
   <div id="storageWarn" class="warn" hidden>
     ⚠️ Trình duyệt đang chặn lưu dữ liệu (localStorage) ở chế độ này, nên chưa đọc được tiến độ học tập.
-    Hãy mở các trang bằng Chrome / Edge / Safari thông thường.
+    Hãy mở các trang bằng Chrome / Edge / Safari thông thường.<br>
+    Dùng Safari mà bị lỗi này: vào <b>Safari → Cài đặt riêng tư → tắt “Chặn tất cả cookie”</b>
+    (Safari chặn cookie thì cũng chặn luôn việc lưu dữ liệu của trang).
   </div>
 
   <div id="summary" class="stat-grid"></div>
@@ -185,7 +272,23 @@
   <div class="note">
     <b>Dữ liệu từ đâu?</b> Trang chủ đọc tiến độ lưu trong trình duyệt của 4 trang làm bài (cùng thư mục):
     điểm tốt nhất từng đề, và lịch sử từng lần nộp bài. Mỗi khi Win bấm <b>Nộp bài</b> ở Toán / Tiếng Anh / Đọc hiểu
-    hoặc làm <b>5 câu Olympic của ngày</b>, kết quả sẽ tự động hiện ở đây. Nên dùng <b>cùng một trình duyệt</b> cho tất cả các trang.
+    hoặc làm <b>5 câu Olympic của ngày</b>, kết quả sẽ tự động hiện ở đây – bấm <b>📋 Xem lại</b> ở cột cuối để xem
+    từng câu con đã làm kèm đáp án và lời giải. Nên dùng <b>cùng một trình duyệt</b> cho tất cả các trang.
+  </div>
+</div>
+
+<div class="overlay" id="revOverlay" hidden>
+  <div class="rev-modal" role="dialog" aria-modal="true" aria-labelledby="revTitle">
+    <div class="rev-top">
+      <h3 id="revTitle">📋 Xem lại bài làm</h3>
+      <button class="btn" id="revClose">✕ Đóng</button>
+    </div>
+    <div class="rev-meta" id="revMeta"></div>
+    <div id="revNote"></div>
+    <label class="rev-filter" id="revFilterWrap" hidden>
+      <input type="checkbox" id="revOnlyWrong"> Chỉ hiện những câu con làm sai
+    </label>
+    <div id="revList"></div>
   </div>
 </div>
 
@@ -275,12 +378,22 @@ window.WinCloud = (function () {
     });
   }
   const isObj = v => v && typeof v === "object" && !Array.isArray(v);
+  // Khóa nhận dạng một lần làm bài: trùng app|testId|time = cùng một lần.
+  // Dùng thay cho JSON đầy đủ, để bản còn chi tiết bài làm (detail) không bị
+  // coi là bản ghi "mới" khi máy khác giữ bản đã cắt chi tiết để tiết kiệm dung lượng.
+  function entryKey(x) {
+    if (x && typeof x === "object" && x.time && x.app !== undefined && x.testId !== undefined) {
+      return "e|" + x.app + "|" + x.testId + "|" + x.time;
+    }
+    return "j|" + JSON.stringify(x);
+  }
   function mergeArr(a, b) {
-    const seen = {}, out = [];
+    const at = {}, out = [];
     (a || []).concat(b || []).forEach(x => {
-      let k; try { k = JSON.stringify(x); } catch (e) { return; }
-      if (seen[k]) return;
-      seen[k] = 1; out.push(x);
+      let k; try { k = entryKey(x); } catch (e) { return; }
+      const i = at[k];
+      if (i === undefined) { at[k] = out.length; out.push(x); return; }
+      if (x && x.detail && !(out[i] && out[i].detail)) out[i] = x; // giữ bản còn chi tiết
     });
     out.sort((x, y) => new Date((y && y.time) || 0) - new Date((x && x.time) || 0));
     return out;
@@ -316,15 +429,49 @@ window.WinCloud = (function () {
       const t = Number(xoa[k]) || 0;
       if (t && Array.isArray(out[k])) out[k] = out[k].filter(e => !(e && e.time) || Date.parse(e.time) > t);
     });
-    Object.keys(CAPS).forEach(k => { if (Array.isArray(out[k]) && out[k].length > CAPS[k]) out[k] = out[k].slice(0, CAPS[k]); });
+    Object.keys(CAPS).forEach(k => {
+      if (!Array.isArray(out[k])) return;
+      trimDetail(out[k]);
+      if (out[k].length > CAPS[k]) out[k] = out[k].slice(0, CAPS[k]);
+    });
     return out;
+  }
+  // Chi tiết bài làm (từng câu con trả lời + đáp án) giúp trang chủ xem lại bài.
+  // Chỉ giữ cho các lần làm GẦN ĐÂY (tính theo tổng ký tự) để dữ liệu không vượt
+  // giới hạn của textdb.online; điểm và số lần làm bài vẫn giữ đủ.
+  const DETAIL_BUDGET = 90000;
+  function trimDetail(list) {
+    if (!Array.isArray(list)) return list;
+    const rows = [];
+    list.forEach((e, i) => { if (e && Array.isArray(e.detail) && e.detail.length) rows.push([Date.parse(e.time) || 0, i]); });
+    if (rows.length < 2) return list;
+    rows.sort((p, q) => q[0] - p[0] || q[1] - p[1]); // mới nhất trước
+    let used = 0;
+    for (const [, i] of rows) {
+      used += JSON.stringify(list[i].detail).length;
+      if (used > DETAIL_BUDGET) delete list[i].detail;
+    }
+    return list;
   }
   function shrink(doc) { // bớt phần cũ nhất nếu vượt giới hạn ký tự của textdb.online
     let s = JSON.stringify(doc);
     const order = ["win-hoc-tap:lich-su", "khai-anh-doc-hieu-lich-su", "win-olympic:lich-su"];
     while (s.length > LIMIT) {
       let cut = false;
-      for (const k of order) {
+      // 1) bỏ chi tiết bài làm của lần CŨ nhất trước – vẫn giữ điểm & số lần làm bài
+      let old = null;
+      order.forEach(k => {
+        const arr = doc[k];
+        if (!Array.isArray(arr)) return;
+        arr.forEach(e => {
+          if (!e || !e.detail) return;
+          const t = Date.parse(e.time) || 0;
+          if (!old || t < old.t) old = { e, t };
+        });
+      });
+      if (old) { delete old.e.detail; cut = true; }
+      // 2) hết chi tiết thì mới bỏ luôn lần làm bài cũ nhất (như trước đây)
+      if (!cut) for (const k of order) {
         if (Array.isArray(doc[k]) && doc[k].length > 30) { doc[k].pop(); cut = true; break; }
       }
       if (!cut) break;
@@ -333,14 +480,20 @@ window.WinCloud = (function () {
     return doc;
   }
   async function pull() {
-    const res = await fetch(API + "/" + encodeURIComponent(code()), { cache: "no-store" });
-    if (res.status === 404) return {};
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const text = (await res.text()).trim();
-    if (!text) return {};
-    let data; try { data = JSON.parse(text); } catch (e) { return {}; }
-    if (Array.isArray(data)) return { "khai-anh-doc-hieu-lich-su": data }; // dữ liệu cũ của trang Đọc hiểu
-    return isObj(data) ? data : {};
+    let lastErr = null;
+    for (let i = 0; i < 3; i++) { // đọc lại vài lần: textdb/Cloudflare có thể trả bản cũ ngay sau khi ghi
+      if (i) await new Promise(r => setTimeout(r, 1200 * i));
+      const res = await fetch(API + "/" + encodeURIComponent(code()) + "?t=" + Date.now(), { cache: "no-store" });
+      if (res.status === 404) return {};
+      if (!res.ok) { lastErr = new Error("HTTP " + res.status); continue; }
+      const text = (await res.text()).trim();
+      if (!text) return {}; // key chưa có dữ liệu
+      let data; try { data = JSON.parse(text); } catch (e) { lastErr = new Error("Invalid data from server"); continue; }
+      if (Array.isArray(data)) return { "khai-anh-doc-hieu-lich-su": data }; // dữ liệu cũ của trang Đọc hiểu
+      if (isObj(data)) return data;
+      lastErr = new Error("Invalid data from server");
+    }
+    throw lastErr || new Error("Cannot read data from server");
   }
   async function push(doc) {
     const res = await fetch(API + "/update", {
@@ -351,7 +504,22 @@ window.WinCloud = (function () {
     });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const json = await res.json().catch(() => null);
-    if (json && json.status === 0) throw new Error(json.error || "Máy chủ từ chối ghi dữ liệu");
+    if (!json || json.status !== 1) throw new Error((json && json.error) || "Máy chủ từ chối ghi dữ liệu");
+  }
+  // check "bao trùm" merged: máy khác có thể vừa ghi thêm nên không so sánh tuyệt đối
+  function covers(remote, local) {
+    if (local === undefined) return true;
+    if (Array.isArray(local)) {
+      if (!Array.isArray(remote)) return false;
+      const set = new Set(remote.map(x => JSON.stringify(x)));
+      return local.every(x => set.has(JSON.stringify(x)));
+    }
+    if (isObj(local)) {
+      if (!isObj(remote)) return false;
+      return Object.keys(local).every(k => covers(remote[k], local[k]));
+    }
+    if (typeof local === "number") return typeof remote === "number" && remote >= local;
+    return JSON.stringify(remote) === JSON.stringify(local);
   }
   function setSt(s) { st = s; watchers.forEach(f => { try { f(st); } catch (e) {} }); }
   async function sync(opts) {
@@ -365,9 +533,22 @@ window.WinCloud = (function () {
         queued = null;
         setSt({ st: "syncing" });
         try {
-          const merged = shrink(mergeAll(await pull(), readLocal(), job.replace));
+          const remote = await pull();
+          const merged = shrink(mergeAll(remote, readLocal(), job.replace));
           applyLocal(merged);
+          // Không có gì để lưu: không ghi đè (tránh xoá dữ liệu trên server khi đọc tạm lỗi)
+          if (!job.replace && Object.keys(merged).length === 0) { setSt({ st: "ok", at: Date.now() }); job = queued; continue; }
+          // Server đã có đủ dữ liệu này → không ghi nữa (textdb.online chỉ cho 500 lần ghi/ngày)
+          if (!job.replace && covers(remote, merged)) { setSt({ st: "ok", at: Date.now() }); job = queued; continue; }
           await push(merged);
+          // Đọc lại để chắc dữ liệu thật sự tới được server – không báo “Đã đồng bộ” giả
+          let check = null;
+          for (let i = 0; i < 6; i++) {
+            if (i) await new Promise(r => setTimeout(r, 1500 * i));
+            check = await pull();
+            if (covers(check, merged)) break;
+          }
+          if (!covers(check, merged)) throw new Error("Server did not save the data (read-back is empty or old)");
           setSt({ st: "ok", at: Date.now() });
         } catch (e) {
           setSt({ st: "error", msg: String((e && e.message) || e), at: Date.now() });
@@ -375,6 +556,23 @@ window.WinCloud = (function () {
         job = queued;
       } while (job);
     } finally { busy = false; }
+    return st;
+  }
+  // Chỉ ĐỌC bản mới từ máy khác rồi GỘP vào máy này, không đẩy gì lên:
+  // textdb.online cho đọc không giới hạn nhưng chỉ 500 lần ghi mỗi ngày.
+  async function refresh() {
+    if (!code() || busy) return st;
+    busy = true;
+    try {
+      const before = JSON.stringify(readLocal());
+      applyLocal(mergeAll(await pull(), readLocal()));
+      // Có dữ liệu mới → báo trang vẽ lại; không đổi trạng thái "đã đồng bộ"
+      // (vì chưa đẩy gì lên, máy khác có thể chưa thấy dữ liệu mới của máy này)
+      if (JSON.stringify(readLocal()) !== before && (st.st === "ok" || st.st === "idle")) {
+        setSt({ st: st.st, at: st.at, tick: Date.now() });
+      }
+    } catch (e) { /* mạng yếu: giữ nguyên trạng thái, thử lại ở lần quay lại sau */ }
+    finally { busy = false; }
     return st;
   }
   function schedule(ms) {
@@ -392,10 +590,23 @@ window.WinCloud = (function () {
     } catch (e) {}
     setSt({ st: code() ? "idle" : "off" });
     if (code()) setTimeout(() => { sync(); }, 700);
+    // Safari "đóng băng" tab ở nền: hẹn giờ bị gác nên đồng bộ bị bỏ lỡ, và trang đang mở
+    // không thấy dữ liệu mới từ máy khác. Quay lại trang → đọc bản mới ngay.
+    function pullNew(retry) {
+      if (document.visibilityState !== "visible" || !code()) return;
+      try { if (window.WinCapNhat) WinCapNhat.check("live"); } catch (e) {}
+      if (st.st === "error") { if (retry) sync(); return; } // lần trước đẩy lỗi → thử đẩy lại khi người dùng quay về
+      refresh();
+    }
+    document.addEventListener("visibilitychange", () => pullNew(true));
+    window.addEventListener("pageshow", e => { if (e.persisted) pullNew(true); });
+    window.addEventListener("online", () => { if (code()) sync(); });
+    // Trang đang mở (thường là trang chủ) tự đọc bản mới định kỳ để thấy dữ liệu máy khác
+    setInterval(() => pullNew(false), 90000);
   }
   function onChange(cb) { watchers.push(cb); }
   function status() { return st; }
-  return { code, setCode, makeCode, sync, schedule, init, onChange, status };
+  return { code, setCode, makeCode, sync, refresh, schedule, init, onChange, status, trimDetail };
 })();
 /* =================== HẾT LƯU TRỮ ONLINE =================== */
 
@@ -638,22 +849,88 @@ function render() {
     histBox.innerHTML = `<div class="empty">Chưa có lần làm bài nào được lưu.<br>
       Mở một đề ở <b>Toán</b>, <b>Tiếng Anh</b> hoặc <b>Đọc hiểu</b>, làm xong và bấm <b>Nộp bài</b> – kết quả sẽ tự hiện ở đây.</div>`;
   } else {
-    const rows = acts.slice(0, 15).map(a => {
+    const rows = acts.slice(0, 15).map((a, i) => {
       const cfg = SUBJECTS[a.app] || { name: a.app, color: "#718096", icon: "📝" };
       const pct = pctOf(a);
       const scoreText = a.app === "anh" ? `${a.correct}/${a.max} (${pct}%)` : `${Number.isInteger(Number(a.score)) ? Number(a.score) : Number(a.score).toFixed(1)}/10`;
+      const hasDetail = Array.isArray(a.detail) && a.detail.length > 0;
+      const act = hasDetail
+        ? `<button class="btn-mini" data-rev="${i}">📋 Xem lại</button>`
+        : `<span class="rev-na" title="Bài làm này được lưu trước khi có tính năng xem lại">chưa lưu chi tiết</span>`;
       return `<tr>
         <td style="white-space:nowrap">${fmtDate(a.time)}</td>
         <td><span class="badge" style="background:${cfg.color}">${cfg.icon} ${cfg.name}</span></td>
         <td>${a.title || "–"}</td>
         <td class="score-cell" style="color:${pct >= 70 ? "#2f855a" : pct >= 50 ? "#c05621" : "#c53030"}">${scoreText}</td>
+        <td>${act}</td>
       </tr>`;
     }).join("");
     histBox.innerHTML = `<table class="hist">
-      <thead><tr><th>Thời gian</th><th>Môn</th><th>Đề</th><th>Kết quả</th></tr></thead>
-      <tbody>${rows}</tbody></table>`;
+      <thead><tr><th>Thời gian</th><th>Môn</th><th>Đề</th><th>Kết quả</th><th>Xem lại</th></tr></thead>
+      <tbody>${rows}</tbody></table>
+      <div class="hist-hint">💡 Bấm <b>📋 Xem lại</b> để mở bài làm của con: từng câu, con trả lời gì, đáp án đúng và lời giải.</div>`;
+    histBox.querySelectorAll("[data-rev]").forEach(btn => {
+      btn.addEventListener("click", () => openReview(acts[Number(btn.dataset.rev)]));
+    });
   }
 }
+
+/* ---------- 📋 Xem lại bài làm (từng câu + chấm bài) ---------- */
+function escHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+function openReview(a) {
+  const cfg = SUBJECTS[a.app] || { name: a.app, color: "#718096", icon: "📝" };
+  const pct = pctOf(a);
+  const detail = Array.isArray(a.detail) ? a.detail : [];
+  const scoreText = a.app === "anh" ? `${a.correct}/${a.max} (${pct}%)` : `${Number.isInteger(Number(a.score)) ? Number(a.score) : Number(a.score).toFixed(1)}/10`;
+  document.getElementById("revTitle").textContent = "📋 " + (a.title || "Bài làm");
+  document.getElementById("revMeta").innerHTML =
+    `<span class="badge" style="background:${cfg.color}">${cfg.icon} ${cfg.name}</span>` +
+    `<span>🕒 ${fmtDate(a.time)}</span>` +
+    `<span class="pill ${pctClass(pct)}">${scoreText} · Đúng ${a.correct}/${a.total} câu</span>`;
+
+  const note = document.getElementById("revNote");
+  const list = document.getElementById("revList");
+  const filterWrap = document.getElementById("revFilterWrap");
+  list.classList.remove("only");
+  document.getElementById("revOnlyWrong").checked = false;
+
+  if (!detail.length) {
+    note.innerHTML = `<div class="rev-note">⚠️ Lần làm bài này được lưu <b>trước khi có tính năng xem lại</b> nên chưa có chi tiết từng câu – chỉ xem được điểm ở trên.</div>`;
+    list.innerHTML = "";
+    filterWrap.hidden = true;
+  } else {
+    const wrong = detail.filter(d => !d.ok).length;
+    note.innerHTML = wrong
+      ? `<div class="rev-note">🔎 Làm sai <b>${wrong}/${detail.length}</b> câu – xem kỹ phần ❌ bên dưới nhé.</div>`
+      : `<div class="rev-note" style="background:#f0fff4;border-color:#38a169;color:#22543d">🎉 Làm đúng hết ${detail.length} câu – tuyệt vời!</div>`;
+    list.innerHTML = detail.map((d, i) => `
+      <div class="ri ${d.ok ? "ok" : "bad"}">
+        <div class="ri-head">${d.ok ? "✅" : "❌"} Câu ${i + 1}</div>
+        <div class="ri-q">${escHtml(d.q)}</div>
+        <div class="ri-line"><b>Con trả lời:</b> <span class="${d.ok ? "v-good" : "v-bad"}">${escHtml(d.a || "Chưa làm")}</span></div>
+        ${d.ok ? "" : `<div class="ri-line"><b>Đáp án đúng:</b> <span class="v-good">${escHtml(d.d || "–")}</span></div>`}
+        ${d.ok || !d.why ? "" : `<div class="ri-why">💡 ${escHtml(d.why)}</div>`}
+      </div>`).join("");
+    filterWrap.hidden = false;
+  }
+  document.getElementById("revOverlay").hidden = false;
+  document.body.style.overflow = "hidden";
+  document.getElementById("revClose").focus();
+}
+function closeReview() {
+  document.getElementById("revOverlay").hidden = true;
+  document.body.style.overflow = "";
+}
+document.getElementById("revClose").addEventListener("click", closeReview);
+document.getElementById("revOverlay").addEventListener("click", e => { if (e.target.id === "revOverlay") closeReview(); });
+document.getElementById("revOnlyWrong").addEventListener("change", e => {
+  document.getElementById("revList").classList.toggle("only", e.target.checked);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !document.getElementById("revOverlay").hidden) closeReview();
+});
 
 /* ---------- Công cụ ---------- */
 document.getElementById("btnExport").addEventListener("click", () => {
@@ -712,7 +989,8 @@ function cloudStatusText(s) {
   if (s.st === "ok") return "✔ Đã đồng bộ lúc " + new Date(s.at).toLocaleTimeString("vi-VN") +
     " – mọi máy dùng chung mã đều thấy dữ liệu này.";
   if (s.st === "error") return "⚠ Chưa đồng bộ được (" + (s.msg || "lỗi không rõ") +
-    "). Kiểm tra mạng rồi bấm “Đồng bộ ngay”.";
+    "). Kiểm tra mạng rồi bấm “Đồng bộ ngay”. Nếu dùng Safari: hãy mở bằng link https " +
+    "(không mở file trực tiếp) và tắt “Chặn tất cả cookie” trong Cài đặt riêng tư.";
   if (s.st === "idle") return "Sẵn sàng – tự đồng bộ sau mỗi lần bé nộp bài.";
   return "Chưa bật – dữ liệu chỉ lưu trên máy này.";
 }

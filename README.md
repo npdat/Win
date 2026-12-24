@@ -37,6 +37,33 @@ Các trang làm bài (Toán, Tiếng Anh, Đọc hiểu) sắp xếp đề theo 
 - **Dashboard:** mục *🗓️ Bài tập theo kỳ học* ở [index.html](./index.html) đếm số đề từng kỳ theo từng môn kèm link mở trang tương ứng; link mang tham số `?ky=hk1|gk1|hk2|gk2` nên mở thẳng đúng kỳ đã lọc.
 - Mặc định mọi đề thuộc **Học kỳ I**; bộ đề in ra giấy (`bo-de-*`, `anh-de-*`) và bài Olympic theo ngày không gán kỳ.
 
+## 📋 Xem lại bài làm từ lịch sử
+
+Mục *🕒 Lịch sử làm bài gần đây* ở [index.html](./index.html) không chỉ hiện điểm – mỗi dòng còn có nút **📋 Xem lại** để mở bài làm của con ra xem:
+
+- **Từng câu một:** câu hỏi, **con trả lời gì**, **đáp án đúng** (với câu sai) và **💡 lời giải** – đúng/sai hiện rõ ✅/❌.
+- **Bấm đầu dòng “Chỉ hiện những câu con làm sai”** để lọc thẳng vào những phần cần ôn.
+- **Xem được ở cả 4 môn:** Toán, Tiếng Anh, Đọc hiểu và Olympic – mỗi trang làm bài tự lưu chi tiết này vào `win-hoc-tap:lich-su` ngay lúc bấm **Nộp bài**.
+- **Lần làm bài cũ** (trước khi có tính năng này) chỉ có điểm, dòng đó ghi *chưa lưu chi tiết*.
+- **Không phình dữ liệu:** chi tiết bài làm chỉ giữ cho các lần **gần đây** (tính theo tổng ký tự) – điểm và số lần làm bài vẫn giữ đủ; khi đồng bộ, bản mới nhất có chi tiết sẽ được giữ khi hai máy khác nhau.
+
+## 🧪 Bộ test chuẩn (bắt buộc pass trước khi coi thay đổi là xong)
+
+Mọi thay đổi ở các trang làm bài / dashboard phải chạy qua bộ test e2e đã lưu trong repo:
+
+- **Chạy:** `npm install` (lần đầu) rồi `npm test` – hoặc mở giao diện xem từng bước bằng `npm run test:ui`.
+- **Vị trí:** các spec trong [tests/](./tests), cấu hình ở `playwright.config.js`; chạy trên Chromium, mở thẳng `file://` nên không cần server.
+- **Phạm vi hiện có:**
+  - [tests/ky-hoc-toan.spec.js](./tests/ky-hoc-toan.spec.js) – Toán: tự chọn kỳ theo thời gian (HK1/GK1/HK2/GK2), không ghi đè lựa chọn bấm tay, `?ky=` chỉ áp một lần, gán kỳ → số đếm/nhãn/lưu trữ đổi ngay, kỳ rỗng.
+  - [tests/ky-hoc-tieng-anh.spec.js](./tests/ky-hoc-tieng-anh.spec.js) – Tiếng Anh: chọn kỳ, `?ky=`, gán kỳ + localStorage, kỳ rỗng.
+  - [tests/ky-hoc-doc-hieu-va-nop-bai.spec.js](./tests/ky-hoc-doc-hieu-va-nop-bai.spec.js) – Đọc hiểu: lọc/gán kỳ và mở lại bằng `?ky=`; Toán: nộp bài lưu điểm tốt nhất + lịch sử.
+  - [tests/dashboard-ky-hoc.spec.js](./tests/dashboard-ky-hoc.spec.js) – Dashboard: 4 thẻ kỳ đếm đúng số đề 3 môn, link mang `?ky=`, làm nổi bật kỳ đang học theo thời gian, đếm lại khi gán kỳ.
+  - [tests/dong-bo-va-cap-nhat.spec.js](./tests/dong-bo-va-cap-nhat.spec.js) – Đồng bộ & cập nhật: server có bản mới hơn → trang tự tải lại **đúng một lần** (không lặp); không đọc được `version.txt` → giữ nguyên; quay lại tab → tự **đọc** dữ liệu mới từ máy khác mà **không ghi thừa** lên server.
+  - [tests/xem-lai-bai.spec.js](./tests/xem-lai-bai.spec.js) – Xem lại bài làm: 4 trang Toán/Tiếng Anh/Đọc hiểu/Olympic lưu chi tiết từng câu khi nộp bài, trang chủ nút **📋 Xem lại** mở bài kèm chấm + lọc câu sai + đóng bằng nút/nền/Esc, và giới hạn giữ chi tiết của các lần gần đây.
+- **Quy tắc:** thêm tính năng/bug fix thì thêm test tương ứng vào `tests/`; **không commit khi `npm test` còn fail**.
+- **CI:** workflow [.github/workflows/deploy-pages.yml](./.github/workflows/deploy-pages.yml) chạy bộ test trên mọi push/PR và **chỉ deploy lên Pages khi toàn bộ test pass** (test fail → không có bản live mới, báo cáo test được lưu thành artifact).
+- **Mốc thời gian:** test dùng `page.clock.setFixedTime` với các mốc cố định trong [tests/helpers.js](./tests/helpers.js) nên không phụ thuộc ngày chạy thật.
+
 ## ☁ Lưu trữ online (miễn phí, không cần tài khoản)
 
 Toàn bộ **lịch sử làm bài + điểm tốt nhất của 4 mục (Toán, Tiếng Anh, Đọc hiểu, Olympic)** có thể được lưu chung trên mạng, để máy tính ở nhà và máy ở trường đều đọc/ghi **cùng một chỗ**.
@@ -44,6 +71,9 @@ Toàn bộ **lịch sử làm bài + điểm tốt nhất của 4 mục (Toán, 
 - **Dịch vụ dùng:** [textdb.online](https://textdb.online) – lưu JSON miễn phí, không cần đăng ký, cho phép trình duyệt đọc/ghi trực tiếp (CORS `*`), mỗi bản ghi tối đa **200.000 ký tự**.
 - **Cách bật:** mở [index.html](./index.html) → mục *☁ Lưu trữ online* → bấm **🔗 Tạo mã lưu trữ mới**. Lấy mã (ví dụ `win-xxxxxxx`) nhập vào mục tương tự ở máy khác (hoặc ở trang [doc-hieu.html](./doc-hieu.html)) là hai máy thấy chung dữ liệu.
 - **Tự động:** mỗi lần bé bấm **Nộp bài** ở Toán / Tiếng Anh / Đọc hiểu hoặc làm xong **5 câu Olympic** trong ngày, trang tự đẩy lên; mỗi lần mở trang sẽ tự kéo về.
+- **Trang đang mở cũng tự cập nhật:** Safari “đóng băng” tab ở nền nên hẹn giờ đồng bộ hay bị bỏ lỡ – nay **quay lại tab là trang tự đọc bản mới** từ máy khác (và tự thử đẩy lại nếu lần trước lỗi), trang chủ đang mở còn tự đọc định kỳ mỗi 90 giây. Đọc lên textdb **không giới hạn**, nhưng **ghi** chỉ được **500 lần/ngày mỗi IP** nên khi server đã có đủ dữ liệu trang sẽ *không ghi lại* – chỉ đọc khi thật sự có gì mới.
+- **Tự tải bản mới khi web được cập nhật:** mỗi trang mang mã build (`data-build`, do CI ghi lúc deploy) và tự đối chiếu `version.txt` mỗi khi mở – Safari còn giữ trang cũ trong cache nên sẽ **tự tải lại đúng một lần** khi server có bản mới hơn (có sessionStorage chống lặp vô hạn). Trang đang làm dở thì chỉ hiện nút 🆕 *Có bản mới – bấm để tải lại* để bé tự bấm, **không tự reload** làm mất bài đang làm. Lưu ý: bản deploy trước khi có cơ chế này thì chưa tự cập nhật – sau lần cập nhật đầu tiên hãy hard-refresh (`Cmd + Option + R`) một lần cho Safari lấy bản mới.
+- **Kiểm tra thật sau khi ghi:** sau khi gửi lên, trang **đọc lại** từ server (thử lại vài lần vì Cloudflare có thể trả bản cũ) và chỉ báo **✔ Đã đồng bộ** khi dữ liệu vừa ghi thật sự đọc về được. Nếu server nhận nhưng đọc lại rỗng/cũ, trang báo **⚠ Chưa đồng bộ được** kèm lý do – không báo thành công giả. Nếu chưa có dữ liệu gì để lưu, trang không ghi đè lên bản trên server.
 - **Ghép dữ liệu an toàn:** đồng bộ **GỘP** (bỏ lần trùng, giữ điểm cao nhất từng đề) chứ không ghi đè – 2 máy làm cùng lúc không mất bài của nhau. Riêng thao tác **Xoá lịch sử / Nhập dữ liệu từ file** sẽ ghi đè lên bản online để xóa thật sự lan sang máy khác.
 - **Dữ liệu vẫn lưu trên máy trước:** mất mạng thì web vẫn chạy bình thường, đồng bộ sẽ báo lỗi và thử lại sau.
 - **Bảo mật:** mã lưu trữ giống như một “liên kết bí mật” – ai có mã đó thì đọc/ghi được, nên đừng chia sẻ ngoài người thân. Trang không yêu cầu tài khoản nên không có cách lấy lại mã nếu mất.
@@ -76,8 +106,8 @@ Toàn bộ **lịch sử làm bài + điểm tốt nhất của 4 mục (Toán, 
 | `dashboard.html` | Chỉ còn chuyển hướng sang trang chủ (`index.html`) |
 | `lam-bai.html` | Toán – làm bài online (12 đề, 3 bộ: đa dạng, bám cương, chính thức tham khảo) |
 | `doc-hieu.html` | Tiếng Việt – Đọc hiểu (làm bài online) |
-| `anh-lam-bai.html` | Tiếng Anh – làm bài online (4 đề) |
+| `anh-lam-bai.html` | Tiếng Anh – làm bài online (4 đề, bám Global Success 1 HK1: Unit 1–8, có phonics) |
 | `olympic.html` | 🧠 Bài toán Olympic mỗi ngày (5 câu, 3 mức, có lời giải) |
 | `bo-de-*.html/pdf` | Bộ đề Toán in ra giấy (có đáp án ở trang cuối HTML; PDF không đáp án) |
-| `anh-de-*.html/pdf` | Bộ đề Tiếng Anh in ra giấy |
+| `anh-de-*.html/pdf` | Bộ đề Tiếng Anh in ra giấy (4 đề theo Unit 1–8 của Global Success 1: ngữ âm, từ vựng, mẫu câu) |
 | `.github/workflows/deploy-pages.yml` | Tự deploy lên GitHub Pages khi push |
