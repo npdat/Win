@@ -136,6 +136,8 @@
   .fill-in:focus { outline: none; border-color: #b7791f; box-shadow: 0 0 0 3px #feebc8; }
   .dialogue { font-size: 17.5px; line-height: 2.1; }
   .dialogue .fill-in { width: 120px; }
+  /* Hình minh hoạ to rõ để bé quan sát kỹ khi làm bài */
+  .fill-row .pic { font-size: max(64px, 3.5em) !important; line-height: 1; flex-shrink: 0; }
 
   .mrow {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -658,6 +660,11 @@ function shuffle(arr) {
   }
   return a;
 }
+// Bọc emoji trong câu bài thành .pic để CSS phóng to thành hình minh hoạ lớn
+function wrapPics(s) {
+  return String(s).replace(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*/gu,
+    m => `<span class="pic">${m}</span>`);
+}
 function loadBest() {
   try { return JSON.parse(localStorage.getItem("khaiAnh.anh.best") || "{}"); }
   catch (e) { return {}; }
@@ -878,7 +885,7 @@ function renderFill(g, pi) {
       let k = 0;
       const dialogueA = it.prompt.replace(/___/g, () => `<span class="filled">${esc(answers[k++])}</span>`);
       k = 0;
-      const html = it.prompt.replace(/___/g, () => {
+      const html = wrapPics(it.prompt).replace(/___/g, () => {
         const uid = newId();
         state.units.push({ id: uid, type: "fill", accept: [answers[k]], multi: true, slot: k + 1,
           total: answers.length, prompt: it.prompt, dialogueA: dialogueA, ex: null, part: pi, groupEx: it.ex });
@@ -889,7 +896,7 @@ function renderFill(g, pi) {
     }
     const id = newId();
     state.units.push({ id, type: "fill", accept: [it.a].concat(it.accept || []), prompt: it.prompt, ex: it.ex, part: pi });
-    const html = it.prompt.replace("___", `<input class="fill-in" id="${id}" type="text" autocomplete="off" spellcheck="false" placeholder="…">`);
+    const html = wrapPics(it.prompt).replace("___", `<input class="fill-in" id="${id}" type="text" autocomplete="off" spellcheck="false" placeholder="…">`);
     return `<div class="qcard ${dialogue || it.prompt.includes("<br>") ? "wide" : ""}">${dialogue ? `<div class="dialogue">${html}</div>` : `<div class="fill-row">${html}</div>`}</div>`;
   }).join("");
 }
