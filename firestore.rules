@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Mỗi "mã lưu trữ" là một document trong collection winHocTap:
+    // ai biết mã thì đọc/ghi được (mô hình "liên kết bí mật" như trước đây).
+    // KHÔNG chia sẻ mã lưu trữ ngoài người thân.
+    // Các collection khác đều bị chặn.
+    match /winHocTap/{code} {
+      allow read, write: if code.matches('^[A-Za-z0-9_-]{8,128}$');
+    }
+  }
+}

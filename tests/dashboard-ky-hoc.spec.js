@@ -1,6 +1,8 @@
 // Dashboard (index.html): thống kê bài theo kỳ, link mở đúng kỳ, làm nổi bật kỳ đang học.
 const { test, expect } = require("@playwright/test");
-const { url, NOW, freezeClock } = require("./helpers");
+const { url, NOW, freezeClock, blockFirestore } = require("./helpers");
+
+test.beforeEach(async ({ page }) => { await blockFirestore(page); });
 
 test.describe("Dashboard – bài tập theo kỳ học", () => {
   test("hiện 4 kỳ, đếm đủ đề của 3 môn và link mang ?ky=", async ({ page }) => {

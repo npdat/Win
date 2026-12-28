@@ -19,4 +19,17 @@ async function freezeClock(page, date) {
   await page.clock.setFixedTime(date);
 }
 
-module.exports = { ROOT, url, NOW, freezeClock };
+/* Không cho test gọi Firestore thật: chặn fetch tới firestore.googleapis.com
+   (trang vẫn chạy bình thường với dữ liệu local – giống cách chặn textdb trước đây). */
+async function blockFirestore(page) {
+  await page.addInitScript(() => {
+    const orig = window.fetch;
+    window.fetch = function (input) {
+      const u = String(input && input.url ? input.url : input);
+      if (u.indexOf("firestore.googleapis.com") >= 0) return Promise.reject(new Error("test: no network"));
+      return orig.apply(this, arguments);
+    };
+  });
+}
+
+module.exports = { ROOT, url, NOW, freezeClock, blockFirestore };

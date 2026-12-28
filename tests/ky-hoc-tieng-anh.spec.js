@@ -1,6 +1,8 @@
 // Kỳ học ở trang Tiếng Anh (anh-lam-bai.html).
 const { test, expect } = require("@playwright/test");
-const { url, NOW, freezeClock } = require("./helpers");
+const { url, NOW, freezeClock, blockFirestore } = require("./helpers");
+
+test.beforeEach(async ({ page }) => { await blockFirestore(page); });
 
 async function open(page, date, query = "") {
   await freezeClock(page, date);

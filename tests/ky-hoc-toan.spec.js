@@ -1,6 +1,8 @@
 // Kỳ học theo thời gian thực tế + lọc/gán kỳ ở trang Toán.
 const { test, expect } = require("@playwright/test");
-const { url, NOW, freezeClock } = require("./helpers");
+const { url, NOW, freezeClock, blockFirestore } = require("./helpers");
+
+test.beforeEach(async ({ page }) => { await blockFirestore(page); });
 
 async function open(page, date, query = "") {
   await freezeClock(page, date);

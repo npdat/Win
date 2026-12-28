@@ -1,19 +1,10 @@
 // Xem lại bài làm từ "Lịch sử làm bài gần đây" ở trang chủ (index.html):
 // các trang làm bài lưu chi tiết từng câu khi Nộp bài, trang chủ vẽ lại kèm chấm.
 const { test, expect } = require("@playwright/test");
-const { url, NOW, freezeClock } = require("./helpers");
+const { url, NOW, freezeClock, blockFirestore } = require("./helpers");
 
-/* Không đẩy dữ liệu test lên textdb.online: chặn fetch tới textdb trong mọi trang. */
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    const orig = window.fetch;
-    window.fetch = function (input) {
-      const u = String(input && input.url ? input.url : input);
-      if (u.indexOf("textdb.online") >= 0) return Promise.reject(new Error("test: no network"));
-      return orig.apply(this, arguments);
-    };
-  });
-});
+/* Không đẩy dữ liệu test lên Firestore: chặn fetch tới Firestore trong mọi trang. */
+test.beforeEach(async ({ page }) => { await blockFirestore(page); });
 
 async function history(page) {
   return page.evaluate(() => JSON.parse(localStorage.getItem("win-hoc-tap:lich-su") || "[]"));

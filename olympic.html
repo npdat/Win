@@ -43,12 +43,13 @@
   .part { font-weight: bold; font-size: 18px; margin: 24px 0 10px; padding: 8px 14px; border-radius: 10px; background: #fff3c4; border-left: 6px solid #d69e2e; }
   .item { background: #fff; border: 1.5px solid #dfe6ee; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
   .item .q { font-size: 17.5px; font-weight: bold; margin-bottom: 8px; }
+  .qbox { display: inline-block; width: 30px; height: 30px; border: 2.5px solid #718096; border-radius: 8px; vertical-align: middle; margin: 0 3px; background: #fff; }
   .opts { display: flex; flex-wrap: wrap; gap: 10px; }
   .opt { border: 2px solid #cbd5e0; background: #f7fafc; border-radius: 12px; padding: 10px 16px; font-size: 17px; cursor: pointer; min-height: 46px; display: flex; align-items: center; gap: 8px; font-family: inherit; }
   .opt:hover { border-color: #805ad5; }
   .opt.sel { background: #e9d8fd; border-color: #6b46c1; font-weight: bold; }
-  .fillrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 19px; }
-  input.num { width: 64px; text-align: center; font-size: 19px; padding: 8px 4px; border: 2px solid #a0aec0; border-radius: 10px; font-family: inherit; }
+  .fillrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 21px; }
+  input.num { width: 70px; min-height: 52px; text-align: center; font-size: 26px; font-weight: bold; padding: 6px 4px; border: 2.5px solid #718096; border-radius: 12px; background: #fff; font-family: inherit; }
   .btnrow { display: flex; gap: 10px; flex-wrap: wrap; }
   .pick { min-width: 56px; min-height: 46px; font-size: 20px; font-weight: bold; border: 2px solid #cbd5e0; background: #f7fafc; border-radius: 12px; cursor: pointer; font-family: inherit; }
   .pick:hover { border-color: #805ad5; }
@@ -141,6 +142,8 @@ window.WinCapNhat = (function () {
 })();
 WinCapNhat.check("load");
 </script>
+<script src="win-config.js"></script>
+<script src="win-cloud.js"></script>
 </head>
 <body>
 <header class="top">
@@ -152,280 +155,6 @@ WinCapNhat.check("load");
 
 <script>
 "use strict";
-/* ===================== ☁ LƯU TRỮ ONLINE (textdb.online) =====================
-   textdb.online là dịch vụ lưu JSON miễn phí, không cần tài khoản.
-   Mọi máy nhập cùng MÃ LƯU TRỮ sẽ đọc/ghi chung một bản dữ liệu
-   (lịch sử làm bài + điểm tốt nhất của cả 4 mục). Dữ liệu vẫn lưu trên máy
-   trước; đồng bộ online chỉ GỘP (bỏ trùng, giữ điểm cao nhất), không ghi đè. */
-window.WinCloud = (function () {
-  const API = "https://textdb.online";
-  const CODE_KEY = "win-hoc-tap:ma-luu-tru";
-  const OLD_CODE_KEY = "khai-anh-doc-hieu-sync-ma";
-  const KEYS = ["win-hoc-tap:lich-su", "ot1-best", "khaiAnh.anh.best", "khai-anh-doc-hieu-diem",
-    "khai-anh-doc-hieu-lich-su", "win-olympic:lich-su", "win-olympic:best", "win-hoc-tap:xoa-lich-su"];
-  const CAPS = { "win-hoc-tap:lich-su": 500, "khai-anh-doc-hieu-lich-su": 200, "win-olympic:lich-su": 500 };
-  const LIMIT = 180000; // textdb.online chỉ nhận 200.000 ký tự mỗi bản ghi
-  let timer = null, busy = false, queued = null, st = { st: "off" }, watchers = [];
-
-  function code() {
-    try { return localStorage.getItem(CODE_KEY) || localStorage.getItem(OLD_CODE_KEY) || ""; }
-    catch (e) { return ""; }
-  }
-  function setCode(v) {
-    try {
-      localStorage.removeItem(OLD_CODE_KEY);
-      if (v) localStorage.setItem(CODE_KEY, v); else localStorage.removeItem(CODE_KEY);
-    } catch (e) {}
-    setSt({ st: code() ? "idle" : "off" });
-  }
-  // Mã lưu trữ mặc định CỐ ĐỊNH cho cả gia đình: mọi máy mở trang đều tự dùng
-  // chung một mã, không cần nhập tay ở lần đầu. Vẫn có thể nhập mã khác để tách riêng.
-  const DEFAULT_CODE = "win-khaianh-hoc-tap-2026";
-  function makeCode() { return "win-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
-
-  function readLocal() {
-    const out = {};
-    KEYS.forEach(k => { try { const raw = localStorage.getItem(k); if (raw) out[k] = JSON.parse(raw); } catch (e) {} });
-    return out;
-  }
-  function applyLocal(doc) {
-    KEYS.forEach(k => {
-      if (!(k in doc) || doc[k] === undefined) return;
-      try { localStorage.setItem(k, JSON.stringify(doc[k])); } catch (e) {}
-    });
-  }
-  const isObj = v => v && typeof v === "object" && !Array.isArray(v);
-  // Khóa nhận dạng một lần làm bài: trùng app|testId|time = cùng một lần.
-  // Dùng thay cho JSON đầy đủ, để bản còn chi tiết bài làm (detail) không bị
-  // coi là bản ghi "mới" khi máy khác giữ bản đã cắt chi tiết để tiết kiệm dung lượng.
-  function entryKey(x) {
-    if (x && typeof x === "object" && x.time && x.app !== undefined && x.testId !== undefined) {
-      return "e|" + x.app + "|" + x.testId + "|" + x.time;
-    }
-    return "j|" + JSON.stringify(x);
-  }
-  function mergeArr(a, b) {
-    const at = {}, out = [];
-    (a || []).concat(b || []).forEach(x => {
-      let k; try { k = entryKey(x); } catch (e) { return; }
-      const i = at[k];
-      if (i === undefined) { at[k] = out.length; out.push(x); return; }
-      if (x && x.detail && !(out[i] && out[i].detail)) out[i] = x; // giữ bản còn chi tiết
-    });
-    out.sort((x, y) => new Date((y && y.time) || 0) - new Date((x && x.time) || 0));
-    return out;
-  }
-  function mergeVal(a, b) {
-    if (Array.isArray(a) || Array.isArray(b)) return mergeArr(Array.isArray(a) ? a : [], Array.isArray(b) ? b : []);
-    if (isObj(a) && isObj(b)) {
-      const out = {};
-      Object.keys(a).forEach(k => { out[k] = a[k]; });
-      Object.keys(b).forEach(k => { out[k] = (k in a) ? mergeVal(a[k], b[k]) : b[k]; });
-      return out;
-    }
-    if (typeof a === "number" && typeof b === "number") return Math.max(a, b);
-    return (a === undefined || a === null) ? b : a;
-  }
-  function mergeAll(remote, local, replace) {
-    const out = {}, ks = {};
-    [remote || {}, local || {}].forEach(o => Object.keys(o).forEach(k => { ks[k] = 1; }));
-    (replace || []).forEach(k => { ks[k] = 1; });
-    Object.keys(ks).forEach(k => {
-      let v;
-      if (replace && replace.indexOf(k) >= 0) {
-        v = (k in local) ? local[k] : (Array.isArray(remote[k]) ? [] : (isObj(remote[k]) ? {} : undefined));
-      } else if (k in remote && k in local) v = mergeVal(remote[k], local[k]);
-      else if (k in remote) v = remote[k];
-      else v = local[k];
-      if (v !== undefined) out[k] = v;
-    });
-    // Dấu vết "xoá lịch sử": bỏ lần làm bài cũ hơn thời điểm đã xoá,
-    // để dữ liệu cũ không tự quay lại từ máy khác hay tab đang đồng bộ dở.
-    const xoa = out["win-hoc-tap:xoa-lich-su"];
-    if (xoa && typeof xoa === "object") Object.keys(CAPS).forEach(k => {
-      const t = Number(xoa[k]) || 0;
-      if (t && Array.isArray(out[k])) out[k] = out[k].filter(e => !(e && e.time) || Date.parse(e.time) > t);
-    });
-    Object.keys(CAPS).forEach(k => {
-      if (!Array.isArray(out[k])) return;
-      trimDetail(out[k]);
-      if (out[k].length > CAPS[k]) out[k] = out[k].slice(0, CAPS[k]);
-    });
-    return out;
-  }
-  // Chi tiết bài làm (từng câu con trả lời + đáp án) giúp trang chủ xem lại bài.
-  // Chỉ giữ cho các lần làm GẦN ĐÂY (tính theo tổng ký tự) để dữ liệu không vượt
-  // giới hạn của textdb.online; điểm và số lần làm bài vẫn giữ đủ.
-  const DETAIL_BUDGET = 90000;
-  function trimDetail(list) {
-    if (!Array.isArray(list)) return list;
-    const rows = [];
-    list.forEach((e, i) => { if (e && Array.isArray(e.detail) && e.detail.length) rows.push([Date.parse(e.time) || 0, i]); });
-    if (rows.length < 2) return list;
-    rows.sort((p, q) => q[0] - p[0] || q[1] - p[1]); // mới nhất trước
-    let used = 0;
-    for (const [, i] of rows) {
-      used += JSON.stringify(list[i].detail).length;
-      if (used > DETAIL_BUDGET) delete list[i].detail;
-    }
-    return list;
-  }
-  function shrink(doc) { // bớt phần cũ nhất nếu vượt giới hạn ký tự của textdb.online
-    let s = JSON.stringify(doc);
-    const order = ["win-hoc-tap:lich-su", "khai-anh-doc-hieu-lich-su", "win-olympic:lich-su"];
-    while (s.length > LIMIT) {
-      let cut = false;
-      // 1) bỏ chi tiết bài làm của lần CŨ nhất trước – vẫn giữ điểm & số lần làm bài
-      let old = null;
-      order.forEach(k => {
-        const arr = doc[k];
-        if (!Array.isArray(arr)) return;
-        arr.forEach(e => {
-          if (!e || !e.detail) return;
-          const t = Date.parse(e.time) || 0;
-          if (!old || t < old.t) old = { e, t };
-        });
-      });
-      if (old) { delete old.e.detail; cut = true; }
-      // 2) hết chi tiết thì mới bỏ luôn lần làm bài cũ nhất (như trước đây)
-      if (!cut) for (const k of order) {
-        if (Array.isArray(doc[k]) && doc[k].length > 30) { doc[k].pop(); cut = true; break; }
-      }
-      if (!cut) break;
-      s = JSON.stringify(doc);
-    }
-    return doc;
-  }
-  async function pull() {
-    let lastErr = null;
-    for (let i = 0; i < 3; i++) { // đọc lại vài lần: textdb/Cloudflare có thể trả bản cũ ngay sau khi ghi
-      if (i) await new Promise(r => setTimeout(r, 1200 * i));
-      const res = await fetch(API + "/" + encodeURIComponent(code()) + "?t=" + Date.now(), { cache: "no-store" });
-      if (res.status === 404) return {};
-      if (!res.ok) { lastErr = new Error("HTTP " + res.status); continue; }
-      const text = (await res.text()).trim();
-      if (!text) return {}; // key chưa có dữ liệu
-      let data; try { data = JSON.parse(text); } catch (e) { lastErr = new Error("Invalid data from server"); continue; }
-      if (Array.isArray(data)) return { "khai-anh-doc-hieu-lich-su": data }; // dữ liệu cũ của trang Đọc hiểu
-      if (isObj(data)) return data;
-      lastErr = new Error("Invalid data from server");
-    }
-    throw lastErr || new Error("Cannot read data from server");
-  }
-  async function push(doc) {
-    const res = await fetch(API + "/update", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ key: code(), value: JSON.stringify(doc) }).toString(),
-      cache: "no-store"
-    });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const json = await res.json().catch(() => null);
-    if (!json || json.status !== 1) throw new Error((json && json.error) || "Máy chủ từ chối ghi dữ liệu");
-  }
-  // check "bao trùm" merged: máy khác có thể vừa ghi thêm nên không so sánh tuyệt đối
-  function covers(remote, local) {
-    if (local === undefined) return true;
-    if (Array.isArray(local)) {
-      if (!Array.isArray(remote)) return false;
-      const set = new Set(remote.map(x => JSON.stringify(x)));
-      return local.every(x => set.has(JSON.stringify(x)));
-    }
-    if (isObj(local)) {
-      if (!isObj(remote)) return false;
-      return Object.keys(local).every(k => covers(remote[k], local[k]));
-    }
-    if (typeof local === "number") return typeof remote === "number" && remote >= local;
-    return JSON.stringify(remote) === JSON.stringify(local);
-  }
-  function setSt(s) { st = s; watchers.forEach(f => { try { f(st); } catch (e) {} }); }
-  async function sync(opts) {
-    opts = opts || {};
-    if (!code()) { setSt({ st: "off" }); return st; }
-    if (busy) { queued = opts; return st; }
-    busy = true;
-    let job = opts;
-    try {
-      do {
-        queued = null;
-        setSt({ st: "syncing" });
-        try {
-          const remote = await pull();
-          const merged = shrink(mergeAll(remote, readLocal(), job.replace));
-          applyLocal(merged);
-          // Không có gì để lưu: không ghi đè (tránh xoá dữ liệu trên server khi đọc tạm lỗi)
-          if (!job.replace && Object.keys(merged).length === 0) { setSt({ st: "ok", at: Date.now() }); job = queued; continue; }
-          // Server đã có đủ dữ liệu này → không ghi nữa (textdb.online chỉ cho 500 lần ghi/ngày)
-          if (!job.replace && covers(remote, merged)) { setSt({ st: "ok", at: Date.now() }); job = queued; continue; }
-          await push(merged);
-          // Đọc lại để chắc dữ liệu thật sự tới được server – không báo “Đã đồng bộ” giả
-          let check = null;
-          for (let i = 0; i < 6; i++) {
-            if (i) await new Promise(r => setTimeout(r, 1500 * i));
-            check = await pull();
-            if (covers(check, merged)) break;
-          }
-          if (!covers(check, merged)) throw new Error("Server did not save the data (read-back is empty or old)");
-          setSt({ st: "ok", at: Date.now() });
-        } catch (e) {
-          setSt({ st: "error", msg: String((e && e.message) || e), at: Date.now() });
-        }
-        job = queued;
-      } while (job);
-    } finally { busy = false; }
-    return st;
-  }
-  // Chỉ ĐỌC bản mới từ máy khác rồi GỘP vào máy này, không đẩy gì lên:
-  // textdb.online cho đọc không giới hạn nhưng chỉ 500 lần ghi mỗi ngày.
-  async function refresh() {
-    if (!code() || busy) return st;
-    busy = true;
-    try {
-      const before = JSON.stringify(readLocal());
-      applyLocal(mergeAll(await pull(), readLocal()));
-      // Có dữ liệu mới → báo trang vẽ lại; không đổi trạng thái "đã đồng bộ"
-      // (vì chưa đẩy gì lên, máy khác có thể chưa thấy dữ liệu mới của máy này)
-      if (JSON.stringify(readLocal()) !== before && (st.st === "ok" || st.st === "idle")) {
-        setSt({ st: st.st, at: st.at, tick: Date.now() });
-      }
-    } catch (e) { /* mạng yếu: giữ nguyên trạng thái, thử lại ở lần quay lại sau */ }
-    finally { busy = false; }
-    return st;
-  }
-  function schedule(ms) {
-    clearTimeout(timer);
-    timer = setTimeout(() => { sync(); }, ms || 1500);
-  }
-  function init() {
-    try {
-      if (!localStorage.getItem(CODE_KEY)) {
-        const old = localStorage.getItem(OLD_CODE_KEY);
-        if (old) localStorage.setItem(CODE_KEY, old);
-      }
-      // Lần đầu mở: tự dùng mã chung của gia đình – không cần bấm hay nhập tay gì
-      if (!localStorage.getItem(CODE_KEY)) localStorage.setItem(CODE_KEY, DEFAULT_CODE);
-    } catch (e) {}
-    setSt({ st: code() ? "idle" : "off" });
-    if (code()) setTimeout(() => { sync(); }, 700);
-    // Safari "đóng băng" tab ở nền: hẹn giờ bị gác nên đồng bộ bị bỏ lỡ, và trang đang mở
-    // không thấy dữ liệu mới từ máy khác. Quay lại trang → đọc bản mới ngay.
-    function pullNew(retry) {
-      if (document.visibilityState !== "visible" || !code()) return;
-      try { if (window.WinCapNhat) WinCapNhat.check("live"); } catch (e) {}
-      if (st.st === "error") { if (retry) sync(); return; } // lần trước đẩy lỗi → thử đẩy lại khi người dùng quay về
-      refresh();
-    }
-    document.addEventListener("visibilitychange", () => pullNew(true));
-    window.addEventListener("pageshow", e => { if (e.persisted) pullNew(true); });
-    window.addEventListener("online", () => { if (code()) sync(); });
-    // Trang đang mở (thường là trang chủ) tự đọc bản mới định kỳ để thấy dữ liệu máy khác
-    setInterval(() => pullNew(false), 90000);
-  }
-  function onChange(cb) { watchers.push(cb); }
-  function status() { return st; }
-  return { code, setCode, makeCode, sync, refresh, schedule, init, onChange, status, trimDetail };
-})();
-/* =================== HẾT LƯU TRỮ ONLINE =================== */
 
 /* ================= DANH MỤC & KHO BÀI ================= */
 const LEVELS = [
@@ -654,7 +383,7 @@ function buildItem(item, vals) {
     root.appendChild(pb);
   }
   const q = document.createElement("div"); q.className = "q";
-  q.innerHTML = esc(item.q);
+  q.innerHTML = esc(item.q).replace(/□/g, '<span class="qbox"></span>');
   root.appendChild(q);
 
   if (item.t === "mc") {

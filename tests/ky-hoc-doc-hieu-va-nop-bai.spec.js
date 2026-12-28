@@ -1,6 +1,8 @@
 // Kỳ học ở trang Đọc hiểu (doc-hieu.html) + nộp bài Toán.
 const { test, expect } = require("@playwright/test");
-const { url, NOW, freezeClock } = require("./helpers");
+const { url, NOW, freezeClock, blockFirestore } = require("./helpers");
+
+test.beforeEach(async ({ page }) => { await blockFirestore(page); });
 
 test.describe("Trang Đọc hiểu – kỳ học", () => {
   async function open(page, query = "") {
