@@ -9,5 +9,5 @@
    "Chưa điền Firebase config" ở mục ☁ Lưu trữ online. */
 window.WIN_FIREBASE = window.WIN_FIREBASE || {
   projectId: "winproject-f19ae",
-  apiKey: "1:214768311264:web:bf76451f1eb1b0692c2985"
+  apiKey: "AIzaSyDyuv5i34fsyjgo0N1hItVjn4vqaIBGdTU"
 };

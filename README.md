@@ -71,7 +71,7 @@ Toàn bộ **lịch sử làm bài + điểm tốt nhất của 4 mục (Toán, 
 - **Dịch vụ dùng:** [Firebase Firestore](https://firebase.google.com/docs/firestore) của Google – gói **Spark miễn phí** (50.000 đọc + 20.000 ghi mỗi ngày, dư cho cả nhà). Trang gọi Firestore bằng **REST API** (không nạp SDK) qua 2 file dùng chung: [win-config.js](./win-config.js) (cấu hình dự án) và [win-cloud.js](./win-cloud.js) (module `WinCloud`); luật bảo mật nằm ở [firestore.rules](./firestore.rules).
 - **Cách bật (chủ web, chỉ cần1 lần):**
   1. Vào [console.firebase.google.com](https://console.firebase.google.com) → **Add project** (tên tùy ý; tắt Analytics nếu không cần – **không cần thẻ tín dụng**).
-  2. Trong project: **Build → Firestore Database → Create database** → chế độ **Production** → vùng **namasia-southeast1 (Singapore)** → **Enable**.
+  2. Trong project: **Build → Firestore Database → Create database** → chế độ **Production** → vùng **asia-southeast1 (Singapore)** → **Enable**.
   3. **Project settings → Your apps → </> (Web)** → đặt tên app → copy object `firebaseConfig`, lấy 2 giá trị `projectId` và `apiKey`.
   4. Dán 2 giá trị vào [win-config.js](./win-config.js) (thay `YOUR_PROJECT_ID` / `YOUR_API_KEY`) rồi lưu.
   5. Trong Firestore → tab **Rules** → dán toàn bộ nội dung [firestore.rules](./firestore.rules) → **Publish**.
