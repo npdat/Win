@@ -260,7 +260,7 @@ WinCapNhat.check("load");
     <div id="history-box"></div>
 
     <div class="note">
-      <b>Cách dùng cho bố mẹ:</b> Chọn một đề cho bé đọc đoạn văn và làm bài trực tiếp trên máy. Bấm <b>Nộp bài</b> để hệ thống tự chấm điểm, rồi kéo xuống để xem <b>từng câu: đáp án bé đã chọn, đáp án đúng và lời giải thích</b> giúp bé nắm bài. Bé có thể làm lại đề bất cứ lúc nào; điểm cao nhất và toàn bộ lịch sử làm bài (đáp án bé đã chọn ở từng lần) được <b>tự động lưu online</b> – không cần bật hay nhập mã. Muốn máy khác xem chung kết quả: chép mã lưu trữ hiện ở mục Lịch sử rồi dán vào ô “Nhập mã” của trang đó một lần.
+      <b>Cách dùng cho bố mẹ:</b> Chọn một đề cho bé đọc đoạn văn và làm bài trực tiếp trên máy. Bấm <b>Nộp bài</b> để hệ thống tự chấm điểm, rồi kéo xuống để xem <b>từng câu: đáp án bé đã chọn, đáp án đúng và lời giải thích</b> giúp bé nắm bài. Bé có thể làm lại đề bất cứ lúc nào; điểm cao nhất và toàn bộ lịch sử làm bài (đáp án bé đã chọn ở từng lần) được <b>tự động lưu online</b> – không cần bật hay nhập mã, và mọi máy trong nhà dùng chung một mã lưu trữ nên tự thấy kết quả của nhau.
     </div>
     <footer>Ôn tập học kỳ I – Lớp 1 · Tiếng Việt đọc hiểu</footer>
   </div>
@@ -984,8 +984,6 @@ function formatTime(iso) {
    (bỏ lần trùng, giữ điểm cao nhất) chứ không ghi đè, nên 2 máy làm cùng
    lúc cũng không mất bài của nhau. */
 function getSyncCode() { return WinCloud.code(); }
-function setSyncCode(code) { WinCloud.setCode(code); }
-function makeSyncCode() { return WinCloud.makeCode(); }
 
 async function syncNow(silent) {
   const st = await WinCloud.sync();
@@ -1150,7 +1148,7 @@ function renderSyncBox() {
         '<button class="btn sm" id="sync-now">🔄 Đồng bộ ngay</button>' +
       '</div>' +
       '<div class="sync-status' + (st.st === "ok" ? " ok" : st.st === "error" ? " err" : "") + '" id="sync-status">' +
-        status + ' · Máy khác muốn xem chung kết quả thì dán mã này một lần ở ô “Nhập mã” của trang đó.</div>' +
+        status + ' · Mọi máy trong nhà mở trang này đều tự dùng chung mã đó nên tự thấy dữ liệu của nhau.</div>' +
     '</div>';
 
   const copy = $("sync-copy");

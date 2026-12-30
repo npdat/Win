@@ -13,21 +13,11 @@ window.WinCloud = (function () {
   const LIMIT = 900000; // Firestore giới hạn 1 MB mỗi document – giữ an toàn dưới 900.000 ký tự
   let timer = null, busy = false, queued = null, st = { st: "off" }, watchers = [];
 
-  function code() {
-    try { return localStorage.getItem(CODE_KEY) || localStorage.getItem(OLD_CODE_KEY) || ""; }
-    catch (e) { return ""; }
-  }
-  function setCode(v) {
-    try {
-      localStorage.removeItem(OLD_CODE_KEY);
-      if (v) localStorage.setItem(CODE_KEY, v); else localStorage.removeItem(CODE_KEY);
-    } catch (e) {}
-    setSt({ st: code() ? "idle" : "off" });
-  }
-  // Mã lưu trữ mặc định CỐ ĐỊNH cho cả gia đình: mọi máy mở trang đều tự dùng
-  // chung một mã, không cần nhập tay ở lần đầu. Vẫn có thể nhập mã khác để tách riêng.
+  // MÃ LƯU TRỮ DUY NHẤT của cả nhà – CỐ ĐỊNH cho mọi máy, mọi trang.
+  // (Bản cũ từng tự sinh mã riêng cho mỗi máy → mỗi máy một document riêng,
+  // dữ liệu bị tách đôi; nay mã luôn là DEFAULT_CODE nên mọi máy dùng chung một chỗ.)
   const DEFAULT_CODE = "win-khaianh-hoc-tap-2026";
-  function makeCode() { return "win-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+  function code() { return DEFAULT_CODE; }
 
   function readLocal() {
     const out = {};
@@ -261,14 +251,12 @@ window.WinCloud = (function () {
   }
   function init() {
     try {
-      if (!localStorage.getItem(CODE_KEY)) {
-        const old = localStorage.getItem(OLD_CODE_KEY);
-        if (old) localStorage.setItem(CODE_KEY, old);
-      }
-      // Lần đầu mở: tự dùng mã chung của gia đình – không cần bấm hay nhập tay gì
-      if (!localStorage.getItem(CODE_KEY)) localStorage.setItem(CODE_KEY, DEFAULT_CODE);
+      // Buộc MỘT mã duy nhất: máy nào còn giữ mã riêng (bản cũ tự sinh mã) cũng
+      // chuyển sang mã chung – dữ liệu local sẽ được GỘP lên document chung ở lần đồng bộ sau.
+      localStorage.setItem(CODE_KEY, DEFAULT_CODE);
+      localStorage.removeItem(OLD_CODE_KEY);
     } catch (e) {}
-    setSt({ st: code() ? "idle" : "off" });
+    setSt({ st: "idle" });
     if (code()) setTimeout(() => { sync(); }, 700);
     // Safari "đóng băng" tab ở nền: hẹn giờ bị gác nên đồng bộ bị bỏ lỡ, và trang đang mở
     // không thấy dữ liệu mới từ máy khác. Quay lại trang → đọc bản mới ngay.
@@ -286,6 +274,6 @@ window.WinCloud = (function () {
   }
   function onChange(cb) { watchers.push(cb); }
   function status() { return st; }
-  return { code, setCode, makeCode, sync, refresh, schedule, init, onChange, status, trimDetail };
+  return { code, sync, refresh, schedule, init, onChange, status, trimDetail };
 })();
 /* =================== HẾT LƯU TRỮ ONLINE =================== */
