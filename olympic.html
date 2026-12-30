@@ -258,6 +258,8 @@ const BANK = {
 const HIST_KEY = "win-olympic:lich-su";
 const BEST_KEY = "win-olympic:best";
 const LVL_KEY = "win-olympic:muc";
+const ST_KEY = "win-olympic:cau";   // trạng thái từng câu theo "mức:thứ tự": 0 = sai (chưa từng đúng), 1 = đã đúng; vắng mặt = chưa làm
+const DE_KEY = "win-olympic:de";    // bộ 5 câu đã chốt cho một (ngày, mức) – chỉ lưu local để "Làm lại bài hôm nay" không đổi đề
 const SO_CAU = 5;
 const app = document.getElementById("app");
 let registry = [];
@@ -275,11 +277,49 @@ function hashStr(s) {
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
   return h >>> 0;
 }
-/* Cùng một ngày + một mức ⇒ cùng một bài trên mọi máy (không dùng Math.random). */
+function loadCau() { try { return JSON.parse(localStorage.getItem(ST_KEY)) || {}; } catch (e) { return {}; } }
+function saveCau(m) { try { localStorage.setItem(ST_KEY, JSON.stringify(m)); } catch (e) {} }
+function loadDe() { try { return JSON.parse(localStorage.getItem(DE_KEY)) || {}; } catch (e) { return {}; } }
+function saveDe(m) { try { localStorage.setItem(DE_KEY, JSON.stringify(m)); } catch (e) {} }
+function pruneDe(m) { // chỉ giữ đề đã chốt của ~7 ngày gần nhất
+  const cut = dateKey(new Date(Date.now() - 6 * 86400000));
+  Object.keys(m).forEach(k => { if (String(k).slice(0, 10) < cut) delete m[k]; });
+  return m;
+}
+function progressOf(level) { // số câu của mức đã làm đúng / tổng số câu
+  const st = loadCau(), pool = BANK[level] || [];
+  return pool.filter((_, i) => st[level + ":" + i] === 1).length + "/" + pool.length;
+}
+/* Chốt 5 câu cho (ngày, mức), không dùng Math.random:
+   1 – câu bé đã trả lời SAI (quay lại tới khi làm đúng), 2 – câu chưa từng làm,
+   3 – câu đã đúng (chỉ lặp lại khi hết câu mới; làm đúng hết cả bank thì bắt đầu vòng mới).
+   Kết quả được LƯU LẠI theo ngày: cùng ngày làm lại vẫn đúng bộ 5 câu này. */
 function dailyItems(level, key) {
-  const pool = (BANK[level] || []).map((p, i) => ({ p, k: hashStr(key + "|" + level + "|" + i) }));
-  pool.sort((a, b) => a.k - b.k);
-  return pool.slice(0, SO_CAU).map(x => x.p);
+  const cache = loadDe();
+  const ck = key + "|" + level;
+  const pool = BANK[level] || [];
+  let ids = Array.isArray(cache[ck]) ? cache[ck].filter(i => Number.isInteger(i) && i >= 0 && i < pool.length) : null;
+  if (!ids || ids.length !== SO_CAU) {
+    let st = loadCau();
+    const prefix = level + ":";
+    const conLam = pool.some((_, i) => st[prefix + i] !== 1); // còn câu chưa làm đúng (chưa làm hoặc từng sai)
+    if (!conLam) { // đã làm đúng hết bank của mức này → bắt đầu vòng mới
+      const fresh = {};
+      Object.keys(st).forEach(k => { if (k.indexOf(prefix) !== 0) fresh[k] = st[k]; });
+      st = fresh; saveCau(st);
+    }
+    const part = { sai: [], moi: [], xong: [] };
+    pool.forEach((p, i) => {
+      const s = st[prefix + i];
+      const e = { i, k: hashStr(key + "|" + level + "|" + i) };
+      (s === 1 ? part.xong : s === 0 ? part.sai : part.moi).push(e);
+    });
+    const byHash = (a, b) => a.k - b.k;
+    ids = part.sai.sort(byHash).concat(part.moi.sort(byHash), part.xong.sort(byHash))
+      .slice(0, SO_CAU).map(e => e.i);
+    cache[ck] = ids; saveDe(pruneDe(cache));
+  }
+  return ids.map(i => pool[i]);
 }
 function defaultLevel() {
   const saved = Number(localStorage.getItem(LVL_KEY));
@@ -540,10 +580,11 @@ function renderHome() {
     <div class="daily">
       <div class="date">🔥 Bài toán ngày · ${fmtVN(now)}</div>
       <h2>5 câu Olympic – mức <span id="lvlName">${LEVELS.find(x => x.id === lvl).ten}</span></h2>
-      <p>Bài được chọn cố định theo ngày: mọi máy cùng mở sẽ thấy đúng 5 câu này. Con làm xong vẫn làm lại được.</p>
+      <p>Bài được chọn cố định theo ngày: cùng ngày mở bao nhiêu lần cũng đúng 5 câu này. Câu con trả lời sai sẽ quay lại vào các ngày sau cho tới khi con làm đúng.</p>
       <div class="levels" id="levels">${lvlBtns}</div>
       <div class="statline">
         <span>✅ Hôm nay: <b>${todays.length ? todays[0].correct + "/" + todays[0].total + " (" + Number(todays[0].diem).toFixed(1) + "/10)" : "chưa làm"}</b></span>
+        <span>📖 Đã làm đúng: <b id="lvlProg">${progressOf(lvl)}</b> câu</span>
         <span>🔥 Chuỗi ngày liên tiếp: <b>${streak} ngày</b></span>
         <span>📝 Tổng lượt làm: <b>${hist.length}</b></span>
       </div>
@@ -560,7 +601,7 @@ function renderHome() {
     ${hist.length ? `<table class="best"><thead><tr><th>Thời gian</th><th>Mức</th><th>Đúng</th><th>Điểm</th></tr></thead><tbody>${recent}</tbody></table>`
       : `<div class="empty">Chưa có lần làm bài nào. Bấm <b>Bắt đầu bài hôm nay</b> để tập 5 câu đầu tiên nhé!</div>`}
 
-    <div class="tip">💡 Mỗi ngày một bài mới: ngày mai quay lại sẽ là 5 câu khác. Làm đều mỗi ngày để giữ 🔥 chuỗi ngày liên tiếp, kết quả tự hiện ở <a href="index.html">trang chủ</a> và đồng bộ online nếu đã bật mã lưu trữ.</div>`;
+    <div class="tip">💡 Mỗi ngày một bài mới: ngày mai quay lại sẽ là 5 câu khác — câu đã làm đúng được nghỉ, câu sai quay lại tới khi con làm đúng. Làm đều mỗi ngày để giữ 🔥 chuỗi ngày liên tiếp, kết quả tự hiện ở <a href="index.html">trang chủ</a> và đồng bộ online nếu đã bật mã lưu trữ.</div>`;
 
   document.getElementById("levels").addEventListener("click", e => {
     const b = e.target.closest(".lvl"); if (!b) return;
@@ -568,6 +609,7 @@ function renderHome() {
     b.classList.add("sel");
     try { localStorage.setItem(LVL_KEY, b.dataset.lvl); } catch (err) {}
     document.getElementById("lvlName").textContent = LEVELS.find(x => x.id === Number(b.dataset.lvl)).ten;
+    document.getElementById("lvlProg").textContent = progressOf(Number(b.dataset.lvl));
   });
   document.getElementById("start").addEventListener("click", () => {
     const selected = document.querySelector(".lvl.sel");
@@ -647,6 +689,16 @@ function doSubmit() {
     best[level] = { pct, text: correct + "/" + total, score: diem };
     saveBest(best);
   }
+  // Ghi nhận kết quả từng câu: đúng → nghỉ tới hết vòng, sai → quay lại các ngày sau tới khi đúng
+  const cau = loadCau();
+  results.forEach((r, i) => {
+    const idx = BANK[level].indexOf(r.item);
+    if (idx < 0) return;
+    const ck = level + ":" + idx;
+    if (perItem[i]) cau[ck] = 1;
+    else if (cau[ck] !== 1) cau[ck] = 0;
+  });
+  saveCau(cau);
   logStudy({
     app: "olympic", testId: String(level),
     title: "Olympic – " + L.ten + " – " + pad(now.getDate()) + "/" + pad(now.getMonth() + 1),

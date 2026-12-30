@@ -21,7 +21,7 @@ Sau đó vào tab **Actions → "Deploy to GitHub Pages" → Run workflow** (ho�
 
 Trang [olympic.html](./olympic.html): mỗi ngày **5 câu toán tư duy/olympic** để bé làm đều đặn.
 
-- **Bài cố định theo ngày:** 5 câu được chọn bằng “hạt giống” là ngày + mức, nên mọi máy cùng mở đều thấy đúng bài này; bé làm xong vẫn **làm lại được**.
+- **Bài cố định theo ngày, không lặp lại:** 5 câu được chốt một lần cho (ngày, mức) nên làm lại trong ngày vẫn đúng bài này. Thứ tự ưu tiên: **câu bé đã trả lời sai (quay lại tới khi làm đúng)** → câu chưa từng làm → câu đã làm đúng (chỉ quay lại khi hết câu mới). Làm đúng hết 78 câu của một mức thì tự bắt đầu vòng mới.
 - **3 mức:** 🌱 Dễ – 🌿 Vừa – 🌳 Nâng cao. Mặc định xoay theo ngày, bé bấm chọn mức thì máy nhớ lựa chọn.
 - **Kho 78 câu tự soạn:** quy luật dãy số, tìm hình thiếu/ký hiệu lặp, đếm hình (vuông/tam giác/chữ nhật), điền số & phép tính ẩn, so sánh, bài lời văn, suy luận logic, thử – sai. Mỗi câu có **đáp án đúng + lời giải phương pháp**.
 - **Kết quả:** hiện điểm sao, đáp án, lời giải; lưu vào lịch sử và tự hiện ở trang chủ (mục *🧠 Bài toán Olympic hôm nay*, biểu đồ 14 ngày, bảng lịch sử) kèm **🔥 chuỗi ngày liên tiếp** và **🏆 bảng điểm cao nhất theo mức + 7 ngày gần nhất**.
