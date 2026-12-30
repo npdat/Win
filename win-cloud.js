@@ -8,8 +8,12 @@ window.WinCloud = (function () {
   const CODE_KEY = "win-hoc-tap:ma-luu-tru";
   const OLD_CODE_KEY = "khai-anh-doc-hieu-sync-ma";
   const KEYS = ["win-hoc-tap:lich-su", "ot1-best", "khaiAnh.anh.best", "khai-anh-doc-hieu-diem", "khai-anh-doc-hieu-lich-su",
-    "win-olympic:lich-su", "win-olympic:best", "win-hoc-tap:xoa-lich-su"];
+    "win-olympic:lich-su", "win-olympic:best", "win-olympic:cau", "win-hoc-tap:xoa-lich-su"];
   const CAPS = { "win-hoc-tap:lich-su": 500, "khai-anh-doc-hieu-lich-su": 200, "win-olympic:lich-su": 500 };
+  // Điểm tốt nhất của 4 mục: object không ghi thời gian từng đề nên không lọc theo
+  // mốc như lịch sử – khi xoá ghi dấu vết theo khoá (xoa[key]); khoá nào có dấu vết
+  // MỚI NHẤT thì bên đó quyết định nội dung (thiếu dữ liệu nghĩa là đã xoá → {}).
+  const BEST_KEYS = ["ot1-best", "khaiAnh.anh.best", "khai-anh-doc-hieu-diem", "win-olympic:best"];
   const LIMIT = 900000; // Firestore giới hạn 1 MB mỗi document – giữ an toàn dưới 900.000 ký tự
   let timer = null, busy = false, queued = null, st = { st: "off" }, watchers = [];
 
@@ -81,6 +85,18 @@ window.WinCloud = (function () {
     if (xoa && typeof xoa === "object") Object.keys(CAPS).forEach(k => {
       const t = Number(xoa[k]) || 0;
       if (t && Array.isArray(out[k])) out[k] = out[k].filter(e => !(e && e.time) || Date.parse(e.time) > t);
+    });
+    // Điểm tốt nhất: áp dụng dấu vết xoá theo khoá (BEST_KEYS) – điểm cũ không
+    // sống lại từ máy khác sau khi trang chủ đã xoá lịch sử làm bài.
+    if (xoa && typeof xoa === "object") BEST_KEYS.forEach(k => {
+      const t = Number(xoa[k]) || 0;
+      if (!t) return;
+      const r = remote || {}, l = local || {};
+      const rx = Number(((r["win-hoc-tap:xoa-lich-su"]) || {})[k]) || 0;
+      const lx = Number(((l["win-hoc-tap:xoa-lich-su"]) || {})[k]) || 0;
+      if (rx > lx) out[k] = r[k] !== undefined ? r[k] : {};
+      else if (lx > rx) out[k] = l[k] !== undefined ? l[k] : {};
+      // rx === lx: cả hai bên đã thấy lần xoá → GỘP bình thường (giữ điểm cao nhất)
     });
     Object.keys(CAPS).forEach(k => {
       if (!Array.isArray(out[k])) return;

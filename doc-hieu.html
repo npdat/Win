@@ -1205,6 +1205,7 @@ function renderHistory() {
       // Dấu vết thời gian xoá để máy khác cũng tự loại dữ liệu cũ khi đồng bộ
       const xoa = JSON.parse(localStorage.getItem("win-hoc-tap:xoa-lich-su") || "{}");
       xoa[HISTORY_KEY] = Date.now();
+      xoa[STORE_KEY] = Date.now(); // điểm cao nhất cũng xoá và không sống lại khi đồng bộ
       localStorage.setItem("win-hoc-tap:xoa-lich-su", JSON.stringify(xoa));
       localStorage.removeItem(HISTORY_KEY); localStorage.removeItem(STORE_KEY);
     } catch (e) {}

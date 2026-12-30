@@ -226,3 +226,95 @@ test.describe("Quay lại trang → tự đọc dữ liệu mới từ máy khá
     expect(got).toEqual(expect.arrayContaining(["Đề 1 – máy khác", "Đề 2 – máy này", "Đề 0 – máy khác vừa ghi"]));
   });
 });
+
+test.describe("Xoá lịch sử làm bài (trang chủ)", () => {
+  /* Trồng dữ liệu như thể bé đã làm bài: 2 đề Toán + Tiếng Anh/Đọc hiểu/Olympic, kèm lịch sử. */
+  async function seed(page) {
+    await page.addInitScript(() => {
+      localStorage.setItem("win-hoc-tap:lich-su", JSON.stringify([
+        { app: "toan", testId: "1", time: "2026-12-24T08:00:00", title: "Đề 1", score: 9, max: 10, correct: 9, total: 10 }
+      ]));
+      localStorage.setItem("ot1-best", JSON.stringify({ "1": 9, "2": 10 }));
+      localStorage.setItem("khaiAnh.anh.best", JSON.stringify({ "1": { pct: 100, correct: 4, total: 4 } }));
+      localStorage.setItem("khai-anh-doc-hieu-diem", JSON.stringify({ "0": 8 }));
+      localStorage.setItem("win-olympic:best", JSON.stringify({ "1": { pct: 80, text: "4/5", score: 4 } }));
+    });
+  }
+  const bestCount = (page, k) => page.evaluate(key => {
+    const v = JSON.parse(localStorage.getItem(key) || "null");
+    return v ? Object.keys(v).length : 0;
+  }, k);
+  const toanCard = page => page.locator(".subj").filter({ hasText: "📘 Toán" });
+
+  test("xoá sạch lịch sử lẫn điểm tốt nhất – bảng tổng hợp về 0", async ({ page }) => {
+    await mockFirestore(page);
+    await seed(page);
+    page.on("dialog", d => d.accept());
+    await page.goto(url("index.html"));
+    await page.waitForFunction(() => window.WinCloud && WinCloud.status().st === "ok");
+
+    // trước khi xoá: bảng còn điểm cũ của các đề
+    await expect(toanCard(page).locator(".kpis b").first()).toHaveText("2/12 đề");
+    await expect(toanCard(page).locator(".pills")).toContainText("Đề 1 · 9.0/10");
+
+    await page.locator("#btnClear").click();
+    await page.waitForFunction(() => window.WinCloud && WinCloud.status().st === "ok"); // đồng bộ replace xong
+
+    // điểm tốt nhất của cả 4 mục biến mất, lịch sử cũng mất
+    for (const k of ["ot1-best", "khaiAnh.anh.best", "khai-anh-doc-hieu-diem", "win-olympic:best"]) {
+      expect(await bestCount(page, k)).toBe(0);
+    }
+    expect(await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("win-hoc-tap:lich-su") || "[]").length)).toBe(0);
+
+    // bảng tổng hợp: 0/12, không còn pill điểm cũ
+    await expect(toanCard(page).locator(".kpis b").first()).toHaveText("0/12 đề");
+    await expect(toanCard(page).locator(".kpis")).toContainText("0 lượt");
+    await expect(toanCard(page).locator(".pills")).toContainText("Chưa làm đề nào");
+
+    // bản ghi lên server sau khi xoá: mọi khoá đều rỗng
+    const ps = await patches(page);
+    const last = JSON.parse(ps[ps.length - 1].fields.data.stringValue);
+    expect(last["ot1-best"]).toEqual({});
+    expect(last["win-hoc-tap:lich-su"]).toEqual([]);
+  });
+
+  test("máy khác đẩy dữ liệu cũ sau khi xoá → điểm không sống lại", async ({ page }) => {
+    await mockFirestore(page);
+    await seed(page);
+    page.on("dialog", d => d.accept());
+    await page.goto(url("index.html"));
+    await page.waitForFunction(() => window.WinCloud && WinCloud.status().st === "ok");
+    await page.locator("#btnClear").click();
+    await page.waitForFunction(() => window.WinCloud && WinCloud.status().st === "ok");
+    expect(await bestCount(page, "ot1-best")).toBe(0);
+
+    // "Máy khác" chưa thấy bản xoá này: đẩy điểm + bài làm cũ kèm dấu vết xoá CŨ hơn.
+    // Kèm một bài làm MỚI (sau mốc xoá) làm mốc để chắc chắn trang đã đọc bản này về.
+    const probe = { app: "toan", testId: "9", time: new Date(Date.now() + 60000).toISOString(),
+      title: "bản mới từ máy khác", score: 10, max: 10, correct: 10, total: 10 };
+    await page.evaluate(p => {
+      window.__firestoreDoc = {
+        name: "mock", updateTime: "2026-12-24T11:00:00Z",
+        fields: { data: { stringValue: JSON.stringify({
+          "win-hoc-tap:lich-su": [p],
+          "ot1-best": { "1": 9, "2": 10 },
+          "win-hoc-tap:xoa-lich-su": { "ot1-best": Date.now() - 86400000 }
+        }) } }
+      };
+    }, probe);
+
+    // Quay lại trang → tự đọc bản mới từ máy khác
+    await page.evaluate(() => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "visible" });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+
+    // bản mới ĐÃ được đọc về (bài làm mới lọt qua mốc xoá)…
+    await expect.poll(() => page.evaluate(() =>
+      JSON.parse(localStorage.getItem("win-hoc-tap:lich-su") || "[]")
+        .some(x => x.title === "bản mới từ máy khác"))).toBe(true);
+    // …nhưng điểm tốt nhất cũ thì không quay lại
+    expect(await bestCount(page, "ot1-best")).toBe(0);
+  });
+});
